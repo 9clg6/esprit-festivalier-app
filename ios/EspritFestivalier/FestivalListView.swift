@@ -11,7 +11,6 @@ struct FestivalListView: View {
     @State private var aroundMe = AroundMe()
     @State private var path: [Route] = Self.initialPath
     @State private var showFilters = Self.debugFlag("openFilters")
-    @State private var showMap = Self.debugFlag("mapMode")
     @State private var selectedOnMap: Festival.ID?
     @State private var recenter = 0
     /// Set by the home "Tout voir": the list opens on that period.
@@ -31,7 +30,8 @@ struct FestivalListView: View {
     /// Debug builds only: `-openFestival <id>` opens a festival's detail at launch (simulator runs).
     private static var initialPath: [Route] {
         #if DEBUG
-        UserDefaults.standard.string(forKey: "openFestival").map { [.festival($0)] } ?? []
+        (UserDefaults.standard.bool(forKey: "mapMode") ? [.map] : [])
+            + (UserDefaults.standard.string(forKey: "openFestival").map { [.festival($0)] } ?? [])
         #else
         []
         #endif
@@ -70,8 +70,7 @@ struct FestivalListView: View {
                     prompt: "Rechercher un festival"
                 )
                 .autocorrectionDisabled()
-                .navigationDestination(isPresented: $showMap) { fullMap }
-                .routes(environment)
+                .routes(environment) { fullMap }
         }
         .environment(\.pushRoute) { path.append($0) }
         .task { await model.load() }
@@ -147,7 +146,7 @@ struct FestivalListView: View {
     /// One button: the map is a preview (no touch of its own, so the list still scrolls over it).
     private var mapHeader: some View {
         let count = model.upcoming.count
-        return Button { showMap = true } label: {
+        return Button { path.append(.map) } label: {
             FestivalMapView(
                 festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: .constant(nil),
                 userCoordinate: nil, recenter: 0
@@ -155,9 +154,9 @@ struct FestivalListView: View {
             .allowsHitTesting(false)
             .frame(height: 180)
             .clipShape(RoundedRectangle(cornerRadius: 16))
+            .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel("Carte des festivals, \(count) \(count == 1 ? "festival" : "festivals")")
         .accessibilityHint("Ouvre la carte en grand")
     }

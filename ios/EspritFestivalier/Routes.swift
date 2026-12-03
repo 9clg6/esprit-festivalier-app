@@ -11,10 +11,14 @@ enum Route: Hashable {
     case artist(Artist.ID)
     case article(Article)
     case author(AuthorRef)
+    /// The Festivals tab's full map: it needs the list's model, so that stack supplies it to `routes`.
+    case map
 }
 
 extension View {
-    func routes(_ environment: AppEnvironment) -> some View {
+    func routes(_ environment: AppEnvironment) -> some View { routes(environment) { EmptyView() } }
+
+    func routes<Map: View>(_ environment: AppEnvironment, @ViewBuilder map: @escaping () -> Map) -> some View {
         navigationDestination(for: Route.self) { route in
             switch route {
             case .festival(let id): FestivalDetailView(id: id, environment: environment)
@@ -24,6 +28,7 @@ extension View {
             case .artist(let id): ArtistView(artistId: id, environment: environment)
             // A new identity per article: one ArticleView never shows another article's model.
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
+            case .map: map()
             case .author(let author):
                 AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
                     .id(author.slug)
