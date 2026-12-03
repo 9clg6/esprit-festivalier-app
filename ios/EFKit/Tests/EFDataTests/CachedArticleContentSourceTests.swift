@@ -42,7 +42,10 @@ private actor ScriptedSource: ArticleContentSource {
     }
 }
 
-private func article(_ url: URL, title: String = "Titre", parserVersion: Int = 1) -> ArticleContent {
+/// A copy of the current reading unless a version is given.
+private func article(
+    _ url: URL, title: String = "Titre", parserVersion: Int = SiteTemplate.v1.parserVersion
+) -> ArticleContent {
     ArticleContent(
         key: ArticleKey(url: url), url: url, title: title, chapo: nil, category: .actu, author: nil, festival: nil,
         publishedAt: Date(timeIntervalSince1970: 1_794_000_000), modifiedAt: nil, readingMinutes: nil, cover: nil,
@@ -86,6 +89,22 @@ private let offline = URLError(.notConnectedToInternet)
 
         #expect(again == article(url))
         #expect(await source.calls == 1)
+    }
+
+    @Test func aFreshCopyOfTheCurrentVersionIsNotDownloadedByANewInstance() async throws {
+        let directory = cacheDirectory()
+        let clock = ManualClock()
+        let url = articleURL(10672)
+        _ = try await CachedArticleContentSource(
+            wrapping: ScriptedSource { article($0) }, directory: directory, now: { clock.now() }).content(at: url)
+
+        clock.advance(by: 59 * 60)
+        let source = ScriptedSource { article($0, title: "Autre") }
+        let again = try await CachedArticleContentSource(wrapping: source, directory: directory, now: { clock.now() })
+            .content(at: url)
+
+        #expect(again == article(url))
+        #expect(await source.calls == 0)
     }
 
     @Test func aCopyOlderThanAnHourIsRefreshed() async throws {
