@@ -10,7 +10,7 @@ import EFDomain
 let socialNow = Date(timeIntervalSince1970: 1_800_000_000)
 
 func profile(_ id: String) -> SocialProfile {
-    SocialProfile(id: id, pseudo: Pseudo(id)!, displayName: id.capitalized)
+    SocialProfile(id: id, pseudo: Pseudo("u." + id) ?? Pseudo("fixture")!, displayName: id.capitalized)
 }
 
 func festival(_ id: String, endsIn days: Double) -> Festival {
@@ -29,3 +29,7 @@ func invitation(
         id: id, festivalId: festival, from: profile(from), to: profile(to),
         sentAt: socialNow, status: status)
 }
+
+typealias Edge = SocialRules.Edge
+
+func pair(_ a: String, _ b: String) -> FriendPair { FriendPair(a, b) ?? FriendPair("fixture.a", "fixture.b")! }
