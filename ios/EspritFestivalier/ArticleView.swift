@@ -248,6 +248,9 @@ struct ArticleView: View {
         var transaction = Transaction()
         transaction.disablesAnimations = reduceMotion
         withTransaction(transaction) { zoomed = ZoomItem(image: image) }
+        // A link still resolving must not push a screen or open Safari under the photo.
+        lookup?.task.cancel()
+        lookup = nil
     }
 
     /// A body photo at the column's width; nil until the width is measured (never a wasted small load).
@@ -289,7 +292,7 @@ struct ArticleView: View {
     }
 
     /// The screen of `route()` when the catalogue knows it, otherwise the link's page on the site.
-    private func resolve(_ url: URL, route: @escaping () async -> Route?) {
+    private func resolve(_ url: URL, route: @escaping @MainActor () async -> Route?) {
         lookup = (url, Task {
             let found = await route()
             // Left the screen or opened another link meanwhile.
