@@ -65,3 +65,28 @@ public struct MockArticleContentSource: ArticleContentSource {
             tags: [], related: [], isSponsored: article.isSponsored, parserVersion: SiteTemplate.v1.parserVersion)
     }
 }
+
+/// The demo articles by author, with the site's slugs (the name without accents, hyphenated).
+public struct MockAuthorSource: AuthorSource {
+    private let pageSize: Int
+
+    public init(pageSize: Int = 10) { self.pageSize = pageSize }
+
+    public func author(slug: String, page: Int) async throws -> AuthorProfile {
+        let articles = MockCatalog.shared.articles.filter { Self.slug(of: $0.author) == slug }
+        guard let first = articles.first else { throw SourceError.authorNotFound(slug) }
+        let start = (max(page, 1) - 1) * pageSize
+        let cards = articles.dropFirst(start).prefix(pageSize).map {
+            ArticleSummary(
+                key: ArticleKey(url: $0.link), url: $0.link, title: $0.title, category: $0.category,
+                author: $0.author, publishedAt: $0.publishedAt, imageURL: $0.imageURL)
+        }
+        return AuthorProfile(
+            slug: slug, name: first.author, avatarURL: nil, bio: nil, links: [], articleCount: articles.count,
+            articles: Array(cards), hasMore: start + pageSize < articles.count)
+    }
+
+    private static func slug(of name: String) -> String {
+        name.folding(options: .diacriticInsensitive, locale: nil).lowercased().replacingOccurrences(of: " ", with: "-")
+    }
+}
