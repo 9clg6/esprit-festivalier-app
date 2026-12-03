@@ -58,8 +58,7 @@ struct ArticleBodyReader {
         case "img": page.image(index, caption: nil).map { blocks.append(.image($0)) }
         case "iframe": page.embed(index).map { blocks.append(.embed($0)) }
         case "figure": appendFigure(index)
-        case "aside" where element.hasClass(template.readAlso):
-            page.summary(in: index, template: template).map { blocks.append(.readAlso($0)) }
+        case "aside" where element.hasClass(template.readAlso): appendReadAlso(index)
         default:
             readChildren(of: index)
             flush()
@@ -85,6 +84,13 @@ struct ArticleBodyReader {
     }
 
     // MARK: - Blocks
+
+    /// Out of `readBlock` on purpose: the body walk recurses once per nesting level, so `readBlock`'s frame must
+    /// stay small. Inline, `summary(in:template:)` grew it from 1,168 to 1,920 bytes and overflowed the stack
+    /// of `DeepNestingTests` on CI (SIGBUS, x86_64 debug); only CI catches a regression.
+    private mutating func appendReadAlso(_ index: Int) {
+        page.summary(in: index, template: template).map { blocks.append(.readAlso($0)) }
+    }
 
     private mutating func appendHeading(_ index: Int) {
         let level = min(max(Int(String(document[index].name.dropFirst())) ?? 3, 2), 4)
