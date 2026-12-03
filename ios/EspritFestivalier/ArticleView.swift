@@ -269,7 +269,7 @@ struct ArticleView: View {
         case .festival(let slug):
             resolve(url) {
                 let festivals = (try? await environment.festivals.festivals(updatedSince: nil)) ?? []
-                return festivals.contains { $0.id == slug } ? .festival(slug) : nil
+                return festivals.first { $0.matches(siteSlug: slug) }.map { .festival($0.id) }
             }
         case .artist(let slug):
             resolve(url) {
