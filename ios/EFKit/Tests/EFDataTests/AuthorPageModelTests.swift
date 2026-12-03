@@ -55,7 +55,7 @@ import EFData
         let model = model(source)
 
         let loading = Task { await model.load() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
 
         #expect(model.state == .loading)
         #expect(model.bio == "Reporter bénévole pour Esprit Festivalier")
@@ -153,12 +153,12 @@ import EFData
         let source = GatedAuthorSource()
         let model = model(source)
         let first = Task { await model.load() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
         await source.answer(.success(pageOf([1, 2], more: true)))
         await first.value
 
         let one = Task { await model.loadMore() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
         #expect(model.isLoadingMore)
         await model.loadMore()
         await source.answer(.success(pageOf([3], more: false)))
@@ -173,12 +173,12 @@ import EFData
         let source = GatedAuthorSource()
         let model = model(source)
         let first = Task { await model.load() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
         await source.answer(.success(pageOf([1, 2], more: true)))
         await first.value
 
         let more = Task { await model.loadMore() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
 
         #expect(model.state == .loaded)
         #expect(model.articles == [1, 2].map(articleSummary))
@@ -231,7 +231,7 @@ import EFData
         let source = GatedAuthorSource()
         let model = model(source)
         let loading = Task { await model.load() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
 
         loading.cancel()
         await loading.value
@@ -243,11 +243,11 @@ import EFData
         let source = GatedAuthorSource()
         let model = model(source)
         let first = Task { await model.load() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
         await source.answer(.success(pageOf([1], more: true)))
         await first.value
         let more = Task { await model.loadMore() }
-        while await source.waiting == 0 { await Task.yield() }
+        #expect(await source.requestHeld(), "the model never asked the source")
 
         more.cancel()
         await more.value

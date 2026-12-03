@@ -58,6 +58,20 @@ import EFData
         }
     }
 
+    @Test func aDemoCardCarriesTheFieldsOfItsDemoArticle() async throws {
+        let demo = try await MockArticleSource().articles(category: nil)
+        let profile = try await MockAuthorSource().author(slug: slug, page: 1)
+
+        for card in profile.articles {
+            let article = try #require(demo.first { ArticleKey(url: $0.link) == card.key })
+            #expect(card.title == article.title)
+            #expect(card.category == article.category)
+            #expect(card.author == "Sébastien Martinez")
+            #expect(card.publishedAt == article.publishedAt)
+            #expect(card.imageURL == article.imageURL)
+        }
+    }
+
     @Test func aDemoAuthorWithAnAccentInHerNameIsFoundByTheSiteSlug() async throws {
         let profile = try await MockAuthorSource().author(slug: "chloe-magron", page: 1)
 

@@ -22,16 +22,22 @@ enum AuthorPage {
         <div><h1 class="page-title">Chloé Magron</h1><p class="page-sub">12 articles</p></div></div>
         """
 
-    /// One article card of a list page, as the site writes it.
-    static func card(_ path: String, _ title: String, heading: String = "h2") -> String {
-        """
-        <article class="card card-row"><a class="card-media" href="\(path)"><img class="thumb" src="/media/a.jpg" alt=""></a>\
-        <div class="card-body"><a class="cat" href="/category/actu/">Actu</a>\
-        <\(heading)><a href="\(path)">\(title)</a></\(heading)>\
-        <p class="meta"><a href="/author/chloe-magron/">Chloé Magron</a> · \
-        <time datetime="2026-11-25T09:00:00.000Z">25 novembre 2026</time></p>\
-        <p class="excerpt">Un extrait.</p></div></article>
-        """
+    /// One article card of a list page, as the site writes it; a nil part is left out of the markup.
+    static func card(
+        _ path: String, _ title: String, heading: String = "h2", category: String? = "Actu",
+        author: String? = "Chloé Magron", time: String? = "2026-11-25T09:00:00.000Z",
+        image: String? = "/media/a.jpg"
+    ) -> String {
+        let picture = image.map { "<a class=\"card-media\" href=\"\(path)\"><img class=\"thumb\" src=\"\($0)\" alt=\"\"></a>" }
+        let cat = category.map { "<a class=\"cat\" href=\"/category/actu/\">\($0)</a>" }
+        let by = author.map { "<a href=\"/author/chloe-magron/\">\($0)</a>" }
+        let date = time.map { "<time datetime=\"\($0)\">25 novembre 2026</time>" }
+        let meta = [by, date].compactMap { $0 }.joined(separator: " · ")
+        return """
+            <article class="card card-row">\(picture ?? "")<div class="card-body">\(cat ?? "")\
+            <\(heading)><a href="\(path)">\(title)</a></\(heading)>\
+            <p class="meta">\(meta)</p><p class="excerpt">Un extrait.</p></div></article>
+            """
     }
 
     /// An author list page on the site's template around the given head, cards and pagination.
@@ -110,30 +116,49 @@ actor PagedAuthorSource: AuthorSource {
     var pages: [Int] { requested.map(\.page) }
 }
 
-/// Holds each request until the test answers it.
+/// Holds each request until the test answers it. A request nobody answers within 3 s fails with a timeout,
+/// so a model that behaves differently from the spec fails its test instead of hanging the run.
 actor GatedAuthorSource: AuthorSource {
-    var pending: [CheckedContinuation<AuthorProfile, any Error>] = []
+    private var pending: [(id: Int, continuation: CheckedContinuation<AuthorProfile, any Error>)] = []
+    private var counter = 0
     private(set) var pages: [Int] = []
 
     func author(slug: String, page: Int) async throws -> AuthorProfile {
         pages.append(page)
+        counter += 1
+        let id = counter
+        Task { [self] in
+            try? await Task.sleep(for: .seconds(3))
+            expire(id, with: URLError(.timedOut))
+        }
         return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { pending.append($0) }
+            try await withCheckedThrowingContinuation { pending.append((id, $0)) }
         } onCancel: {
-            Task { await self.cancelAll() }
+            Task { await self.expireAll(with: CancellationError()) }
         }
     }
 
     func answer(_ result: Result<AuthorProfile, any Error>) {
         guard !pending.isEmpty else { return }
-        pending.removeFirst().resume(with: result)
+        pending.removeFirst().continuation.resume(with: result)
     }
 
-    func cancelAll() {
+    private func expire(_ id: Int, with error: any Error) {
+        guard let index = pending.firstIndex(where: { $0.id == id }) else { return }
+        pending.remove(at: index).continuation.resume(throwing: error)
+    }
+
+    private func expireAll(with error: any Error) {
         let all = pending
         pending = []
-        all.forEach { $0.resume(throwing: CancellationError()) }
+        all.forEach { $0.continuation.resume(throwing: error) }
     }
 
     var waiting: Int { pending.count }
+
+    /// Waits (at most 2 s) until a request is held; false when none came.
+    func requestHeld() async -> Bool {
+        for _ in 0..<200 where pending.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+        return !pending.isEmpty
+    }
 }

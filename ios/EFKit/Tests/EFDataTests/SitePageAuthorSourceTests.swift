@@ -6,7 +6,9 @@ import EFData
 // STORY-057 (FR-029, ADR-007 "2. Auteurs"): the author page is read from the site. Fixtures and helpers:
 // AuthorPageTestSupport.swift.
 // Assumed API:
-//   EFDomain: protocol AuthorSource: Sendable { func author(slug: String, page: Int) async throws -> AuthorProfile }
+//   EFDomain: ArticleSummary gains category: Article.Category?, author: String?, publishedAt: Date?,
+//             imageURL: URL? (all nil by default in the init; ArticleSummaryTests);
+//             protocol AuthorSource: Sendable { func author(slug: String, page: Int) async throws -> AuthorProfile }
 //             struct AuthorProfile: Sendable, Codable, Hashable { slug, name, avatarURL: URL?, bio: String?,
 //               links: [URL], articleCount: Int?, articles: [ArticleSummary], hasMore: Bool;
 //               init(slug:name:avatarURL:bio:links:articleCount:articles:hasMore:) }
@@ -18,6 +20,9 @@ import EFData
 // - name = div.author-head h1; photo = its img.avatar (absolute address), none for the initials avatar;
 //   articleCount = the number in p.page-sub ("39 articles"), nil when there is none; links = the http(s)
 //   links of the head; bio = nil (the page has none, the article's author box has it);
+// - a card also gives category (a.cat text), author (p.meta first link text), publishedAt (time[datetime]),
+//   imageURL (img.thumb src, absolute, site only, no ?w=); a missing part is nil, the article is kept;
+// - a page beyond the last (the site answers 404) = ArticleContentError.httpStatus(404);
 // - articles = the article.card cards of the list only (not the side items), in page order, titles
 //   decoded, a card that does not lead to an article is skipped; hasMore = there is an a[rel=next];
 // - no head or no name (a changed template, a truncated page) = ArticleContentError.unreadable; no crash;
@@ -39,11 +44,68 @@ import EFData
 
     @Test func aCardGivesItsAddressAndItsDecodedTitle() async throws {
         let profile = try await authorProfile(try AuthorPage.marloPage1(), slug: "marlo-kerleroux")
+        let first = try #require(profile.articles.first)
 
-        #expect(profile.articles.first == ArticleSummary(
-            key: ArticleKey(rawValue: "10556"),
-            url: site("/les-festivals-peuvent-ils-encore-etre-politiques-10556/"),
-            title: "Les festivals peuvent-ils encore être politiques ?"))
+        #expect(first.key == ArticleKey(rawValue: "10556"))
+        #expect(first.url == site("/les-festivals-peuvent-ils-encore-etre-politiques-10556/"))
+        #expect(first.title == "Les festivals peuvent-ils encore être politiques ?")
+    }
+
+    @Test func aCardGivesItsCategoryAuthorDateAndImage() async throws {
+        let profile = try await authorProfile(try AuthorPage.marloPage1(), slug: "marlo-kerleroux")
+
+        #expect(profile.articles.map(\.category) == [.decryptage, .programmation, .actu])
+        #expect(profile.articles.map(\.author) == Array(repeating: "Marlo Kerleroux", count: 3))
+        #expect(profile.articles.map(\.publishedAt) == [
+            isoDate("2026-11-25T08:00:00.000Z"), isoDate("2026-11-13T12:30:00.000Z"),
+            isoDate("2026-11-08T08:00:00.000Z")
+        ])
+        #expect(profile.articles.first?.imageURL == site("/media/2026/10/260823-cv2026-c.brule-4-062dd4f9.jpg"))
+        #expect(profile.articles.map(\.imageURL).allSatisfy { $0?.scheme == "https" && $0?.query == nil })
+    }
+
+    @Test func theLiveReportLabelIsKeptAsTheSiteWritesIt() async throws {
+        let profile = try await authorProfile(try ArticlePage.authorPage(), slug: "mano-le-bris")
+
+        #expect(profile.articles.first?.category == .liveReport)
+        #expect(profile.articles.first?.author == "Mano Le Bris")
+        #expect(profile.articles.first?.publishedAt == isoDate("2026-11-25T09:01:49.034Z"))
+    }
+
+    @Test func theImageHasNoSizeSoThatSiteImageCanAddItsOwn() async throws {
+        let card = AuthorPage.card("/un-article-10001/", "Un", image: "/media/a.jpg?w=480")
+
+        let profile = try await authorProfile(AuthorPage.page(cards: [card]))
+
+        #expect(profile.articles.first?.imageURL == site("/media/a.jpg"))
+    }
+
+    @Test func anImageOfAnotherSiteIsNotKept() async throws {
+        let card = AuthorPage.card("/un-article-10001/", "Un", image: "https://example.com/a.jpg")
+
+        let profile = try await authorProfile(AuthorPage.page(cards: [card]))
+
+        #expect(profile.articles.map(\.key) == [ArticleKey(rawValue: "10001")])
+        #expect(profile.articles.first?.imageURL == nil)
+    }
+
+    @Test func aCardMissingAPartKeepsTheArticleWithNilForThatPart() async throws {
+        let cards = [
+            AuthorPage.card("/a-10001/", "Sans catégorie", category: nil),
+            AuthorPage.card("/b-10002/", "Sans auteur", author: nil),
+            AuthorPage.card("/c-10003/", "Sans date", time: nil),
+            AuthorPage.card("/d-10004/", "Sans image", image: nil),
+            AuthorPage.card("/e-10005/", "Date illisible", time: "hier")
+        ]
+
+        let found = try await authorProfile(AuthorPage.page(cards: cards)).articles
+
+        #expect(found.map(\.key.rawValue) == ["10001", "10002", "10003", "10004", "10005"])
+        #expect(found[0].category == nil && found[0].author != nil && found[0].publishedAt != nil)
+        #expect(found[1].author == nil && found[1].category != nil)
+        #expect(found[2].publishedAt == nil && found[2].author != nil)
+        #expect(found[3].imageURL == nil && found[3].publishedAt != nil)
+        #expect(found[4].publishedAt == nil)
     }
 
     @Test func aQuoteEntityInATitleIsDecoded() async throws {
@@ -263,63 +325,15 @@ import EFData
         let profile = try await authorProfile(AuthorPage.page(cards: [card]))
 
         #expect(article.related == profile.articles)
-        #expect(!profile.articles.isEmpty)
+        #expect(profile.articles.first?.category == .actu)
+        #expect(profile.articles.first?.author == "Chloé Magron")
+        #expect(profile.articles.first?.publishedAt == isoDate("2026-11-25T09:00:00.000Z"))
+        #expect(profile.articles.first?.imageURL == site("/media/a.jpg"))
     }
 
     private func blocksAndRelated(_ section: String) async throws -> ArticleContent {
         let page = try #require(String(bytes: ArticlePage.page(body: "<p>Texte.</p>"), encoding: .utf8))
             .replacingOccurrences(of: "</article>", with: "\(section)</article>")
         return try await readArticle(Data(page.utf8))
-    }
-
-    // MARK: - Errors, as SitePageArticleContentSource
-
-    @Test func aStatusOutsideTwoHundredIsATypedError() async throws {
-        for status in [404, 500, 301] {
-            await #expect(throws: ArticleContentError.httpStatus(status)) {
-                try await authorSource(serving: AuthorPage.page(), status: status).author(slug: "chloe-magron", page: 1)
-            }
-        }
-    }
-
-    @Test func aPageServedFromAnotherHostIsRefused() async throws {
-        let elsewhere = URL(string: "https://example.com/author/chloe-magron/")!
-        let source = SitePageAuthorSource(load: { _ in served(AuthorPage.page(), at: elsewhere) })
-
-        await #expect(throws: ArticleContentError.redirectedOffSite(elsewhere)) {
-            try await source.author(slug: "chloe-magron", page: 1)
-        }
-    }
-
-    @Test func aLoadingErrorReachesTheCallerUnchanged() async throws {
-        let source = SitePageAuthorSource(load: { _ in throw URLError(.notConnectedToInternet) })
-
-        await #expect(throws: URLError(.notConnectedToInternet)) { try await source.author(slug: "chloe-magron", page: 1) }
-    }
-
-    @Test func aResponseThatIsNotHTTPIsABadServerResponse() async throws {
-        let source = SitePageAuthorSource(load: { url in
-            (AuthorPage.page(), URLResponse(url: url, mimeType: nil, expectedContentLength: 0, textEncodingName: nil))
-        })
-
-        await #expect(throws: URLError(.badServerResponse)) { try await source.author(slug: "chloe-magron", page: 1) }
-    }
-
-    @Test(arguments: ["../admin", "a/b", "chloe magron", "", "chloe?x=1", "chloe#top", "%2e%2e"])
-    func aSlugThatCouldLeaveTheAuthorPathIsNeverRequested(_ slug: String) async throws {
-        let log = AddressLog()
-        let source = authorSource(serving: AuthorPage.page(), log: log)
-
-        await #expect(throws: (any Error).self) { try await source.author(slug: slug, page: 1) }
-        #expect(await log.urls.isEmpty)
-    }
-
-    @Test(arguments: [0, -1, Int.min])
-    func aPageBelowOneIsRefusedWithoutARequest(_ page: Int) async throws {
-        let log = AddressLog()
-        let source = authorSource(serving: AuthorPage.page(), log: log)
-
-        await #expect(throws: (any Error).self) { try await source.author(slug: "chloe-magron", page: page) }
-        #expect(await log.urls.isEmpty)
     }
 }

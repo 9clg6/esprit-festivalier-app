@@ -15,7 +15,7 @@ import EFDomain
 // }
 // Rules pinned: the whole name must be in the caption, as whole words, case and accents ignored; nothing
 // otherwise (no first name alone, no handle such as @manoverso, no guess).
-// Not pinned (open): which author wins when a caption names two; whether the index is kept on disk.
+// Two known authors in one caption: the first in the caption's order. The index lives in memory only.
 
 @Suite struct KnownAuthorsTests {
     private func known(_ names: String...) -> KnownAuthors {
@@ -78,6 +78,7 @@ import EFDomain
     @Test func aHandleAloneIsNotAGuess() {
         let index = known("Mano Le Bris")
 
+        #expect(index.slug(inCaption: "Orelsan / Mano Le Bris @manoverso") == "mano-le-bris", "control")
         #expect(index.slug(inCaption: "Orelsan @manoverso") == nil)
         #expect(index.slug(inCaption: "@manoverso") == nil)
         #expect(known("Marlo Kerleroux").slug(inCaption: "Concert @marlokerleroux") == nil)
@@ -86,6 +87,7 @@ import EFDomain
     @Test func creditsOfOtherPeopleStayText() {
         let index = known("Mano Le Bris", "Marlo Kerleroux", "Chloé Magron")
 
+        #expect(index.slug(inCaption: "Vald / Mano Le Bris") == "mano-le-bris", "control")
         for caption in [
             "Vald @odieuxboby", "Marguerite - ©MG", "Christophe Maé -  (c)Mr Brainwash", "C. Brule",
             "Solidays 2024 - Kobayashi_photos", "We Love Green 2025 - Mathieu Foucher", "Terres du son"
@@ -97,6 +99,7 @@ import EFDomain
     @Test func aFirstNameAloneIsNotEnough() {
         let index = known("Mano Le Bris", "Marlo Kerleroux")
 
+        #expect(index.slug(inCaption: "Marlo Kerleroux en concert") == "marlo-kerleroux", "control")
         #expect(index.slug(inCaption: "Marlo en concert") == nil)
         #expect(index.slug(inCaption: "Mano / Le Bris") == nil)
     }
@@ -104,6 +107,7 @@ import EFDomain
     @Test func onlyWholeWordsCount() {
         let index = known("Mano Le Bris")
 
+        #expect(index.slug(inCaption: "Photo Mano Le Bris") == "mano-le-bris", "control")
         #expect(index.slug(inCaption: "Romano Le Bris") == nil)
         #expect(index.slug(inCaption: "Mano Le Brisson") == nil)
     }
@@ -119,6 +123,15 @@ import EFDomain
         }
     }
 
+    @Test func aCaptionNamingTwoAuthorsGivesTheFirstInCaptionOrder() {
+        let index = known("Mano Le Bris", "Marlo Kerleroux")
+
+        #expect(index.slug(inCaption: "Mano Le Bris et Marlo Kerleroux") == "mano-le-bris")
+        #expect(index.slug(inCaption: "Marlo Kerleroux / Mano Le Bris") == "marlo-kerleroux")
+        #expect(known("Marlo Kerleroux", "Mano Le Bris").slug(inCaption: "Mano Le Bris, Marlo Kerleroux")
+            == "mano-le-bris", "not the learning order")
+    }
+
     @Test func nothingIsKnownNothingIsLinked() {
         #expect(KnownAuthors().slug(inCaption: "Orelsan / Mano Le Bris @manoverso") == nil)
         #expect(known("Mano Le Bris").slug(inCaption: "") == nil)
@@ -129,8 +142,10 @@ import EFDomain
         var index = KnownAuthors()
         index.learn(slug: "inconnu", name: "")
         index.learn(slug: "espace", name: "  ")
+        index.learn(slug: "mano-le-bris", name: "Mano Le Bris")
 
-        #expect(index.slug(inCaption: "Orelsan / Mano Le Bris @manoverso") == nil)
+        #expect(index.slug(inCaption: "Orelsan / Mano Le Bris @manoverso") == "mano-le-bris", "only the real name")
+        #expect(index.slug(inCaption: "Vald @odieuxboby") == nil)
         #expect(index.slug(inCaption: "") == nil)
     }
 }
