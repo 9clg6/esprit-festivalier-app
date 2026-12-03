@@ -215,7 +215,7 @@ public enum SocialEvent: Sendable, Equatable {
 
 public enum SocialError: Error, Equatable {
     case signedOut, noProfile, invalidPseudo, pseudoTaken, invalidPhone, wrongCode
-    case unknownCode, notFriends, notGoing, festivalEnded, alreadyInvited, offline, rateLimited
+    case unknownCode, notFriends, notGoing, festivalEnded, alreadyInvited, alreadyGoing, offline, rateLimited
 }
 
 /// One method per route of the future Worker (ADR-008 §4). The mock comes first (STORY-068).

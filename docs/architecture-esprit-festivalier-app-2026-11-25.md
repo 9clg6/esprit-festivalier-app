@@ -1007,7 +1007,7 @@ public enum SocialEvent: Sendable, Equatable {
 
 public enum SocialError: Error, Equatable {
     case signedOut, noProfile, invalidPseudo, pseudoTaken, invalidPhone, wrongCode
-    case unknownCode, notFriends, notGoing, festivalEnded, alreadyInvited, offline, rateLimited
+    case unknownCode, notFriends, notGoing, festivalEnded, alreadyInvited, alreadyGoing, offline, rateLimited
 }
 ```
 

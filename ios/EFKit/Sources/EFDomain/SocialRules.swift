@@ -68,8 +68,7 @@ public enum SocialRules {
         (going.intersection(friends).subtracting(blocked).subtracting([me]), going.count + otherCount)
     }
 
-    /// 6. Why `from` cannot invite `to` to `festival`, or nil. An invitee who already goes has no
-    /// error of their own in `SocialError`: it reads `alreadyInvited`.
+    /// 6. Why `from` cannot invite `to` to `festival`, or nil.
     public static func inviteRefusal( // swiftlint:disable:this function_parameter_count
         from: SocialProfile.ID, to: SocialProfile.ID, festival: Festival, now: Date,
         friends: Set<FriendPair>, going: [SocialProfile.ID: Set<Festival.ID>], previous: [Invitation]
@@ -77,7 +76,7 @@ public enum SocialRules {
         guard let pair = FriendPair(from, to), friends.contains(pair) else { return .notFriends }
         guard going[from]?.contains(festival.id) == true else { return .notGoing }
         guard festival.endDate >= now else { return .festivalEnded }
-        if going[to]?.contains(festival.id) == true { return .alreadyInvited }
+        if going[to]?.contains(festival.id) == true { return .alreadyGoing }
         let asked = previous.contains { $0.from.id == from && $0.to.id == to && $0.festivalId == festival.id }
         return asked ? .alreadyInvited : nil
     }
