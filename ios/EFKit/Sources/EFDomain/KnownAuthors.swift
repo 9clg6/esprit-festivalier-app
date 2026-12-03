@@ -32,7 +32,7 @@ public struct KnownAuthors: Sendable, Equatable {
             while let found = text.range(of: name, range: from..<text.endIndex) {
                 let before = found.lowerBound == text.startIndex ? nil : text[text.index(before: found.lowerBound)]
                 let after = found.upperBound == text.endIndex ? nil : text[found.upperBound]
-                if !(before?.isLetterOrNumber ?? false) && !(after?.isLetterOrNumber ?? false) {
+                if !(before?.isInsideName ?? false) && !(after?.isInsideName ?? false) {
                     let position = text.distance(from: text.startIndex, to: found.lowerBound)
                     // The longest name at the same place: "Ana Roy" inside "Ana Roy Dupont".
                     let sameSpot = best?.position == position
@@ -56,5 +56,7 @@ public struct KnownAuthors: Sendable, Equatable {
 }
 
 private extension Character {
-    var isLetterOrNumber: Bool { isLetter || isNumber }
+    /// A name goes on through letters, digits, hyphens (normal and non-breaking) and apostrophes (straight and
+    /// typographic): "Ana Roy" is not in "Ana Roy-Dupont" or "Ana Roy\u{2019}s".
+    var isInsideName: Bool { isLetter || isNumber || "-\u{2011}'\u{2019}".contains(self) }
 }

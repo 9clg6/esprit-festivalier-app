@@ -34,7 +34,9 @@ public enum SiteLink: Hashable, Codable, Sendable {
         switch (segments.count, segments.first) {
         case (1, _) where ArticleKey.number(inLastSegmentOf: path) != nil: self = .article(ArticleKey(url: url))
         case (2, "festival"): self = .festival(slug: segments[1])
-        case (2, "author"): self = .author(slug: segments[1])
+        // A slug the app cannot build an author page for stays a page of the site.
+        case (2, "author"):
+            self = Self.authorAddress(slug: segments[1]) == nil ? .page(url) : .author(slug: segments[1])
         case (2, "artiste"): self = .artist(slug: segments[1])
         case (2, "category"): self = .category(slug: segments[1])
         case (2, "tag"): self = .tag(slug: segments[1])

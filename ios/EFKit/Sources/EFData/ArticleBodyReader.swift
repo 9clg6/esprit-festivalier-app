@@ -317,7 +317,8 @@ struct PageContext {
         return ArticleSummary(
             key: ArticleKey(url: url), url: url, title: title,
             category: nonEmpty(category.map(document.text(of:))).map(Article.Category.init(rawValue:)),
-            author: nonEmpty(author.map(document.text(of:))) ?? meta.flatMap(unlinkedAuthor),
+            author: nonEmpty(author.map(document.text(of:)))
+                ?? meta.flatMap { unlinkedAuthor(in: $0, template: template) },
             publishedAt: time(in: root),
             imageURL: thumb.flatMap { image($0, caption: nil)?.url },
             authorSlug: author.flatMap { self.link(document[$0].attribute("href")) }.flatMap {
@@ -337,14 +338,15 @@ struct PageContext {
     }
 
     /// An author written without a link: the text of the line before its date.
-    private func unlinkedAuthor(in meta: Int) -> String? {
+    /// The sponsored mark of a card (`span.sponsored-tag`) is not part of it.
+    private func unlinkedAuthor(in meta: Int, template: SiteTemplate) -> String? {
         var text = ""
         for node in document[meta].children {
             switch node {
             case let .text(string): text += string
             case let .element(index):
                 if document[index].name == "time" { return clean(text) }
-                text += document.text(of: index)
+                if !document[index].hasClass(template.sponsored) { text += document.text(of: index) }
             }
         }
         return clean(text)
