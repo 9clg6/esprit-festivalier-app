@@ -24,6 +24,29 @@ private func link(_ address: String) -> SiteLink { SiteLink(url: URL(string: add
         #expect(link(address) == .article(ArticleKey(rawValue: key)))
     }
 
+    // The author screen asks the site for /author/<slug>/ with the slugs the site writes (a-z, 0-9, hyphen,
+    // SiteLink.authorAddress): any other slug cannot be read by the app, so the address is a page of the
+    // site (opened as before, never an author screen that can only fail).
+    @Test(arguments: [
+        "https://esprit-festivalier.fr/author/jean_dupont/", "https://esprit-festivalier.fr/author/Jean-Dupont/",
+        "https://esprit-festivalier.fr/author/%C3%A9lodie/", "https://esprit-festivalier.fr/author/élodie/",
+        "https://esprit-festivalier.fr/author/jean%20dupont/", "https://esprit-festivalier.fr/author/jean.dupont/"
+    ])
+    func anAuthorAddressWithASlugTheAppCannotReadIsAPageOfTheSite(_ address: String) throws {
+        let url = try #require(URL(string: address))
+
+        #expect(SiteLink(url: url) == .page(url), "\(address)")
+        #expect(SiteLink.authorAddress(slug: "jean_dupont") == nil, "the reason: no screen could load it")
+    }
+
+    @Test(arguments: ["jean-dupont", "mano-le-bris", "a", "marc2-dupont", "2026"])
+    func anAuthorAddressWithAReadableSlugStillOpensTheAuthorPage(_ slug: String) throws {
+        let url = try #require(URL(string: "https://esprit-festivalier.fr/author/\(slug)/"))
+
+        #expect(SiteLink(url: url) == .author(slug: slug))
+        #expect(SiteLink.authorAddress(slug: slug) == url)
+    }
+
     @Test func anAuthorAddressOpensTheAuthorPage() {
         #expect(link("https://esprit-festivalier.fr/author/mano-le-bris/") == .author(slug: "mano-le-bris"))
     }

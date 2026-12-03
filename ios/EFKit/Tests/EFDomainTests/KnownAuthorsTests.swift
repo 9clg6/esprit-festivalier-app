@@ -112,6 +112,37 @@ import EFDomain
         #expect(index.slug(inCaption: "Mano Le Brisson") == nil)
     }
 
+    @Test(arguments: [
+        "Jean-Marc Dupont", "Photo : Jean-Marc Dupont", "Jean\u{2011}Marc Dupont", "d'Marc Dupont", "d\u{2019}Marc Dupont",
+        "Marc Dupont-Durand", "Marc Dupont\u{2019}s band"
+    ])
+    func aNameGluedToAnotherByAHyphenOrAnApostropheIsAnotherPerson(_ caption: String) {
+        var index = KnownAuthors()
+        index.learn(slug: "marc-dupont", name: "Marc Dupont")
+
+        #expect(index.slug(inCaption: caption) == nil, "\(caption)")
+    }
+
+    @Test(arguments: [
+        "Photo : Marc Dupont", "Marc Dupont / Festival", "(c) Marc Dupont", "La Warzone - Marc Dupont",
+        "Marc Dupont, Paris", "\u{00A9}Marc Dupont", "Festival\u{00A0}: Marc Dupont", "Marc Dupont."
+    ])
+    func aWholeNameStillLinksAfterTheStricterBoundaries(_ caption: String) {
+        var index = KnownAuthors()
+        index.learn(slug: "marc-dupont", name: "Marc Dupont")
+
+        #expect(index.slug(inCaption: caption) == "marc-dupont", "\(caption)")
+    }
+
+    @Test func aHyphenatedKnownNameLinksToItselfNotToItsSuffix() {
+        var index = KnownAuthors()
+        index.learn(slug: "marc-dupont", name: "Marc Dupont")
+        index.learn(slug: "jean-marc-dupont", name: "Jean-Marc Dupont")
+
+        #expect(index.slug(inCaption: "Photo : Jean-Marc Dupont") == "jean-marc-dupont")
+        #expect(index.slug(inCaption: "Photo : Marc Dupont") == "marc-dupont")
+    }
+
     @Test func punctuationAroundTheNameIsFine() {
         let index = known("Marlo Kerleroux")
 

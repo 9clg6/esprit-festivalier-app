@@ -280,7 +280,6 @@ private actor GatedSource: ArticleContentSource {
     }
 
     // MARK: Links in the text (SiteLink)
-
     @Test(arguments: [
         ("https://esprit-festivalier.fr/superbus-deux-heures-10612/",
          ReaderDestination.article(URL(string: "https://esprit-festivalier.fr/superbus-deux-heures-10612/")!)),
