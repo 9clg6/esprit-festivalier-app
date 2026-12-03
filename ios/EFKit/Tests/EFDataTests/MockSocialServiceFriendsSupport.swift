@@ -28,6 +28,7 @@ struct DemoPerson: Decodable {
     let phone: String
     let festivals: [String]
     let acceptsRequests: Bool
+    let acceptsInvitations: Bool
 
     var profileID: SocialProfile.ID { id }
 }
