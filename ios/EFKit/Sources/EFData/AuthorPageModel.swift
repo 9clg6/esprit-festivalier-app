@@ -41,6 +41,9 @@ public final class AuthorPageModel {
         siteURL = SiteLink.authorAddress(slug: author.slug) ?? URL(string: "https://\(SiteLink.siteHost)/")!
     }
 
+    /// The page the next request asks for: changes with each page read, even a page of duplicates.
+    public var nextPageNumber: Int { nextPage }
+
     /// The next page is being asked for.
     public var isLoadingMore: Bool { isFetching && state == .loaded }
 

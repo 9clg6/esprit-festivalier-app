@@ -646,7 +646,7 @@ Python reste utilisé pour le pipeline de données (option A comprise).
   - Crédits dans `figcaption`, en texte libre : « Orelsan / Mano Le Bris @manoverso », « Vald @odieuxboby », « Christophe Maé - (c)Mr Brainwash », « Marguerite - ©MG ».
   - La feuille de style définit `.sponsored-tag` et `.sponsored-line` : marque probable des contenus sponsorisés (absente des 2 pages vues, **à confirmer**).
   - Images redimensionnées par le site : seulement `?w=240`, `320`, `480`, `720`, `960` et `1600` (toute autre largeur renvoie l'original, 3 à 4 Mo).
-- **Page auteur** `/author/<slug>/` : `div.author-head` (avatar, `h1`, « 1 article »), cartes `article.card` (même composant que les articles connexes), JSON-LD `ProfilePage`. **Ni bio ni réseaux** sur la page : la ligne de présentation n'existe que dans `aside.author-box` des articles. Pagination non vue (auteur à 1 article) : **à vérifier**.
+- **Page auteur** `/author/<slug>/` : `div.author-head` (avatar, `h1`, « 1 article »), cartes `article.card` (même composant que les articles connexes), JSON-LD `ProfilePage`. **Pas de bio** sur la page : la ligne de présentation n'existe que dans `aside.author-box` des articles. **Réseaux :** la page de Marlo Kerleroux porte un lien Instagram (vérifié le 2026-12-03) ; les autres auteurs vus n'en ont pas. **Pagination** (vérifiée le 2026-12-03) : `/author/<slug>/page/N/`, avec `rel="next"` sauf sur la dernière page (4 pages, 39 articles pour cet auteur).
 
 ### 1. Contenu des articles
 

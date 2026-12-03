@@ -109,7 +109,7 @@ struct ArticlesView: View {
             } else {
                 ForEach(model.shown) { article in
                     NavigationLink(value: Route.article(article)) {
-                        ArticleCard(
+                        SiteArticleCard(
                             imageURL: article.imageURL, category: article.category.rawValue, title: article.title,
                             author: article.author, date: article.publishedAt, isSponsored: article.isSponsored
                         )

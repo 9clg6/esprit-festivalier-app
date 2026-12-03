@@ -95,10 +95,12 @@ public struct ArticleSummary: Sendable, Codable, Hashable {
     public let imageURL: URL?
     /// The slug of the author's page, read from the card's link (the name does not give it).
     public let authorSlug: String?
+    /// The card carries the site's « Collaboration commerciale » mark; nil when the card has none.
+    public let isSponsored: Bool?
 
     public init(
         key: ArticleKey, url: URL, title: String, category: Article.Category? = nil, author: String? = nil,
-        publishedAt: Date? = nil, imageURL: URL? = nil, authorSlug: String? = nil
+        publishedAt: Date? = nil, imageURL: URL? = nil, authorSlug: String? = nil, isSponsored: Bool? = nil
     ) {
         self.key = key
         self.url = url
@@ -108,6 +110,7 @@ public struct ArticleSummary: Sendable, Codable, Hashable {
         self.publishedAt = publishedAt
         self.imageURL = imageURL
         self.authorSlug = authorSlug
+        self.isSponsored = isSponsored
     }
 }
 

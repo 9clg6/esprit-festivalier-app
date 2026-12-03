@@ -8,18 +8,30 @@ import SwiftUI
 @MainActor @Observable
 final class KnownAuthorsStore {
     private(set) var authors = KnownAuthors()
+    /// What was met of each author, by slug: a photo or a presentation seen once is kept.
+    private var refs: [String: AuthorRef] = [:]
 
-    func learn(_ author: AuthorRef) { authors.learn(author) }
+    /// A poorer ref (a name only) never overwrites a richer one: the missing parts stay.
+    func learn(_ author: AuthorRef) {
+        let old = refs[author.slug]
+        refs[author.slug] = AuthorRef(
+            slug: author.slug, name: author.name, avatarURL: author.avatarURL ?? old?.avatarURL,
+            bio: author.bio ?? old?.bio)
+        authors.learn(author)
+    }
 
     func learn(_ summaries: [ArticleSummary]) {
         for summary in summaries {
-            if let slug = summary.authorSlug, let name = summary.author { authors.learn(slug: slug, name: name) }
+            if let slug = summary.authorSlug, let name = summary.author {
+                learn(AuthorRef(slug: slug, name: name, avatarURL: nil, bio: nil))
+            }
         }
     }
 
-    /// The author of a link `/author/<slug>/`: the name only when it was met, never an invented one.
+    /// The author of a link or a credit: what was met, else the slug with the name « Auteur » (never an
+    /// invented name).
     func ref(slug: String) -> AuthorRef {
-        AuthorRef(slug: slug, name: authors.name(forSlug: slug) ?? "Auteur", avatarURL: nil, bio: nil)
+        refs[slug] ?? AuthorRef(slug: slug, name: "Auteur", avatarURL: nil, bio: nil)
     }
 }
 
@@ -38,6 +50,7 @@ struct AuthorAvatar: View {
                     .clipShape(Circle())
                 }
             }
+            .accessibilityHidden(true)
     }
 }
 
@@ -77,6 +90,7 @@ struct AuthorView: View {
         .environment(\.openURL, OpenURLAction { safariURL = SafariItem(url: $0); return .handled })
         .task { await model.load() }
         .onChange(of: model.articles) { authors.learn(model.articles) }
+        .onChange(of: model.state) { if model.state == .loaded { authors.learn(author) } }
     }
 
     private var author: AuthorRef {
@@ -99,15 +113,27 @@ struct AuthorView: View {
             FlowLayout(spacing: 8) {
                 ForEach(model.links, id: \.self) { url in
                     Button { safariURL = SafariItem(url: url) } label: {
-                        Text("\(url.host() ?? url.absoluteString) ↗\u{FE0E}").efText(.strongLabel)
+                        Text("\(Self.linkName(url)) ↗\u{FE0E}").efText(.strongLabel)
                             .foregroundStyle(EFTextColor.accentDark.color).frame(minHeight: 44)
                     }
-                    .accessibilityLabel("\(url.host() ?? url.absoluteString), site externe")
+                    .accessibilityLabel("\(Self.linkName(url)), site externe")
                 }
             }
         }
         .padding(.top, 8)
         .accessibilityElement(children: .contain)
+    }
+
+    private static let networks = [
+        "instagram.com": "Instagram", "facebook.com": "Facebook", "x.com": "X", "twitter.com": "X",
+        "youtube.com": "YouTube", "tiktok.com": "TikTok", "linkedin.com": "LinkedIn", "bsky.app": "Bluesky",
+        "soundcloud.com": "SoundCloud", "spotify.com": "Spotify"
+    ]
+
+    /// « Instagram » for a known network, else the host without « www. ».
+    static func linkName(_ url: URL) -> String {
+        let host = (url.host() ?? url.absoluteString).lowercased().replacingOccurrences(of: "www.", with: "")
+        return networks.first { host == $0.key || host.hasSuffix("." + $0.key) }?.value ?? host
     }
 
     @ViewBuilder private var list: some View {
@@ -116,10 +142,12 @@ struct AuthorView: View {
             ForEach(0..<3, id: \.self) { _ in SkeletonBlock(cornerRadius: 16).frame(height: 280) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Chargement")
-        case .failed:
+        case .failed(let failure):
             EmptyState(
-                systemImage: "wifi.exclamationmark", title: "Impossible de charger les articles",
-                message: "Vérifie ta connexion, puis réessaie.", actionTitle: "Réessayer"
+                systemImage: "wifi.exclamationmark",
+                title: failure == .offline ? "Articles indisponibles hors ligne" : "Impossible d'afficher les articles",
+                message: failure == .offline ? "Vérifie ta connexion, puis réessaie." : "Réessaie dans un instant.",
+                actionTitle: "Réessayer"
             ) { Task { await model.retry() } }
         case .loaded:
             if model.articles.isEmpty {
@@ -129,10 +157,10 @@ struct AuthorView: View {
             } else {
                 ForEach(model.articles, id: \.key) { summary in
                     NavigationLink(value: Route.article(.stub(summary))) {
-                        ArticleCard(
+                        SiteArticleCard(
                             imageURL: summary.imageURL, category: summary.category?.rawValue ?? "",
-                            title: summary.title, author: summary.author ?? "",
-                            date: summary.publishedAt ?? Article.stubDate)
+                            title: summary.title, author: summary.author ?? "", date: summary.publishedAt,
+                            isSponsored: summary.isSponsored == true)
                     }
                     .buttonStyle(.plain)
                 }
@@ -141,19 +169,22 @@ struct AuthorView: View {
         }
     }
 
-    /// The next page, asked when the bottom of the list comes into view.
+    /// The next page, asked when the skeleton comes into view; a new skeleton for each page, so the next page
+    /// waits until the reader scrolls to it again. While « Réessayer » runs, the skeleton replaces the button.
     @ViewBuilder private var more: some View {
-        if model.moreFailure != nil {
+        if let failure = model.moreFailure, !model.isLoadingMore {
             VStack(spacing: 12) {
-                Text("Impossible de charger la suite").efText(.strongLabel).foregroundStyle(EFTextColor.ink.color)
+                Text(failure == .offline ? "Suite indisponible hors ligne" : "Impossible de charger la suite")
+                    .efText(.strongLabel).foregroundStyle(EFTextColor.ink.color)
                 SecondaryButton("Réessayer") { Task { await model.retry() } }
             }
             .padding(.vertical, 8)
-        } else if model.hasMore {
+        } else if model.hasMore || model.moreFailure != nil {
             SkeletonBlock(cornerRadius: 16).frame(height: 280)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Chargement de la suite")
-                .task(id: model.articles.count) { await model.loadMore() }
+                .id(model.nextPageNumber)
+                .task { await model.loadMore() }
         }
     }
 }

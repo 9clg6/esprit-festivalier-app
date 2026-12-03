@@ -123,6 +123,10 @@ struct ArtistAvatar: View {
         Text(initials)
             .font(EFTextStyle.title2.font)
             .foregroundStyle(EFTextColor.accentDark.color)
+            // Small circles (32 and 48 pt) at every text size: one line, shrunk to fit.
+            .lineLimit(1)
+            .minimumScaleFactor(0.3)
+            .padding(.horizontal, size / 10)
             .frame(width: size, height: size)
             .background(EFColorToken.sky.color, in: Circle())
             .accessibilityHidden(true)
@@ -130,5 +134,21 @@ struct ArtistAvatar: View {
 
     private var initials: String {
         name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined().uppercased()
+    }
+}
+
+/// `ArticleCard` with its photo asked at the shown size: the one place the site's image widths are applied.
+struct SiteArticleCard: View {
+    let imageURL: URL?
+    let category: String
+    let title: String
+    let author: String
+    let date: Date?
+    var isSponsored = false
+
+    var body: some View {
+        ArticleCard(
+            imageURL: imageURL, category: category, title: title, author: author, date: date,
+            isSponsored: isSponsored, sizing: { SiteImage.url($0, pointWidth: $1, scale: $2) })
     }
 }

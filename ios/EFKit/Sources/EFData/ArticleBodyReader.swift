@@ -322,7 +322,8 @@ struct PageContext {
             imageURL: thumb.flatMap { image($0, caption: nil)?.url },
             authorSlug: author.flatMap { self.link(document[$0].attribute("href")) }.flatMap {
                 if case let .author(slug) = SiteLink(url: $0) { slug } else { nil }
-            })
+            },
+            isSponsored: document.first(in: root) { $0.hasClass(template.sponsored) } == nil ? nil : true)
     }
 
     /// The cards (`article.card`) under `root` that lead to an article of the site.

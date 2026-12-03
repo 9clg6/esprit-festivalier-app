@@ -128,7 +128,7 @@ struct ArticleView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHidden(content?.cover == nil)
-            .accessibilityLabel(coverCaptionAuthor == nil ? content?.cover?.caption ?? "Photo" : "Photo")
+            .accessibilityLabel(coverLabel)
             .accessibilityAddTraits(.isImage)
             if let caption = content?.cover?.caption {
                 ImageCaption(text: caption, author: coverCaptionAuthor) { push(.author($0)) }
@@ -317,6 +317,7 @@ extension ArticleView {
                 VStack(alignment: .leading, spacing: 0) {
                     Button { push(.author(author)) } label: {
                         Text("Par \(author.name)").efText(.bodySecondary).underline()
+                            .multilineTextAlignment(.leading)
                             .foregroundStyle(EFTextColor.accentDark.color)
                             .frame(minHeight: 44, alignment: .leading)
                     }
@@ -331,6 +332,12 @@ extension ArticleView {
             Text(line).efText(.bodySecondary).foregroundStyle(EFTextColor.muted.color)
                 .accessibilitySortPriority(2)
         }
+    }
+
+    /// The cover's label: its caption, or its alt when the caption is a link of its own.
+    var coverLabel: String {
+        guard let cover = content?.cover else { return "Photo" }
+        return (coverCaptionAuthor == nil ? cover.caption ?? cover.alt : cover.alt) ?? "Photo"
     }
 
     var coverCaptionAuthor: AuthorRef? { content?.cover?.caption.flatMap { captionAuthors[$0] } }
@@ -364,7 +371,8 @@ extension Article {
         Article(
             id: summary.key.rawValue, title: summary.title, link: summary.url,
             category: summary.category ?? Category(rawValue: ""), author: summary.author ?? "",
-            publishedAt: summary.publishedAt ?? stubDate, imageURL: summary.imageURL)
+            publishedAt: summary.publishedAt ?? stubDate, imageURL: summary.imageURL,
+            isSponsored: summary.isSponsored == true)
     }
 
     /// An article known only by its address (a link in another article).
