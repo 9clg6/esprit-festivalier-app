@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 import EFDomain
-import EFData
+@testable import EFData
 
 // Opus review of PR #25 (STORY-053, ADR-007, NFR-005), each finding measured by a probe on 2026-11-25.
 // Decisions pinned here:
@@ -28,22 +28,30 @@ import EFData
 //   static func followsRedirect(to url: URL) -> Bool                    // the redirect decision
 //   ArticleContentError.redirectedOffSite(URL), ArticleContentError.httpStatus(Int)
 
-// A ratio, not a bound in seconds: a slow or loaded runner (CI: Intel, debug, 2.16 s once against a 2 s
-// bound) slows both sizes alike. Linear reads ~4x slower at 4x the size, quadratic ~16x (the old quadratic
-// reader took 5-28 s at 20 000): 8 sits between them.
+// A ratio, not a bound in seconds: linear reads ~4x slower at 4x the size, quadratic ~16x (the old
+// quadratic reader took 5-28 s at 20 000): 8 sits between them. The clock is the CPU time of the thread
+// that runs the reader, not the wall clock: a loaded runner, or another suite running in the same process,
+// steals time from the thread without making it burn more CPU. The reader is called directly (testable
+// import) so that it runs synchronously on this thread; through `content(at:)` it hops to another one.
 private let baseSize = 2_500
 private let linearBound = 8.0
 
-/// time(4n) / time(n), best of 3 reads each; `check` sees every read. The sizes alternate, so a burst of
-/// load on the runner slows both, not only one.
-private func growth(of body: (Int) -> String, checking check: ([ArticleBlock]) -> Void) async throws -> Double {
-    let pages = [body(baseSize), body(4 * baseSize)]
-    var best: [Duration] = [.seconds(3_600), .seconds(3_600)]
+/// CPU seconds this thread has used so far.
+private func threadCPUSeconds() -> Double {
+    var now = timespec()
+    clock_gettime(CLOCK_THREAD_CPUTIME_ID, &now)
+    return Double(now.tv_sec) + Double(now.tv_nsec) / 1e9
+}
+
+/// cpu(4n) / cpu(n), best of 3 reads each; `check` sees every read.
+private func growth(of body: (Int) -> String, checking check: ([ArticleBlock]) -> Void) throws -> Double {
+    let pages = [body(baseSize), body(4 * baseSize)].map { ArticlePage.page(body: $0) }
+    var best = [Double.infinity, Double.infinity]
     for _ in 0..<3 {
-        for (size, html) in pages.enumerated() {
-            let start = ContinuousClock.now
-            let found = try await blocks(ofBody: html)
-            best[size] = min(best[size], ContinuousClock.now - start)
+        for (size, data) in pages.enumerated() {
+            let start = threadCPUSeconds()
+            let found = try ArticlePageReader(data: data, url: ArticlePage.synthetic, template: .v1).content().blocks
+            best[size] = min(best[size], threadCPUSeconds() - start)
             check(found)
         }
     }
@@ -54,27 +62,27 @@ private func growth(of body: (Int) -> String, checking check: ([ArticleBlock]) -
 
 // Serialized: these tests do not time each other.
 @Suite(.serialized) struct DeepNestingTests {
-    @Test func tenThousandUnclosedDivsKeepTheirText() async throws {
-        let ratio = try await growth(of: { String(repeating: "<div>", count: $0) + "<p>Au fond</p>" },
+    @Test func tenThousandUnclosedDivsKeepTheirText() throws {
+        let ratio = try growth(of: { String(repeating: "<div>", count: $0) + "<p>Au fond</p>" },
                                      checking: { #expect(paragraphs($0) == ["Au fond"]) })
         #expect(ratio < linearBound, "4x the page read \(ratio)x slower")
     }
 
-    @Test func tenThousandUnclosedSpansKeepTheirText() async throws {
-        let ratio = try await growth(of: { "<p>" + String(repeating: "<span>", count: $0) + "Au fond</p>" },
+    @Test func tenThousandUnclosedSpansKeepTheirText() throws {
+        let ratio = try growth(of: { "<p>" + String(repeating: "<span>", count: $0) + "Au fond</p>" },
                                      checking: { #expect(paragraphs($0) == ["Au fond"]) })
         #expect(ratio < linearBound, "4x the page read \(ratio)x slower")
     }
 
-    @Test func orphanClosingsUnderOpenDivsReadInLinearTime() async throws {
-        let ratio = try await growth(of: {
+    @Test func orphanClosingsUnderOpenDivsReadInLinearTime() throws {
+        let ratio = try growth(of: {
             String(repeating: "<div>", count: $0) + String(repeating: "</span>", count: $0) + "<p>Fin</p>"
         }, checking: { #expect(paragraphs($0) == ["Fin"]) })
         #expect(ratio < linearBound, "4x the page read \(ratio)x slower")
     }
 
-    @Test func separatorsUnderOpenSpansReadInLinearTime() async throws {
-        let ratio = try await growth(of: {
+    @Test func separatorsUnderOpenSpansReadInLinearTime() throws {
+        let ratio = try growth(of: {
             String(repeating: "<span>", count: $0) + String(repeating: "<hr>", count: $0) + "Fin"
         }, checking: { #expect($0.map(text(of:)).joined().contains("Fin")) })
         #expect(ratio < linearBound, "4x the page read \(ratio)x slower")
