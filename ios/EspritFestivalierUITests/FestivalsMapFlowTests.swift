@@ -11,9 +11,9 @@ import XCTest
 final class FestivalsMapFlowTests: XCTestCase {
     private var app: XCUIApplication!
 
-    // Async setUp: the isolated override of the nonisolated base (Swift 6 / Xcode 16 XCTest).
-    override func setUp() async throws {
-        try await super.setUp()
+    // No setUp override: an isolated override of the nonisolated XCTestCase.setUp needs an isolation crossing
+    // that Swift 6.1 rejects. Each test starts with this main-actor helper instead.
+    private func launchApp() {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-initialTab", "festivals"]
@@ -93,11 +93,13 @@ final class FestivalsMapFlowTests: XCTestCase {
     }
 
     func testTheMapHeaderIsAButtonWithItsLabel() {
+        launchApp()
         XCTAssertTrue(header.waitForExistence(timeout: 15), "button labelled « Carte des festivals, N festivals »")
         XCTAssertTrue(header.isHittable)
     }
 
     func testSwipingUpFromTheHeaderScrollsTheList() {
+        launchApp()
         // Any element type: this spec is about scrolling, not about the header being a button.
         let mapHeader = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Carte des festivals, '")).firstMatch
@@ -111,15 +113,18 @@ final class FestivalsMapFlowTests: XCTestCase {
     }
 
     func testTappingTheHeaderOpensTheFullMap() {
+        launchApp()
         openFullMap()
     }
 
     func testAPinCanBeSelectedAndShowsItsPreview() {
+        launchApp()
         openFullMap()
         _ = selectPin()
     }
 
     func testTappingThePreviewOpensTheFestivalSheet() {
+        launchApp()
         openFullMap()
         let (name, card) = selectPin()
         card.tap()
@@ -128,6 +133,7 @@ final class FestivalsMapFlowTests: XCTestCase {
     }
 
     func testBackGoesToTheMapThenToTheList() {
+        launchApp()
         openFullMap()
         let (_, card) = selectPin()
         card.tap()
