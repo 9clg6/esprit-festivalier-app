@@ -111,7 +111,7 @@ struct HomeView: View {
             } content: {
                 carousel(articles) { article in
                     NavigationLink(value: Route.article(article)) {
-                        ArticleCard(
+                        SiteArticleCard(
                             imageURL: article.imageURL, category: article.category.rawValue, title: article.title,
                             author: article.author, date: article.publishedAt, isSponsored: article.isSponsored
                         )

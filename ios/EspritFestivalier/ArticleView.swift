@@ -15,6 +15,8 @@ struct ArticleView: View {
     @State private var screenWidth: CGFloat = 0
     /// Set once the full text was counted: a read counts once per screen.
     @State private var counted = false
+    /// The known author each photo caption names, computed once when the text loads (never in `body`).
+    @State private var captionAuthors: [String: AuthorRef] = [:]
     /// The parent's action: Mail and Phone for `mailto:` and `tel:`.
     @Environment(\.openURL) private var openURL
     @Environment(\.pushRoute) private var push
@@ -39,19 +41,27 @@ struct ArticleView: View {
                 if let heroURL { hero(heroURL) }
                 header.padding(.horizontal, 16)
                 text
-                // E11: under the text (its inline « Lire aussi » cards included), before tags and author.
-                if let key {
-                    ReactionBar(article: key, service: environment.reactions)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                // Keep these three as ONE child. As separate children of the LazyVStack the reader hung at 100 % CPU
+                // at accessibility sizes (simulator: 3/3 hangs; 8/8 passes with one VStack). Why, inside SwiftUI,
+                // is unknown: do not split them again.
+                VStack(alignment: .leading, spacing: 16) {
+                    // E11: under the text (its inline « Lire aussi » cards included), before tags and author.
+                    if let key {
+                        ReactionBar(article: key, service: environment.reactions)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                    }
+                    if let author = content?.author {
+                        AuthorBlock(author: author) { push(.author(author)) }.padding(.horizontal, 16)
+                    }
+                    ShareLink(item: article.link) {
+                        Label("Partager", systemImage: "square.and.arrow.up")
+                            .efText(.strongLabel)
+                            .foregroundStyle(EFTextColor.accentDark.color)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .padding(.horizontal, 16)
                 }
-                ShareLink(item: article.link) {
-                    Label("Partager", systemImage: "square.and.arrow.up")
-                        .efText(.strongLabel)
-                        .foregroundStyle(EFTextColor.accentDark.color)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                }
-                .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
             .frame(maxWidth: 680, alignment: .leading)
@@ -71,6 +81,7 @@ struct ArticleView: View {
         .task {
             if case .loading = model.state { await model.load() }
         }
+        .onChange(of: content, initial: true) { learnAuthors() }
         .task(id: model.fullTextDisplayed) {
             // Anonymous: the article and the Paris day only (FR-036), once per day on this device.
             // Only the full text counts: never the excerpt, never a failure.
@@ -122,11 +133,11 @@ struct ArticleView: View {
             }
             .buttonStyle(.plain)
             .accessibilityHidden(content?.cover == nil)
-            .accessibilityLabel(content?.cover?.caption ?? "Photo")
+            .accessibilityLabel(coverLabel)
             .accessibilityAddTraits(.isImage)
             if let caption = content?.cover?.caption {
-                Text(caption).efText(.caption).foregroundStyle(EFTextColor.muted.color).padding(.horizontal, 16)
-                    .accessibilityHidden(true)
+                ImageCaption(text: caption, author: coverCaptionAuthor) { push(.author($0)) }
+                    .padding(.horizontal, 16)
             }
         }
     }
@@ -148,10 +159,7 @@ struct ArticleView: View {
             if let chapo = content?.chapo {
                 Text(chapo).efText(.body).foregroundStyle(EFTextColor.ink.color).accessibilitySortPriority(1)
             }
-            if let byline {
-                Text(byline).efText(.bodySecondary).foregroundStyle(EFTextColor.muted.color)
-                    .accessibilitySortPriority(2)
-            }
+            signature
         }
         .accessibilityElement(children: .contain)
     }
@@ -178,11 +186,11 @@ struct ArticleView: View {
     }
 
     /// "Mano Le Bris · 25 nov. 2026 · 3 min"; nil for an article known only by its address, until it loads.
-    private var byline: String? {
+    private func byline(includingAuthor: Bool) -> String? {
         guard content != nil || article.publishedAt != Article.stubDate else { return nil }
         let day = (content?.publishedAt ?? article.publishedAt).formatted(
             .dateTime.day().month(.abbreviated).year().locale(Locale(identifier: "fr_FR")))
-        let author = content?.author?.name ?? article.author
+        let author = includingAuthor ? content?.author?.name ?? article.author : ""
         let minutes = content?.readingMinutes.map { "\($0) min" }
         return ([author, day] + [minutes].compactMap { $0 }).filter { !$0.isEmpty }.joined(separator: " · ")
     }
@@ -204,7 +212,8 @@ struct ArticleView: View {
                 ArticleBlockView(
                     block: block.kind, imageURL: imageURL, roundsImages: screenWidth > 680, zoom: zoom,
                     // Third-party content loads only on tap, in a Safari sheet (NFR-005).
-                    play: { open($0.url) }, read: { open($0.url, title: $0.title) })
+                    play: { open($0.url) }, read: { open($0.url, title: $0.title) },
+                    captionAuthors: captionAuthors, openAuthor: { push(.author($0)) })
             }
             .tint(EFTextColor.accentDark.color)
         case .failed(let failure):
@@ -276,19 +285,20 @@ struct ArticleView: View {
                 let artists = (try? await environment.lineupData().artists) ?? []
                 return artists.first { $0.matches(siteSlug: slug) }.map { .artist($0.id) }
             }
-        case .category(let slug):
-            if let category = Article.Category(siteSlug: slug) {
-                showCategory(category)
-            } else {
-                safariURL = SafariItem(url: url)
-            }
+        case .category(let slug): openCategory(slug, url)
+        case .author(let slug): push(.author(environment.knownAuthors.ref(slug: slug)))
         // swiftlint:disable:next todo
-        // TODO(STORY-057/059): author and tag screens; the site until they exist.
-        case .author, .tag: safariURL = SafariItem(url: url)
+        // TODO(STORY-059): the tag screen; the site until it exists.
+        case .tag: safariURL = SafariItem(url: url)
         case .external(let address): safariURL = SafariItem(url: address)
         case .system(let address): openURL(address)
         case .ignored: break
         }
+    }
+
+    private func openCategory(_ slug: String, _ url: URL) {
+        guard let category = Article.Category(siteSlug: slug) else { return safariURL = SafariItem(url: url) }
+        showCategory(category)
     }
 
     /// The screen of `route()` when the catalogue knows it, otherwise the link's page on the site.
@@ -303,6 +313,55 @@ struct ArticleView: View {
     }
 }
 
+extension ArticleView {
+    /// The author, once the page is read: avatar and name, a link to E16 (UX E11).
+    @ViewBuilder var signature: some View {
+        if let author = content?.author {
+            HStack(alignment: .top, spacing: 12) {
+                AuthorAvatar(author: author, size: 32).frame(height: 44)
+                VStack(alignment: .leading, spacing: 0) {
+                    Button { push(.author(author)) } label: {
+                        Text("Par \(author.name)").efText(.bodySecondary).underline()
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(EFTextColor.accentDark.color)
+                            .frame(minHeight: 44, alignment: .leading)
+                    }
+                    .accessibilityHint("Voir ses articles")
+                    if let line = byline(includingAuthor: false) {
+                        Text(line).efText(.bodySecondary).foregroundStyle(EFTextColor.muted.color)
+                    }
+                }
+            }
+            .accessibilitySortPriority(2)
+        } else if let line = byline(includingAuthor: true) {
+            Text(line).efText(.bodySecondary).foregroundStyle(EFTextColor.muted.color)
+                .accessibilitySortPriority(2)
+        }
+    }
+
+    /// The cover's label: its caption, or its alt when the caption is a link of its own.
+    var coverLabel: String {
+        guard let cover = content?.cover else { return "Photo" }
+        return (coverCaptionAuthor == nil ? cover.caption ?? cover.alt : cover.alt) ?? "Photo"
+    }
+
+    var coverCaptionAuthor: AuthorRef? { content?.cover?.caption.flatMap { captionAuthors[$0] } }
+
+    /// Feeds the app's known authors with what this article shows, then finds who its photo captions name.
+    func learnAuthors() {
+        guard let content else { return }
+        let known = environment.knownAuthors
+        if let author = content.author { known.learn(author) }
+        known.learn(content.related)
+        known.learn(content.blocks.compactMap { if case .readAlso(let summary) = $0 { summary } else { nil } })
+        let captions = ([content.cover] + content.blocks.map { if case .image(let image) = $0 { image } else { nil } })
+            .compactMap { $0?.caption }
+        captionAuthors = captions.reduce(into: [:]) { result, caption in
+            if let slug = known.authors.slug(inCaption: caption) { result[caption] = known.ref(slug: slug) }
+        }
+    }
+}
+
 private struct ZoomItem: Identifiable {
     let image: ArticleImage
     var id: URL { image.url }
@@ -311,6 +370,15 @@ private struct ZoomItem: Identifiable {
 extension Article {
     /// The date of an article known only by its address: the reader fills in the rest.
     static let stubDate = Date.distantPast
+
+    /// An article of an author's list: its title, photo and date are known before its text.
+    static func stub(_ summary: ArticleSummary) -> Article {
+        Article(
+            id: summary.key.rawValue, title: summary.title, link: summary.url,
+            category: summary.category ?? Category(rawValue: ""), author: summary.author ?? "",
+            publishedAt: summary.publishedAt ?? stubDate, imageURL: summary.imageURL,
+            isSponsored: summary.isSponsored == true)
+    }
 
     /// An article known only by its address (a link in another article).
     static func stub(_ url: URL, title: String = "") -> Article {

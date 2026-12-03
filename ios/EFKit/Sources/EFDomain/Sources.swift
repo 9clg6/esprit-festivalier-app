@@ -20,4 +20,10 @@ public protocol ArtistSource: Sendable {
 public enum SourceError: Error, Equatable {
     case festivalNotFound(Festival.ID)
     case malformedFeed
+    case authorNotFound(String)
+}
+
+public protocol AuthorSource: Sendable {
+    /// One page of an author's articles; pages count from 1.
+    func author(slug: String, page: Int) async throws -> AuthorProfile
 }

@@ -20,12 +20,18 @@ public struct SitePageArticleContentSource: ArticleContentSource {
 
     public func content(at url: URL) async throws -> ArticleContent {
         guard let url = SiteLink.site(url) else { throw ArticleContentError.notSiteAddress(url) }
+        return try await Self.read(Self.fetch(url, with: load), at: url, template: template)
+    }
+
+    /// The page at a site address, checked; shared with the other page sources.
+    static func fetch(_ url: URL, with load: @Sendable (URL) async throws -> (Data, URLResponse)) async throws -> Data {
+        guard let url = SiteLink.site(url) else { throw ArticleContentError.notSiteAddress(url) }
         let (data, response) = try await load(url)
         let final = response.url ?? url
         guard SiteLink.site(final) != nil else { throw ArticleContentError.redirectedOffSite(final) }
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw URLError(.badServerResponse) }
         guard (200...299).contains(status) else { throw ArticleContentError.httpStatus(status) }
-        return try await Self.read(data, at: url, template: template)
+        return data
     }
 
     /// Off the caller's actor: the reader runs on every article open.
@@ -84,7 +90,7 @@ struct ArticlePageReader {
         let byline = classed(template.byline, in: main)
         guard let title = jsonLD?.text("headline") ?? classed(template.title, in: main).map(text),
               !title.isEmpty,
-              let publishedAt = jsonLD?.date("datePublished") ?? byline.flatMap(time(in:)),
+              let publishedAt = jsonLD?.date("datePublished") ?? byline.flatMap(page.time(in:)),
               let body = classed(template.body, in: main)
         else { throw ArticleContentError.unreadable }
         var reader = ArticleBodyReader(page: page, template: template)
@@ -98,7 +104,7 @@ struct ArticlePageReader {
             festival: festival(in: main), publishedAt: publishedAt, modifiedAt: jsonLD?.date("dateModified"),
             readingMinutes: byline.flatMap(readingMinutes(in:)), cover: cover(in: main), blocks: reader.blocks,
             tags: tags(in: main), related: related(in: main),
-            isSponsored: classed(template.sponsored, in: main) != nil, parserVersion: template.parserVersion)
+            isSponsored: classed(template.sponsoredLine, in: main) != nil, parserVersion: template.parserVersion)
     }
 
     // MARK: - Template
@@ -108,11 +114,6 @@ struct ArticlePageReader {
     private func text(_ index: Int) -> String { document.text(of: index) }
 
     private func href(_ index: Int) -> URL? { page.link(document[index].attribute("href")) }
-
-    private func time(in root: Int) -> Date? {
-        document.first(in: root) { $0.name == "time" }.flatMap { document[$0].attribute("datetime") }
-            .flatMap(JSONLD.date)
-    }
 
     private func readingMinutes(in byline: Int) -> Int? {
         let line = text(byline)
@@ -175,16 +176,8 @@ struct ArticlePageReader {
         return document.all(in: tags) { $0.name == "a" }.compactMap(href).map(SiteLink.init(url:))
     }
 
-    /// The cards of the related section that are articles.
     private func related(in main: Int) -> [ArticleSummary] {
-        guard let section = classed(template.related, in: main) else { return [] }
-        return document.all(in: section) { $0.name == "article" && $0.hasClass(template.card) }.compactMap { card in
-            let heading = document.first(in: card) { $0.name == "h2" || $0.name == "h3" }
-            guard let summary = heading.flatMap(page.summary(in:)),
-                  SiteLink(url: summary.url) == .article(summary.key)
-            else { return nil }
-            return summary
-        }
+        classed(template.related, in: main).map { page.articleCards(in: $0, template: template) } ?? []
     }
 }
 

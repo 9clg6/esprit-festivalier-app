@@ -61,7 +61,7 @@ public final class ArticleReaderModel {
             // Leaving the screen cancels the load: not a failure. A `URLError(.cancelled)` while the screen
             // is open (session invalidated) is one.
             if Task.isCancelled || error is CancellationError { return }
-            state = .failed(Self.offlineCodes.contains((error as? URLError)?.code) ? .offline : .unreadable)
+            state = .failed(Self.failure(for: error))
         }
     }
 
@@ -84,6 +84,11 @@ public final class ArticleReaderModel {
         case .mail(let address), .phone(let address): .system(address)
         case .unsupported: .ignored
         }
+    }
+
+    /// Shared with the other screens that read the site.
+    static func failure(for error: any Error) -> Failure {
+        offlineCodes.contains((error as? URLError)?.code) ? .offline : .unreadable
     }
 
     private static let offlineCodes: Set<URLError.Code?> = [

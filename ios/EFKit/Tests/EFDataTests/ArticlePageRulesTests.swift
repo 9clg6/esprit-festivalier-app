@@ -57,7 +57,8 @@ import EFData
     }
 
     @Test func aSponsoredArticleIsMarked() async throws {
-        // `.sponsored-tag` is defined by the site's style sheet; not seen on a real page yet (ADR-007).
+        // Real markup (seen 2026-12-03): `<p class="sponsored-line">Collaboration commerciale avec …</p>` right
+        // after the byline. The fixture carries it; more cases in SponsoredArticleTests.
         #expect(try await content().isSponsored)
     }
 }

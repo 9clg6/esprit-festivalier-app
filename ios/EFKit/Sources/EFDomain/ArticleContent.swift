@@ -87,11 +87,30 @@ public struct ArticleSummary: Sendable, Codable, Hashable {
     public let key: ArticleKey
     public let url: URL
     public let title: String
+    /// What a list card shows besides the title; nil when the card has no such part. Optional so that a
+    /// copy stored before these fields existed still decodes.
+    public let category: Article.Category?
+    public let author: String?
+    public let publishedAt: Date?
+    public let imageURL: URL?
+    /// The slug of the author's page, read from the card's link (the name does not give it).
+    public let authorSlug: String?
+    /// The card carries the site's « Collaboration commerciale » mark; nil when the card has none.
+    public let isSponsored: Bool?
 
-    public init(key: ArticleKey, url: URL, title: String) {
+    public init(
+        key: ArticleKey, url: URL, title: String, category: Article.Category? = nil, author: String? = nil,
+        publishedAt: Date? = nil, imageURL: URL? = nil, authorSlug: String? = nil, isSponsored: Bool? = nil
+    ) {
         self.key = key
         self.url = url
         self.title = title
+        self.category = category
+        self.author = author
+        self.publishedAt = publishedAt
+        self.imageURL = imageURL
+        self.authorSlug = authorSlug
+        self.isSponsored = isSponsored
     }
 }
 

@@ -178,7 +178,9 @@ import EFData
 
     @Test func theParserVersionIsTheTemplates() async throws {
         #expect(try await content().parserVersion == SiteTemplate.v1.parserVersion)
-        #expect(SiteTemplate.v1.parserVersion == 1)
+        // 2: the sponsored mark of an article is read from `p.sponsored-line`, no longer from any
+        // `sponsored-tag` of the page; copies cached by version 1 must be read again (SponsoredArticleTests).
+        #expect(SiteTemplate.v1.parserVersion >= 2)
     }
 }
 

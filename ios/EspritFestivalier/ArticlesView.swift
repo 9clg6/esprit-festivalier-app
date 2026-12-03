@@ -60,6 +60,10 @@ struct ArticlesView: View {
                model.shown.indices.contains(UserDefaults.standard.integer(forKey: "openArticle")) {
                 path = [.article(model.shown[UserDefaults.standard.integer(forKey: "openArticle")])]
             }
+            // `-openAuthor <slug>` opens an author page at launch.
+            if let slug = UserDefaults.standard.string(forKey: "openAuthor") {
+                path = [.author(environment.knownAuthors.ref(slug: slug))]
+            }
             #endif
         }
     }
@@ -105,7 +109,7 @@ struct ArticlesView: View {
             } else {
                 ForEach(model.shown) { article in
                     NavigationLink(value: Route.article(article)) {
-                        ArticleCard(
+                        SiteArticleCard(
                             imageURL: article.imageURL, category: article.category.rawValue, title: article.title,
                             author: article.author, date: article.publishedAt, isSponsored: article.isSponsored
                         )

@@ -58,8 +58,7 @@ struct ArticleBodyReader {
         case "img": page.image(index, caption: nil).map { blocks.append(.image($0)) }
         case "iframe": page.embed(index).map { blocks.append(.embed($0)) }
         case "figure": appendFigure(index)
-        case "aside" where element.hasClass(template.readAlso):
-            page.summary(in: index).map { blocks.append(.readAlso($0)) }
+        case "aside" where element.hasClass(template.readAlso): appendReadAlso(index)
         default:
             readChildren(of: index)
             flush()
@@ -85,6 +84,13 @@ struct ArticleBodyReader {
     }
 
     // MARK: - Blocks
+
+    /// Out of `readBlock` on purpose: the body walk recurses once per nesting level, so `readBlock`'s frame must
+    /// stay small. Inline, `summary(in:template:)` grew it from 1,168 to 1,920 bytes and overflowed the stack
+    /// of `DeepNestingTests` on CI (SIGBUS, x86_64 debug); only CI catches a regression.
+    private mutating func appendReadAlso(_ index: Int) {
+        page.summary(in: index, template: template).map { blocks.append(.readAlso($0)) }
+    }
 
     private mutating func appendHeading(_ index: Int) {
         let level = min(max(Int(String(document[index].name.dropFirst())) ?? 3, 2), 4)
@@ -299,12 +305,65 @@ struct PageContext {
         return Embed(provider: provider, url: url, title: nonEmpty(element.attribute("title")))
     }
 
-    /// The first link under `root`, as an article summary titled by the link's text.
-    func summary(in root: Int) -> ArticleSummary? {
-        guard let anchor = document.first(in: root, where: { $0.name == "a" && $0.attribute("href") != nil }),
+    /// A card or a « Lire aussi » block as a summary: the link of its heading (else its first link) gives
+    /// the title and address. A part the block lacks is nil.
+    func summary(in root: Int, template: SiteTemplate) -> ArticleSummary? {
+        let heading = document.first(in: root) { $0.name == "h2" || $0.name == "h3" } ?? root
+        func firstLink(in root: Int) -> Int? {
+            document.first(in: root) { $0.name == "a" && $0.attribute("href") != nil }
+        }
+        guard let anchor = firstLink(in: heading) ?? firstLink(in: root),
               let url = link(document[anchor].attribute("href")),
               let title = nonEmpty(document.text(of: anchor))
         else { return nil }
-        return ArticleSummary(key: ArticleKey(url: url), url: url, title: title)
+        let category = document.first(in: root) { $0.name == "a" && $0.hasClass(template.category) }
+        let meta = document.first(in: root) { $0.hasClass(template.cardMeta) }
+        let author = meta.flatMap { meta in document.first(in: meta) { $0.name == "a" } }
+        let thumb = document.first(in: root) { $0.name == "img" && $0.hasClass(template.thumb) }
+        return ArticleSummary(
+            key: ArticleKey(url: url), url: url, title: title,
+            category: nonEmpty(category.map(document.text(of:))).map(Article.Category.init(rawValue:)),
+            author: nonEmpty(author.map(document.text(of:)))
+                ?? meta.flatMap { unlinkedAuthor(in: $0, template: template) },
+            publishedAt: time(in: root),
+            imageURL: thumb.flatMap { image($0, caption: nil)?.url },
+            authorSlug: author.flatMap { self.link(document[$0].attribute("href")) }.flatMap {
+                if case let .author(slug) = SiteLink(url: $0) { slug } else { nil }
+            },
+            isSponsored: document.first(in: root) { $0.hasClass(template.sponsored) } == nil ? nil : true)
+    }
+
+    /// The cards (`article.card`) under `root` that lead to an article of the site.
+    func articleCards(in root: Int, template: SiteTemplate) -> [ArticleSummary] {
+        document.all(in: root) { $0.name == "article" && $0.hasClass(template.card) }.compactMap { card in
+            guard let summary = summary(in: card, template: template),
+                  SiteLink(url: summary.url) == .article(summary.key)
+            else { return nil }
+            return summary
+        }
+    }
+
+    /// An author written without a link: the text of the line before its date.
+    /// The sponsored mark of a card (`span.sponsored-tag`) is not part of it.
+    private func unlinkedAuthor(in meta: Int, template: SiteTemplate) -> String? {
+        var text = ""
+        for node in document[meta].children {
+            switch node {
+            case let .text(string): text += string
+            case let .element(index):
+                if document[index].name == "time" { return clean(text) }
+                if !document[index].hasClass(template.sponsored) { text += document.text(of: index) }
+            }
+        }
+        return clean(text)
+    }
+
+    private func clean(_ text: String) -> String? {
+        nonEmpty(text.split(whereSeparator: { HTMLDocument.isSpace($0) || $0 == "·" }).joined(separator: " "))
+    }
+
+    func time(in root: Int) -> Date? {
+        document.first(in: root) { $0.name == "time" }.flatMap { document[$0].attribute("datetime") }
+            .flatMap(JSONLD.date)
     }
 }
