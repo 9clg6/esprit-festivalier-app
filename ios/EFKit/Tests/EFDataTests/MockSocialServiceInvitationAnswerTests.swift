@@ -31,7 +31,7 @@ import EFData
         let inviter = try #require(try demoPeople().first { $0.id == invitation.from.id })
 
         #expect(inviter.festivals.contains(invitation.festivalId))
-        #expect(try await device.service.going().filter { !$0.deleted }.isEmpty)
+        #expect(await device.service.going().filter { !$0.deleted }.isEmpty)
     }
 
     @Test func theScenarioInvitationIsTheSameAfterARelaunch() async throws {
@@ -52,7 +52,7 @@ import EFData
 
         try await device.service.answer(invitation: invitation.id, going: true)
 
-        let going = try await device.service.going()
+        let going = await device.service.going()
         #expect(going.contains { $0.festivalId == invitation.festivalId && !$0.deleted })
     }
 
@@ -92,7 +92,7 @@ import EFData
         try await device.service.answer(invitation: invitation.id, going: false)
 
         #expect(try await pendingReceived(on: device).isEmpty)
-        #expect(try await device.service.going().filter { !$0.deleted }.isEmpty)
+        #expect(await device.service.going().filter { !$0.deleted }.isEmpty)
     }
 
     @Test func decliningAnInvitationIsNotAnnouncedToAnyone() async throws {
