@@ -132,7 +132,7 @@ struct AuthorView: View {
 
     /// « Instagram » for a known network, else the host without « www. ».
     static func linkName(_ url: URL) -> String {
-        let host = (url.host() ?? url.absoluteString).lowercased().replacingOccurrences(of: "www.", with: "")
+        let host = String((url.host() ?? url.absoluteString).lowercased().trimmingPrefix("www."))
         return networks.first { host == $0.key || host.hasSuffix("." + $0.key) }?.value ?? host
     }
 
