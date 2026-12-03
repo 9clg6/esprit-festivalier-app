@@ -1167,7 +1167,9 @@ CREATE TABLE friendship (
 - App : `SocialModel`, `AppEnvironment.social`, E5 (bloc « Qui y va »), E9 (invitations), E12 (amis, réglages), E17 à E22, `Route.friends`, schéma d'URL, `AccountModel` (effacement, export), `NotificationsModel` (deux types).
 - Plus tard : `RemoteSocialService`, routes et tables du Worker, push APNs.
 
-### 10. Questions pour Clément
+### 10. Décisions de Clément (2026-12-03)
+
+Clément a validé les cinq recommandations ci-dessous le 2026-12-03 : elles sont décidées.
 
 1. **Version App Store avant le serveur.** Apple refuse les démonstrations et les contenus factices sur l'App Store (règles 2.1 et 2.2) : des amis simulés n'y passeront pas. **Recommandation :** TestFlight montre le social simulé ; la version App Store ne garde que « J'y vais ! » (personnel), et le reste s'ouvre avec le serveur.
 2. **Numéro de téléphone : SMS de confirmation.** Le vrai service a besoin d'un SMS par numéro confirmé, donc d'un prestataire et d'un coût par envoi (NFR-012, moins de 20 € par mois). **Recommandation :** ouvrir le vrai service avec le lien, le QR code et le pseudo ; le numéro en dernier (STORY-082), une fois un budget SMS accepté.

@@ -585,6 +585,7 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 - [ ] Pseudo : 3 à 20 caractères ; lettres minuscules sans accent, chiffres, `_` et `.` ; commence par une lettre et finit par une lettre ou un chiffre ; unique, sans tenir compte de la casse.
 - [ ] Pseudos réservés refusés (`admin`, `espritfestivalier`, `moderation`, `support`…).
 - [ ] Nom affiché : 1 à 30 caractères ; par défaut, le pseudo.
+- [ ] Case « J'ai 15 ans ou plus » à la création du profil, sans date de naissance (consentement numérique en France, décision du 2026-12-03).
 - [ ] Pas de photo de profil : un avatar fait des initiales (rien à modérer, rien à stocker).
 - [ ] Pseudo déjà pris ou mal formé : message clair sous le champ.
 - [ ] Le pseudo se change ; avec le serveur, une fois tous les 30 jours au plus.
