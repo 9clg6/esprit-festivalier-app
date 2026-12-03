@@ -3,18 +3,15 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// E2 and E4: upcoming festivals as a list or on a map, with search, quick chips and the E3 sheet.
+/// E2 and E4: upcoming festivals as a list under a small map; touching the map opens it full screen.
+/// Search, quick chips and the E3 sheet apply to both.
 struct FestivalListView: View {
-    enum Mode: String, CaseIterable {
-        case list = "Liste", map = "Carte"
-    }
-
     @Environment(FavoritesModel.self) private var favorites
     @State private var model: FestivalListModel
     @State private var aroundMe = AroundMe()
     @State private var path: [Route] = Self.initialPath
     @State private var showFilters = Self.debugFlag("openFilters")
-    @State private var mode = Self.debugFlag("mapMode") ? Mode.map : .list
+    @State private var showMap = Self.debugFlag("mapMode")
     @State private var selectedOnMap: Festival.ID?
     @State private var recenter = 0
     /// Set by the home "Tout voir": the list opens on that period.
@@ -67,12 +64,13 @@ struct FestivalListView: View {
         NavigationStack(path: $path) {
             screen
                 .navigationTitle("Festivals")
-                .navigationBarTitleDisplayMode(mode == .map ? .inline : .large)
+                .navigationBarTitleDisplayMode(.large)
                 .searchable(
                     text: $model.filter.searchText, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Rechercher un festival"
                 )
                 .autocorrectionDisabled()
+                .navigationDestination(isPresented: $showMap) { fullMap }
                 .routes(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
@@ -90,17 +88,7 @@ struct FestivalListView: View {
     }
 
     @ViewBuilder private var screen: some View {
-        if mode == .map, case .loaded = model.state {
-            VStack(spacing: 12) {
-                controls.padding(.horizontal, 16)
-                if model.upcoming.isEmpty {
-                    ScrollView { noResult }
-                } else {
-                    mapArea
-                }
-            }
-            .background(EFColorToken.bg.color)
-        } else if !showsRows {
+        if !showsRows {
             // Empty states stay out of the List: in a List row, the whole row would trigger its buttons.
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
@@ -129,7 +117,7 @@ struct FestivalListView: View {
         }
     }
 
-    // MARK: Quick chips and Liste | Carte
+    // MARK: Quick chips and map header
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -152,11 +140,26 @@ struct FestivalListView: View {
                 }
             }
             .scrollClipDisabled()
-            Picker("Affichage", selection: $mode) {
-                ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            .pickerStyle(.segmented)
+            if showsRows, case .loaded = model.state { mapHeader }
         }
+    }
+
+    /// One button: the map is a preview (no touch of its own, so the list still scrolls over it).
+    private var mapHeader: some View {
+        let count = model.upcoming.count
+        return Button { showMap = true } label: {
+            FestivalMapView(
+                festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: .constant(nil),
+                userCoordinate: nil, recenter: 0
+            )
+            .allowsHitTesting(false)
+            .frame(height: 180)
+            .clipShape(RoundedRectangle(cornerRadius: 16))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Carte des festivals, \(count) \(count == 1 ? "festival" : "festivals")")
+        .accessibilityHint("Ouvre la carte en grand")
     }
 
     private var filtersChip: some View {
@@ -257,7 +260,7 @@ struct FestivalListView: View {
 
     // MARK: Map
 
-    private var mapArea: some View {
+    private var fullMap: some View {
         ZStack(alignment: .bottom) {
             FestivalMapView(
                 festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: $selectedOnMap,
@@ -281,5 +284,7 @@ struct FestivalListView: View {
             }
             .padding(16)
         }
+        .navigationTitle("Carte")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
