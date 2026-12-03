@@ -280,3 +280,14 @@ public struct Article: Sendable, Codable, Hashable, Identifiable {
         )
     }
 }
+
+extension Festival {
+    /// The site's `/festival/<slug>/` slug is the one WordPress gave the page, not always the app's id
+    /// (`vieilles-charrues` is `les-vieilles-charrues` there): a festival is found from either.
+    public func matches(siteSlug: String) -> Bool {
+        guard !siteSlug.isEmpty else { return false }
+        if siteSlug == id { return true }
+        guard let pageURL, case .festival(let slug) = SiteLink(url: pageURL) else { return false }
+        return slug == siteSlug
+    }
+}
