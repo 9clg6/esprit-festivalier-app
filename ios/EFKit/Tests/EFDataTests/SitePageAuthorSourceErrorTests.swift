@@ -9,10 +9,11 @@ import EFData
 @Suite struct SitePageAuthorSourceErrorTests {
     @Test func aPageBeyondTheLastOneIsAnHTTP404() async throws {
         let source = SitePageAuthorSource(load: { url in
-            url.path.hasSuffix("/page/99/") ? served(Data(), at: url, status: 404) : served(AuthorPage.page(), at: url)
+            url.absoluteString.hasSuffix("/page/99/") ? served(Data(), at: url, status: 404) : served(AuthorPage.page(), at: url)
         })
 
         await #expect(throws: ArticleContentError.httpStatus(404)) { try await source.author(slug: "chloe-magron", page: 99) }
+        #expect(try await source.author(slug: "chloe-magron", page: 98).name == "Chloé Magron", "the fake only refuses 99")
     }
 
     @Test func aStatusOutsideTwoHundredIsATypedError() async throws {
