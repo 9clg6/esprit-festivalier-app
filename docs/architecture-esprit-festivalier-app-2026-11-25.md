@@ -2,7 +2,7 @@
 
 **Date :** 2026-11-25
 **Architecte :** clement
-**Version :** 1.1 (ADR-007 : application complète, 2026-11-25)
+**Version :** 1.2 (ADR-008 : social, 2026-12-03)
 **Type de projet :** mobile-app
 **Niveau de projet :** 3
 **Statut :** Validé (ADR-003 : option A, 2026-11-25)
@@ -28,6 +28,7 @@ Ce document décrit comment construire l'app pour satisfaire le PRD. Il couvre c
 - **Application complète :** aucune fonction ne renvoie simplement vers le site ; seuls billetterie, itinéraire, partage, réglages et contenus tiers sortent de l'app (ADR-007).
 - **Données personnelles** (compte, favoris, timetable, appareils, notifications) : une **API légère sur Cloudflare Workers** (TypeScript, Hono, Better Auth, base D1), avec des tâches planifiées pour les notifications.
 - **Sources interchangeables :** l'app ne connaît que des interfaces (`FestivalSource`, `ArticleSource`…). Mocks, instantané ouvert et futur back-office sont des implémentations choisies par configuration.
+- **Social (ADR-008) :** « J'y vais ! », amis, participants et invitations derrière `SocialService` ; un service simulé sur l'appareil d'abord, le Worker plus tard. Rien n'est envoyé à un serveur pour l'instant.
 - **Local d'abord :** favoris, timetable et fiches favorites vivent sur l'appareil et marchent hors ligne ; le compte ne sert qu'à synchroniser.
 
 ---
@@ -314,6 +315,7 @@ public protocol ArtistSource: Sendable {
 - `device` (token APNs, userId facultatif, rubriques suivies, festivals suivis, environnement, updatedAt)
 - `preference` (userId, clé, valeur)
 - `reaction` (article, réaction, votant) : voir ADR-007, après le serveur
+- Social, après le serveur (ADR-008) : `profile`, `going`, `friendship`, `friend_request`, `invitation`, `block`, `report`
 - Phase 2 : `entitlement` (userId, produit, expire le, transactionId d'origine), `contest`, `contest_entry` (contestId, userId, nombre d'entrées), `promotion`, `day_message`, `premium_lineup`
 
 **Mesure d'audience (Analytics Engine) :** événements `festival_view`, `favorite_add`, `ticket_click`, `discount_use` avec festivalId et jour, `article_view` avec la clé de l'article et le jour (FR-036), **sans identifiant d'utilisateur ni d'appareil**.
@@ -364,6 +366,10 @@ public protocol ArtistSource: Sendable {
 **Réactions (après le serveur, ADR-007)**
 - `GET /v1/reactions?articles=` : compteurs publics
 - `PUT` et `DELETE /v1/articles/{key}/reactions/{reaction}`
+
+**Social (après le serveur, ADR-008)**
+- `GET` et `PUT /v1/me/profile` ; `PUT` et `DELETE /v1/me/going/{festivalId}` ; `GET /v1/festivals/{id}/participants`
+- `/v1/friends`, `/v1/friend-requests`, `/v1/invitations`, `/v1/blocks`, `/v1/reports` : détail dans l'ADR-008
 
 **Phase 2**
 - `POST /v1/iap/transactions` : vérification d'un achat (App Store Server API)
@@ -564,6 +570,17 @@ docs/
 | FR-032 Pages liste | Lecteur de cartes, écran « liste d'articles » |
 | FR-033 à FR-035 (plus tard) | Voir ADR-007, « Autres manques » |
 | FR-036 Lectures | File d'événements locale, puis `POST /v1/events` (Analytics Engine) |
+| FR-037 « J'y vais ! » | `SocialService` (`going.json`), `SocialModel`, favoris ; plus tard API `me/going` |
+| FR-038 Profil social | `Pseudo`, `SocialService` ; plus tard D1 `profile` |
+| FR-039 Amis | `SocialService`, règles `SocialRules` ; plus tard D1 `friendship`, `friend_request` |
+| FR-040 Lien ou QR | `FriendLink`, schéma d'URL, Core Image |
+| FR-041 Pseudo | `SocialService.search` |
+| FR-042 Numéro | `PhoneNumber`, sélecteur de contact d'iOS ; plus tard empreinte à clé, SMS |
+| FR-043 Participants | `SocialService.participants` ; plus tard API `participants` |
+| FR-044 Invitations | `SocialService`, `SocialRules` ; plus tard D1 `invitation` |
+| FR-045 Notifs du social | `SocialEvent`, notifications locales ; plus tard APNs |
+| FR-046 Bloquer, signaler | `SocialService` ; plus tard D1 `block`, `report`, rôle `admin` |
+| FR-047 Export, suppression | `LocalDataExport`, `AccountModel` ; plus tard API `export`, `delete-user` |
 
 ### NFR
 
@@ -627,6 +644,11 @@ Python reste utilisé pour le pipeline de données (option A comprise).
 
 - ✓ Articles lus en entier, auteurs et réactions dans l'app ; le site n'est plus une sortie obligée. Détail dans la section suivante.
 - ✗ Sans API, l'app lit le HTML du site : un changement de gabarit peut casser la lecture. Mesures : repères à un seul endroit, fixtures dorées, garde-fou nocturne, repli sur l'extrait. À remplacer par un flux du site dès qu'il existe.
+
+### ADR-008 : social — « J'y vais ! », amis, invitations (mock d'abord) — **proposée (2026-12-03), décisions produit du même jour intégrées**
+
+- ✓ Les écrans complets existent tout de suite, derrière `SocialService` ; le Worker remplacera le service simulé sans toucher aux écrans (NFR-008). Rien ne part vers un serveur. Détail dans la section « Social (ADR-008) ».
+- ✗ Deux vrais téléphones ne peuvent pas devenir amis avant le serveur. Les amis simulés ne peuvent pas paraître dans une version App Store. Le social ajoute des données personnelles entre utilisateurs : modération, blocage et RGPD à tenir côté serveur.
 
 ---
 
@@ -890,6 +912,269 @@ Les compteurs viennent d'un `COUNT(*) … GROUP BY` sur la clé primaire, derri�
 - App : E11 réécrit, E16, routes `articleURL`, `author`, `siteListing` ; `OpenURLAction` du lecteur.
 - CI : garde-fou nocturne du gabarit.
 
+## Social : J'y vais, amis, invitations (ADR-008)
+
+**Direction produit (Clément, 2026-12-03) :** « J'y vais ! » sur un festival ; amis par lien ou QR code, pseudo, numéro ; les amis qui y vont par leur nom, les autres en nombre ; inviter un ami. Mock d'abord, serveur plus tard (ADR-003, option A). Exigences : FR-037 à FR-047.
+
+### 1. Décisions prises ici
+
+| Sujet | Décision | Pourquoi |
+|---|---|---|
+| Compte | « J'y vais ! » sans compte, sur l'appareil ; amis, noms et invitations avec compte et pseudo | ADR-004 et FR-007 : la connexion n'est demandée que pour l'action qui l'exige |
+| Favori et « J'y vais ! » | « J'y vais ! » ajoute le favori ; jamais l'inverse | Le favori reste privé ; rien ne devient visible sans un geste clair. Hors ligne, rappels et Mes festivals restent portés par les favoris : pas de second circuit |
+| Devenir amis | Toujours une demande, toujours acceptée par celui qui la reçoit, pour les trois moyens | Un lien se transfère ; une seule règle à expliquer et à tester |
+| Refus | Silencieux (demande et invitation) ; pas de second envoi | Ni pression ni relance |
+| Identité | Pseudo unique et nom affiché ; avatar à initiales ; pas de photo ni de texte libre | Presque rien à modérer ; ce n'est pas un chat |
+| Liste d'amis | Privée | Minimisation (NFR-005) |
+| QR code | L'app l'affiche ; le scan se fait avec l'appareil photo de l'iPhone | Pas d'autorisation caméra ni de lecteur à écrire. À vérifier sur un appareil : l'appareil photo ouvre bien un lien `espritfestivalier://` |
+| Numéro | Un numéro à la fois, tapé ou choisi dans le sélecteur d'iOS ; jamais le carnet d'adresses | Aucune autorisation contacts ; aucun numéro de tiers envoyé en masse |
+| Inviter | Seulement à un festival où l'on va soi-même | « X t'invite » veut dire « X y va » |
+| Activité des amis | Pas de notification « Léa va au Hellfest » | Ce serait un fil d'activité (hors périmètre) |
+| Avant le serveur, hors données de démonstration | Seul « J'y vais ! » s'affiche ; amis, nombre et invitations masqués | Pas de faux chiffres ni de faux amis (même règle que les réactions, ADR-007) |
+
+### 2. Modèle du domaine (`EFDomain`)
+
+```swift
+/// Ce que les autres voient de quelqu'un. `id` est le `userId` de la session.
+public struct SocialProfile: Sendable, Codable, Hashable, Identifiable {
+    public let id: String
+    public let pseudo: Pseudo
+    public let displayName: String        // 1 à 30 caractères
+}
+
+/// 3 à 20 caractères, [a-z0-9_.], commence par une lettre, finit par une lettre ou un chiffre.
+public struct Pseudo: Sendable, Codable, Hashable { public init?(_ text: String) }
+
+/// E.164. `06 12 34 56 78` devient `+33612345678` ; sinon `+` et 8 à 15 chiffres.
+public struct PhoneNumber: Sendable, Codable, Hashable { public init?(_ text: String) }
+
+/// `espritfestivalier://ami/<code>` ; plus tard aussi une adresse https.
+public struct FriendLink: Sendable, Hashable { public let code: String; public init?(url: URL) }
+
+public struct MyProfile: Sendable, Codable, Equatable {
+    public let profile: SocialProfile
+    public let friendCode: String         // aléatoire, se réinitialise
+    public let findableByPseudo: Bool     // vrai par défaut
+    public let hasVerifiedPhone: Bool     // le numéro lui-même n'est pas relu
+}
+
+/// Même forme qu'un favori : la plus récente gagne, `deleted` distingue « retiré » de « jamais mis ».
+public struct GoingEntry: Sendable, Codable, Hashable {
+    public let festivalId: Festival.ID
+    public let updatedAt: Date
+    public let deleted: Bool
+}
+
+public struct Participants: Sendable, Equatable {
+    public let friends: [SocialProfile]   // mes amis qui y vont ; jamais un non-ami
+    public let total: Int?                // tous les participants, moi compris ; nil : pas de compteur
+    public let isDemo: Bool
+}
+
+public enum Relation: Sendable, Equatable { case none, requestSent, requestReceived, friend, me }
+public struct Person: Sendable, Equatable { public let profile: SocialProfile; public let relation: Relation }
+public struct Friend: Sendable, Equatable { public let profile: SocialProfile; public let since: Date }
+
+public struct FriendRequest: Sendable, Codable, Hashable, Identifiable {
+    public enum Via: String, Codable, Sendable { case link, pseudo, phone }
+    public let id: String
+    public let from: SocialProfile
+    public let via: Via
+    public let sentAt: Date
+}
+
+public enum FriendTarget: Sendable, Hashable { case code(String), pseudo(Pseudo), phone(PhoneNumber) }
+
+public struct Invitation: Sendable, Codable, Hashable, Identifiable {
+    public enum Status: String, Codable, Sendable { case pending, accepted, declined }
+    public let id: String
+    public let festivalId: Festival.ID
+    public let from: SocialProfile
+    public let to: SocialProfile
+    public let sentAt: Date
+    public let status: Status             // pour celui qui a invité, `declined` est rendu `pending`
+}
+
+public enum ReportReason: String, Codable, Sendable, CaseIterable { case name, harassment, impersonation, other }
+
+/// Ce qui déclenche une notification (FR-045). Jamais un refus, un retrait ni un blocage.
+public enum SocialEvent: Sendable, Equatable {
+    case invitationReceived(Invitation)
+    case friendRequestReceived(FriendRequest)
+    case friendRequestAccepted(SocialProfile)
+    case invitationAccepted(by: SocialProfile, festivalId: Festival.ID)
+}
+
+public enum SocialError: Error, Equatable {
+    case signedOut, noProfile, invalidPseudo, pseudoTaken, invalidPhone, wrongCode
+    case unknownCode, notFriends, notGoing, festivalEnded, alreadyInvited, offline, rateLimited
+}
+```
+
+### 3. Invariants
+
+Écrits une fois, en fonctions pures dans `EFDomain` (`SocialRules`), testés sans stockage ; le service simulé les applique aujourd'hui, le Worker les appliquera à son tour.
+
+1. **Pas de soi-même :** ni demande, ni amitié, ni invitation, ni blocage vers son propre compte.
+2. **Amitié symétrique, après acceptation seulement.** Une amitié est une paire non ordonnée, rangée une seule fois.
+3. **Une demande en attente par paire au plus.** Une demande de B vers A alors que A → B attend vaut acceptation.
+4. **Refus silencieux :** le demandeur lit toujours `requestSent` ; il ne peut pas renvoyer la demande. Celui qui a refusé peut, lui, demander plus tard.
+5. **Les noms sont pour les amis :** `participants` ne rend que des amis ; `total` ≥ nombre d'amis rendus (+ 1 si j'y vais).
+6. **Invitation :** vers un ami ; pour un festival non terminé ; où celui qui invite va ; où l'invité ne va pas ; une seule par (inviteur, invité, festival), pour toujours.
+7. **Accepter une invitation, c'est « J'y vais ! »** pour ce festival. Dire « J'y vais ! » sans passer par la carte accepte aussi les invitations en attente pour ce festival.
+8. **« J'y vais ! » entraîne le favori** (règle de l'app, dans `SocialModel`) ; retirer le favori retire « J'y vais ! » après confirmation.
+9. **Ne plus y aller** annule mes invitations en attente pour ce festival. **Retirer un ami** supprime l'amitié des deux côtés et les invitations en attente entre les deux.
+10. **Bloquer** est noté d'un seul côté et agit des deux : plus d'amitié, de demande ni d'invitation ; aucun des deux ne trouve l'autre ni ne le reçoit par son nom. Un bloqué reste compté dans `total`.
+11. **Pseudo unique** sans tenir compte de la casse ; pseudos réservés refusés.
+12. **Sans profil :** seuls `going`, `setGoing` et `participants` (total seul) répondent ; le reste lève `signedOut` ou `noProfile`.
+13. **Le numéro ne révèle rien :** `requestFriend(.phone)` répond de la même façon qu'un compte existe ou non.
+
+### 4. Interface
+
+```swift
+public protocol SocialService: Sendable {
+    // Moi
+    func me() async throws -> MyProfile?                                   // nil : pas de profil
+    func saveProfile(pseudo: Pseudo, displayName: String) async throws -> MyProfile
+    func setFindableByPseudo(_ findable: Bool) async throws -> MyProfile
+    func resetFriendCode() async throws -> MyProfile
+    func sendPhoneCode(to phone: PhoneNumber) async throws
+    func verifyPhone(_ phone: PhoneNumber, code: String) async throws -> MyProfile
+    func removePhone() async throws -> MyProfile
+
+    // J'y vais (sans compte aussi)
+    func going() async throws -> [GoingEntry]
+    func setGoing(_ going: Bool, festival: Festival.ID) async throws
+    func participants(of festival: Festival.ID) async throws -> Participants
+
+    // Amis
+    func friends() async throws -> [Friend]
+    func requests() async throws -> (received: [FriendRequest], sent: [Person])
+    func search(pseudoPrefix: String) async throws -> [Person]             // 3 caractères au moins, 20 au plus
+    func person(code: String) async throws -> Person                       // lien ou QR code
+    func requestFriend(_ target: FriendTarget) async throws
+    func answer(request id: FriendRequest.ID, accept: Bool) async throws
+    func cancelRequest(to id: SocialProfile.ID) async throws
+    func removeFriend(_ id: SocialProfile.ID) async throws
+    func festivals(of friend: SocialProfile.ID) async throws -> [Festival.ID]
+
+    // Invitations
+    func invitations() async throws -> (received: [Invitation], sent: [Invitation])
+    func invite(_ friends: [SocialProfile.ID], to festival: Festival.ID) async throws
+    func answer(invitation id: Invitation.ID, going: Bool) async throws
+
+    // Sécurité
+    func blocked() async throws -> [SocialProfile]
+    func setBlocked(_ blocked: Bool, _ id: SocialProfile.ID) async throws
+    func report(_ id: SocialProfile.ID, reason: ReportReason) async throws
+
+    // Nouveautés à notifier, rendues une seule fois
+    func events() async throws -> [SocialEvent]
+}
+```
+
+- **Une seule interface**, une méthode par route du futur Worker (tableau de la partie 6) : l'écrire revient à écrire le contrat.
+- `requestFriend` prend un code, un pseudo ou un numéro, jamais un identifiant brut : le serveur sait ainsi par quel moyen la personne a été trouvée et respecte « On peut me trouver par… ».
+- `going` appartient au service, comme `mine` pour les réactions : l'appareil fait foi pour mes propres « J'y vais ! », le serveur n'ajoute que les autres.
+- `events` sert les notifications locales aujourd'hui ; avec le serveur, les mêmes cas arrivent par APNs et `events` rattrape ce qui a été manqué.
+
+### 5. Service simulé (`EFData`, maintenant)
+
+`MockSocialService` (acteur), pour toutes les sources tant que le serveur n'existe pas.
+
+- **Fichiers**, dans `Application Support/EspritFestivalier` (le dossier que la suppression du compte efface déjà) : `going.json` (`LocalJSONFile<GoingEntry>`, même forme que `favorites.json`) et `social.json` (profil, amis, demandes, invitations, blocages, signalements, événements déjà rendus, compte propriétaire).
+- **Personnes simulées :** `social-demo.json` embarqué, à côté du catalogue de démonstration. 12 personnes : identifiant, pseudo, nom affiché, code d'ami, numéro dans la plage réservée à la fiction (06 39 98 00 00 à 06 39 98 99 99), festivals de démonstration où elles vont, et deux réponses fixées, `acceptsRequests` et `acceptsInvitations`.
+- **Scénario à la création du profil :** 3 amis, 1 demande reçue, 1 invitation reçue d'un ami à un festival où je ne vais pas ; les événements correspondants sont rendus par `events`.
+- **Réponses simulées :** une demande ou une invitation envoyée à une personne simulée reçoit sa réponse fixée dès que l'horloge injectée dépasse `sentAt + answerDelay` (30 s dans l'app, 0 dans les tests), à la lecture suivante.
+- **Déterministe :** aucune valeur aléatoire ; horloge `now` injectée ; `total` = nombre stable tiré de l'identifiant du festival (la fonction des compteurs de démonstration des réactions, à partager) + amis qui y vont + moi ; `isDemo` vrai. Mon code d'ami vient de mon `userId` et d'un compteur de réinitialisation.
+- **Numéro :** code de démonstration `000000`, comme `MockAuthService.demoCode` ; aucun SMS, aucun appel réseau.
+- **Signalement :** rangé dans `social.json`, jamais envoyé ; l'écran le dit.
+- **Session :** le service lit le `userId` de `AuthService`. Sans session : règle 12. Un autre compte se connecte sur l'appareil : `social.json` repart du scénario ; `going.json` reste.
+- **Suppression du compte :** `AccountModel` appelle `reset()` avant l'effacement et `reload()` après, comme pour les réactions.
+
+`PhoneNumber` ne connaît que la France et le format international : pas de bibliothèque de numéros ; une personne à l'étranger tape son numéro avec le `+`.
+
+### 6. App
+
+- `SocialModel` (`@MainActor @Observable`, comme `FavoritesModel`) : festivals où je vais, profil, amis, demandes, invitations ; il applique la règle 8 avec `FavoritesModel` et passe les `SocialEvent` à `NotificationsModel`. Il se recharge au lancement, au retour au premier plan et au tirer-pour-rafraîchir.
+- `AppEnvironment.social` ; les écrans ne connaissent que `SocialModel` et `SocialService`.
+- **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Profil, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance).
+- **Contact :** `CNContactPickerViewController` ; l'app ne reçoit que le contact choisi ; pas de `NSContactsUsageDescription`.
+- **Notifications :** deux nouveaux types, « Invitations » et « Amis », dans les réglages existants ; elles partent tout de suite, hors du budget des 64 rappels programmés.
+- **Export :** `LocalDataExport` gagne une partie `social` (FR-047).
+- **Routes :** `Route.friends` (E18) ; E17, E19, E20, E21 et E22 sont des feuilles.
+
+### 7. Serveur (plus tard, rien à coder maintenant)
+
+| Méthode de `SocialService` | Route |
+|---|---|
+| `me`, `saveProfile`, `setFindableByPseudo` | `GET`, `PUT /v1/me/profile` |
+| `resetFriendCode` | `POST /v1/me/friend-code` |
+| `sendPhoneCode`, `verifyPhone`, `removePhone` | `POST /v1/me/phone/code`, `POST /v1/me/phone/verify`, `DELETE /v1/me/phone` |
+| `going`, `setGoing` | `GET /v1/me/going`, `PUT` et `DELETE /v1/me/going/{festivalId}` (idempotents ; aussi dans `/v1/me/sync`, type `going`) |
+| `participants` | `GET /v1/festivals/{id}/participants` → `{ "total": 128, "friends": [...] }` ; sans session : `total` seul |
+| `friends`, `removeFriend`, `festivals(of:)` | `GET /v1/friends`, `DELETE /v1/friends/{userId}`, `GET /v1/friends/{userId}/going` |
+| `requests`, `requestFriend`, `answer(request:)`, `cancelRequest` | `GET`, `POST /v1/friend-requests` (`{ "code" }`, `{ "pseudo" }` ou `{ "phone" }`), `POST /v1/friend-requests/{id}/accept` ou `/decline`, `DELETE /v1/friend-requests/{userId}` |
+| `search`, `person(code:)` | `GET /v1/people?pseudo=`, `GET /v1/people/by-code/{code}` |
+| `invitations`, `invite`, `answer(invitation:)` | `GET`, `POST /v1/invitations` (`{ "festivalId", "userIds" }`), `POST /v1/invitations/{id}/accept` ou `/decline` |
+| `blocked`, `setBlocked`, `report` | `GET /v1/blocks`, `PUT` et `DELETE /v1/blocks/{userId}`, `POST /v1/reports` |
+| `events` | `GET /v1/me/events?since=` ; les mêmes cas en push APNs (ADR-005) |
+
+**Tables D1 (esquisse) :** `profile` (user_id, pseudo unique, display_name, findable_by_pseudo, phone_hmac unique ou nul, friend_code unique), `going` (user_id, festival_id, updated_at, deleted), `friend_request` (from, to, via, status ; unique par paire ordonnée), `invitation` (from, to, festival_id, status ; unique sur les trois), `block` (blocker, blocked), `report` (reporter, reported, reason, created_at).
+
+```sql
+CREATE TABLE friendship (
+  user_a     TEXT NOT NULL,
+  user_b     TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_a, user_b),
+  CHECK (user_a < user_b)          -- une paire, une ligne : pas d'amitié avec soi, pas de doublon
+);
+```
+
+**Règles tenues par le serveur, jamais par l'app seule :**
+- Les règles 1 à 13 ; l'app n'est pas crue.
+- `participants.friends` = `going` ∩ amis, moins les blocages. Aucune route ne rend la liste des participants.
+- `total` : `COUNT(*)` derrière un cache de 60 s, comptes seulement (un « J'y vais ! » sans compte reste sur l'appareil et n'est pas compté).
+- Une demande refusée et une invitation refusée gardent leur ligne (`declined`) : c'est elle qui empêche le second envoi.
+
+**Numéro de téléphone :**
+- Mon numéro n'est gardé que sous la forme `HMAC-SHA256(secret, E.164)`, le secret dans `wrangler secret`. Un simple hachage ne protège pas : il y a trop peu de numéros possibles, on les retrouve tous par essais.
+- Confirmation par un code SMS avant toute mise en service : sans elle, n'importe qui prendrait le numéro d'un autre et recevrait ses demandes d'amis.
+- Recherche : le numéro voyage en TLS, le serveur calcule l'empreinte, compare et oublie. Jamais gardé s'il ne correspond à personne ; jamais écrit dans les journaux.
+- Réponse identique avec ou sans compte (règle 13) ; 20 recherches par jour et par compte.
+- Import du carnet d'adresses : exclu. S'il venait un jour : consentement séparé, empreintes à clé, rien de gardé pour les numéros sans compte.
+
+**Abus :**
+- Limitation de débit (binding Rate Limiting) : recherche par pseudo 30 par minute ; 50 demandes en attente par compte ; 50 invitations par jour.
+- Codes d'ami : 10 caractères aléatoires tirés par le serveur ; `by-code` limité par adresse IP.
+- Signalements : rôle `admin`, e-mail à l'association, actions « renommer » et « fermer le compte » ; un pseudo retiré par la modération ne peut pas être repris par son auteur.
+
+### 8. Vie privée (NFR-005)
+
+- **Maintenant :** tout reste sur l'appareil ; aucune donnée du social ne part. Pas d'autorisation caméra ni contacts.
+- **Minimisation :** pas de photo, pas de texte libre, pas de carnet d'adresses, pas de position, pas de date de naissance. Liste d'amis privée. Noms des participants réservés aux amis, règle tenue par le serveur.
+- **Consentements :** créer un profil et dire « J'y vais ! » sont des gestes explicites, expliqués sur E22 ; le numéro de téléphone a son propre consentement, coupé par défaut et retirable.
+- **Suppression du compte :** profil (pseudo libéré), « J'y vais ! », amitiés, demandes, invitations, blocages et empreinte du numéro effacés avec `delete-user`. Les signalements reçus contre ce compte sont gardés 12 mois sans son identité.
+- **Export :** profil, « J'y vais ! », amis (pseudo, date), demandes, invitations, blocages.
+- **Avec le serveur :** politique de confidentialité, étiquettes App Store (coordonnées : numéro ; identifiants ; contenu de l'utilisateur) et `PrivacyInfo.xcprivacy` mis à jour ; registre des traitements de l'association complété ; modération sous 24 h, attendue par Apple pour tout contenu d'utilisateur.
+
+### 9. Composants touchés
+
+- `EFDomain` : `Social.swift` (types de la partie 2), `SocialRules`, `SocialService`.
+- `EFData` : `MockSocialService`, `social-demo.json`, `LocalDataExport` (partie `social`).
+- `EFDesign` : `GoingButton`, `AvatarStack`, `PersonRow`, `InvitationCard`, `FriendQRCode`.
+- App : `SocialModel`, `AppEnvironment.social`, E5 (bloc « Qui y va »), E9 (invitations), E12 (amis, réglages), E17 à E22, `Route.friends`, schéma d'URL, `AccountModel` (effacement, export), `NotificationsModel` (deux types).
+- Plus tard : `RemoteSocialService`, routes et tables du Worker, push APNs.
+
+### 10. Questions pour Clément
+
+1. **Version App Store avant le serveur.** Apple refuse les démonstrations et les contenus factices sur l'App Store (règles 2.1 et 2.2) : des amis simulés n'y passeront pas. **Recommandation :** TestFlight montre le social simulé ; la version App Store ne garde que « J'y vais ! » (personnel), et le reste s'ouvre avec le serveur.
+2. **Numéro de téléphone : SMS de confirmation.** Le vrai service a besoin d'un SMS par numéro confirmé, donc d'un prestataire et d'un coût par envoi (NFR-012, moins de 20 € par mois). **Recommandation :** ouvrir le vrai service avec le lien, le QR code et le pseudo ; le numéro en dernier (STORY-082), une fois un budget SMS accepté.
+3. **Modération.** Qui reçoit les signalements, à quelle adresse, et qui peut fermer un compte sous 24 h ? **Recommandation :** une adresse de l'association, lue par Clément au début, et le rôle `admin` du Worker.
+4. **Âge minimum.** En France, le consentement numérique est à 15 ans. **Recommandation :** une case « J'ai 15 ans ou plus » à la création du profil (E22), sans date de naissance ; à faire relire avec la politique de confidentialité.
+5. **Adresse du lien d'ami.** `espritfestivalier://` ne s'ouvre que si l'app est installée et ne devient pas un lien dans toutes les messageries. Un lien `https://esprit-festivalier.fr/ami/<code>` demande un fichier sur le site (FR-034), et rien n'est demandé à l'équipe du site pour l'instant. **Recommandation :** schéma de l'app maintenant ; lien https en une seule demande au site avec FR-034, quand le serveur arrive.
+
 ---
 
 ## Risques techniques
@@ -900,6 +1185,8 @@ Les compteurs viennent d'un `COUNT(*) … GROUP BY` sur la clé primaire, derri�
 | Données ouvertes sans dates exactes | Mocks pour 3 à 5 festivals de démo ; le back-office complétera |
 | Limites de MusicBrainz (1 req/s) | Appels seulement dans le pipeline nocturne, avec cache |
 | Limite de 64 notifications locales | Programmer les 64 plus proches, compléter à chaque ouverture |
+| Le social simulé est pris pour du vrai (testeurs, validation Apple) | « Données de démonstration » sur chaque écran ; masqué hors démonstration et en version App Store avant le serveur (ADR-008, question 1) |
+| Le social réel expose des données entre utilisateurs | Règles tenues par le serveur, tests de droits sur chaque route, noms réservés aux amis, numéro en empreinte à clé (ADR-008) |
 | Le gabarit du site change et casse la lecture des articles | Repères dans `SiteTemplate`, fixtures dorées, garde-fou nocturne, repli sur l'extrait ; demander un flux au site (ADR-007) |
 
 ---

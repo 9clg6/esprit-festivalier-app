@@ -2,7 +2,7 @@
 
 **Date :** 2026-11-25
 **Designer :** clement
-**Version :** 1.1 (application complète : E11 complet, E16, réactions ; 2026-11-25)
+**Version :** 1.2 (social : « J'y vais ! », amis, invitations, E17 à E22 ; 2026-12-03)
 
 ## Projet
 
@@ -13,9 +13,9 @@
 
 ## Périmètre
 
-- **Écrans MVP :** 16 (plus 4 états communs).
-- **Parcours :** 6.
-- **Composants :** 16.
+- **Écrans MVP :** 22 (plus 4 états communs).
+- **Parcours :** 9.
+- **Composants :** 26.
 - Écrans de phase 2 (premium, concours, fiche partenaire) esquissés à la fin.
 
 ---
@@ -40,9 +40,11 @@ Barre d'onglets, 5 onglets :
 | Festivals | `magnifyingglass` | Liste et carte, filtres, recherche |
 | Mes festivals | `heart` | Favoris, prochain festival, ma timetable |
 | Articles | `newspaper` | Rubriques du site |
-| Profil | `person.crop.circle` | Compte, notifications, confidentialité, à propos |
+| Profil | `person.crop.circle` | Compte, amis, notifications, confidentialité, à propos |
 
 Adresses du site routées dans l'app : `/festival/<slug>/` → fiche ; `/<slug>-<numéro>/` → article ; `/author/<slug>/` → auteur. Liens universels : plus tard (FR-034). Une notification ouvre l'écran concerné, avec le bon onglet sélectionné.
+
+Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Profil, fiche de la personne (E20). Le QR code porte ce lien.
 
 ---
 
@@ -107,6 +109,38 @@ Adresses du site routées dans l'app : `/festival/<slug>/` → fiche ; `/<slug>-
 **Erreurs :** code faux → « Code incorrect, vérifie le dernier e-mail reçu » + « Renvoyer le code » (actif après 30 s).
 
 **Sortie :** retour à l'écran d'origine avec le message « Favoris synchronisés ».
+
+### P7 : Dire « J'y vais ! »
+
+**Entrée :** fiche d'un festival à venir ou en cours (E5).
+
+1. « J'y vais ! » → le bouton devient « ✓ J'y vais », vibration légère ; le festival entre dans les favoris s'il n'y était pas. Aucun compte demandé.
+2. Sans profil : une ligne sous le bouton, « Tes amis ne le voient pas encore · Ajouter des amis » → E22.
+3. Avec des amis : le bloc « Qui y va » montre les amis qui y vont et « Inviter des amis ».
+
+**Sortie :** toucher « ✓ J'y vais » le retire, sans confirmation ; le favori reste. Retirer le favori d'un festival où je vais : « Tu n'y vas plus ? » → « Retirer » ou « Annuler ».
+
+### P8 : Devenir amis
+
+**Entrée :** Profil → Amis (E18), ou « Ajouter des amis » depuis une fiche.
+
+1. Sans compte → Connexion (E13). Sans profil → Mon profil (E22) : pseudo, nom affiché → « Créer mon profil ».
+2. Amis → « ＋ » → Ajouter un ami (E19) : « Mon QR », « Pseudo » ou « Numéro ».
+3. Je montre mon QR code ou je partage mon lien ; ou je cherche un pseudo ; ou je donne un numéro → « Demander en ami ».
+4. L'autre reçoit la demande (notification, Amis → Demandes) → « Accepter ». Les deux sont amis.
+
+**Erreurs :** lien réinitialisé → « Ce lien n'est plus valable » ; pas de réseau → « Pas de réseau. Réessaie plus tard. »
+
+**Sortie :** la personne paraît dans « Mes amis ».
+
+### P9 : Inviter un ami à un festival
+
+**Entrée :** fiche d'un festival où je vais → « Inviter des amis ».
+
+1. Inviter des amis (E21) : je coche un ou plusieurs amis → « Inviter ».
+2. L'ami reçoit « Léa t'invite au Hellfest » : notification, carte en haut de Mes festivals (E9), bandeau sur la fiche (E5).
+3. Il répond « J'y vais ! » → il paraît parmi les amis qui y vont ; je reçois « Karim y va aussi ».
+4. Ou « Pas cette fois » → la carte disparaît chez lui ; chez moi, rien ne change (« Invité »).
 
 ---
 
@@ -237,6 +271,12 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ 13-15 juin 2027 · Rennes (35) │
 ├───────────────────────────────┤
 │ [ Billets ↗ ]  [ Itinéraire ] │  plein + pilule claire
+│ ┌───────────────────────────┐ │
+│ │ (L)(K)(M) Léa, Karim et   │ │  bloc « Qui y va » (v1.2) ;
+│ │ 1 autre ami y vont        │ │  toucher les noms → E17
+│ │ 128 y vont                │ │
+│ │ [ J'y vais ! ] [ Inviter ]│ │  pilules claires
+│ └───────────────────────────┘ │
 │ [Infos][Programmation][Timetable][Accès]  onglets ancrés
 │ À PROPOS                      │
 │ Texte court… Lire plus        │
@@ -258,6 +298,25 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 - La section « Articles » liste les articles du festival (FR-032) ; plus de lien « Lire sur Esprit Festivalier ».
 - « Billets » ouvre la billetterie dans une feuille Safari ; libellé VoiceOver « Billets, site externe ».
 - Favori : le cœur se remplit avec une petite animation de rebond (désactivée si « Réduire les animations ») et une vibration légère.
+
+**Bloc « Qui y va » (FR-037, FR-043, FR-044) :**
+
+- « Billets » reste la seule action pleine de l'écran ; « J'y vais ! » est une pilule claire. Actif : « ✓ J'y vais », fond `accent-fill`, texte blanc.
+- Ligne des amis : trois avatars au plus, deux noms au plus, puis « et 3 autres amis ». Un seul ami : « Léa y va ».
+- Total : « 128 y vont » ; un seul participant : « 1 personne y va » ; moi seul : « Tu y vas ». Jamais « 0 y vont » : sans participant, le bloc ne garde que le bouton.
+- « Inviter » ne paraît que si j'y vais et que j'ai un profil.
+- Festival terminé : pas de bloc.
+- Invitation reçue : bandeau au-dessus du bloc, « Léa t'invite » + « J'y vais ! » et « Pas cette fois ».
+- Données simulées : `DemoCaption` « Données de démonstration » sous le bloc.
+
+| État du bloc | Rendu |
+|---|---|
+| Sans compte ou sans profil | Bouton + total ; après « J'y vais ! » : « Tes amis ne le voient pas encore · Ajouter des amis » |
+| Profil, aucun ami n'y va | Bouton + total |
+| Des amis y vont | Avatars, noms, total, bouton |
+| J'y vais | « ✓ J'y vais » + « Inviter » |
+| Sans compteur (avant le serveur, hors démonstration) | Bouton seul |
+| Hors ligne | Dernier état connu ; le bouton marche ; « Inviter » répond « Pas de réseau. Réessaie plus tard. » |
 
 ### E6 : Timetable
 
@@ -295,6 +354,11 @@ Photo, nom, genres, « Suivre » (phase 2), liste « En festival » (FestivalRow
 ┌───────────────────────────────┐
 │ Mes festivals                 │
 │ ┌───────────────────────────┐ │
+│ │ (L) Léa t'invite          │ │  InvitationCard (v1.2), une par
+│ │ Hellfest · 17-20 juin     │ │  festival ; toucher → fiche
+│ │ [ J'y vais ! ][Pas cette fois]│
+│ └───────────────────────────┘ │
+│ ┌───────────────────────────┐ │
 │ │ DEMAIN                    │ │  carte « Prochain » (fond deep,
 │ │ Nom du festival           │ │  texte blanc)
 │ │ 5 concerts dans ta timetable│
@@ -312,6 +376,8 @@ Photo, nom, genres, « Suivre » (phase 2), liste « En festival » (FestivalRow
 ```
 
 **État vide :** illustration sobre (logo en contour) + « Ajoute des festivals en favori pour les retrouver ici, même sans réseau » + « Explorer les festivals ».
+
+**Social (v1.2) :** les invitations reçues sont en haut, avant la carte « Prochain » ; elles s'affichent même sans favori. Un `FestivalRow` où je vais porte la mention « J'y vais » sous les dates ; s'il y a des amis : « J'y vais · 2 amis y vont ».
 
 ### E10 : Articles
 
@@ -444,7 +510,9 @@ Placement : à la fin du texte, avant les mots-clés et le bloc auteur ; on réa
 
 ### E12 : Profil
 
-Sections : compte (connexion ou e-mail, « Se déconnecter », « Supprimer mon compte »), notifications (par type, délai des rappels), confidentialité (position, mesure d'audience, « Exporter mes données »), à propos (le média, rejoindre la rédaction, contact, licence, version).
+Sections : compte (connexion ou e-mail, « Se déconnecter », « Supprimer mon compte »), amis (ligne « Amis » → E18, avec le nombre de demandes en attente ; v1.2), notifications (par type, délai des rappels ; « Invitations » et « Amis »), confidentialité (position, mesure d'audience, « Exporter mes données » ; avec un profil : « On peut me trouver par mon pseudo », « On peut me trouver par mon numéro »), à propos (le média, rejoindre la rédaction, contact, licence, version).
+
+Le texte de « Supprimer mon compte » cite aussi le profil, les amis et les invitations (FR-047).
 
 ### E13 : Connexion (feuille)
 
@@ -457,6 +525,180 @@ Icône, titre (« Ne rate rien », « Festivals autour de toi »), 2 ou 3 lignes
 ### E15 : Accueil de premier lancement
 
 Un seul écran, pas de tunnel : logo, « Le média des festivals, par ceux qui les vivent », « Trouve ton prochain festival » (bouton plein) → onglet Festivals. Pas de demande d'autorisation ici.
+
+### Social (v1.2) : E17 à E22
+
+Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participants sont simulés tant que le serveur n'existe pas : chaque écran qui en montre porte `DemoCaption` « Données de démonstration ». Aucun écran ne contient de champ de message.
+
+### E17 : Participants (feuille)
+
+```
+┌───────────────────────────────┐
+│ Qui y va                    ✕ │
+│ 128 y vont                    │  Titre 2
+│ Tu y vas ✓                    │  si c'est le cas
+│ TES AMIS (2)                  │
+│ (L) Léa Martin              › │  PersonRow → E20
+│     @lea.rennes               │
+│ (K) Karim B.                › │
+│     @karim_b                  │
+│ ET 125 AUTRES FESTIVALIERS    │  aucun nom, aucune liste
+│ Seuls tes amis voient ton nom.│  Corps secondaire, muted
+│ [ Inviter des amis ]          │  si j'y vais
+│ Données de démonstration      │
+└───────────────────────────────┘
+```
+
+- **Entrée :** toucher la ligne des amis ou le total du bloc « Qui y va » (E5).
+- **États :** squelettes de lignes ; erreur → total gardé + « Réessayer » ; hors ligne → dernière liste connue + bandeau.
+- **Vides :** sans compte → le total, « Connecte-toi pour voir tes amis qui y vont », « Se connecter » ; sans ami qui y va → le total, « Aucun de tes amis n'y va encore », « Inviter des amis ».
+
+### E18 : Amis
+
+```
+┌───────────────────────────────┐
+│ ‹ Profil    Amis            ＋ │  ＋ → E19
+│ DEMANDES (1)                  │
+│ (M) Mano L.  @mano            │
+│     t'a trouvé par ton pseudo │  ou « ton numéro », « ton lien »
+│     [ Accepter ]  [ Refuser ] │
+│ MES AMIS (3)                  │
+│ (L) Léa Martin              › │  PersonRow → E20
+│     @lea.rennes · 2 festivals │
+│ (K) Karim B.                › │
+│ ENVOYÉES (1)                  │
+│ (S) @sam_b · Demande envoyée  │  glisser : « Annuler »
+│ Mon profil  @clem           › │  → E22
+│ Personnes bloquées          › │
+│ Données de démonstration :    │
+│ ces amis sont simulés.        │
+└───────────────────────────────┘
+```
+
+- **Entrée :** Profil → Amis ; notification d'une demande ; « Ajouter des amis » depuis E5.
+- Glisser un ami : « Retirer » (confirmation : « Retirer Léa de tes amis ? Elle ne sera pas prévenue. »).
+- « Refuser » retire la ligne sans rien dire à l'autre.
+- **Vides :** sans compte → « Retrouve tes amis en festival » + « Se connecter » (E13) ; sans profil → « Choisis un pseudo pour ajouter des amis » + « Créer mon profil » (E22) ; sans ami → « Ajoute tes amis pour voir qui va où » + « Ajouter un ami » (E19).
+- **Hors ligne :** dernière liste connue + bandeau ; « Accepter », « Refuser », « Retirer » répondent « Pas de réseau. Réessaie plus tard. »
+
+### E19 : Ajouter un ami (feuille)
+
+Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
+
+```
+┌───────────────────────────────┐
+│ Ajouter un ami              ✕ │
+│ [ Mon QR | Pseudo | Numéro ]  │
+│        ┌───────────┐          │
+│        │  QR code  │          │  200 pt, noir sur blanc en clair
+│        └───────────┘          │  et en sombre
+│         Léa Martin            │
+│         @lea.rennes           │
+│ Ton ami scanne ce code avec   │
+│ l'appareil photo de son iPhone│
+│ [ Partager mon lien ]         │  plein
+│ Réinitialiser mon lien        │  lien ; confirmation
+└───────────────────────────────┘
+```
+
+- **Pseudo :** champ de recherche (« @pseudo ») ; à 3 caractères, liste de `PersonRow` avec « Demander » ; état de chaque ligne : « Demander », « Demande envoyée », « Amis ». Aucun résultat : « Aucun pseudo ne commence par “xyz” ».
+- **Numéro :** champ « Numéro de téléphone » + « Choisir un contact » (sélecteur d'iOS, sans autorisation) → « Demander en ami » → « Si ce numéro a un compte, ta demande est partie. » Dessous : « L'app ne lit pas ton carnet d'adresses. »
+- **Numéro, être trouvable :** ligne « On peut me trouver par mon numéro » → saisie de mon numéro → code à 6 chiffres → actif. Coupé par défaut.
+- **Hors ligne :** « Mon QR » s'affiche ; « Pseudo » et « Numéro » répondent « Pas de réseau. Réessaie plus tard. »
+- L'app n'a pas de lecteur de QR code : le scan se fait avec l'appareil photo de l'iPhone, qui ouvre le lien.
+
+### E20 : Personne (feuille)
+
+```
+┌───────────────────────────────┐
+│                         ⋯   ✕ │  ⋯ : Bloquer, Signaler, Retirer
+│             (LM)              │  avatar 80 pt, initiales
+│          Léa Martin           │  Titre 1
+│          @lea.rennes          │  Corps secondaire, muted
+│ [ Demander en ami ]           │  selon la relation
+│ ELLE Y VA (2)                 │  amis seulement
+│ [FestivalRow] Hellfest        │  → E5
+│ [FestivalRow] Trans Musicales │
+└───────────────────────────────┘
+```
+
+| Relation | Action principale | Contenu |
+|---|---|---|
+| Inconnu | « Demander en ami » | Avatar, nom, pseudo ; rien d'autre |
+| Demande envoyée | « Demande envoyée » (désactivé) + « Annuler la demande » | Idem |
+| Demande reçue | « Accepter » + « Refuser » | Idem + « t'a trouvé par… » |
+| Ami | « Inviter à un festival » (si je vais à un festival où il ne va pas) | + festivals à venir où il va |
+| Moi (mon propre lien) | Aucune | « C'est ton lien. » |
+
+- **Entrées :** lien ou QR code d'ami, résultat de recherche, ligne d'un ami (E18, E17).
+- **Bloquer :** confirmation « Bloquer Léa ? Vous ne serez plus amis et elle ne pourra plus te trouver. Elle ne sera pas prévenue. »
+- **Signaler :** liste de 4 motifs (FR-046) → « Signaler » → « Merci. L'association regarde sous 24 h. » + « Bloquer aussi ». Avant le serveur : « Démonstration : ce signalement n'est pas envoyé. »
+- **Lien invalide :** « Ce lien n'est plus valable » + « Fermer ».
+
+### E21 : Inviter des amis (feuille)
+
+```
+┌───────────────────────────────┐
+│ Inviter au Hellfest         ✕ │
+│ (L) Léa Martin        y va ✓  │  grisé, non cochable
+│ (K) Karim B.              ◯   │
+│ (M) Mano L.               ◉   │
+│ (S) Sam B.            invité  │  grisé
+│ [ Inviter 1 ami ]             │  plein ; désactivé à 0
+│ Ils recevront « Clément       │
+│ t'invite au Hellfest ».       │
+└───────────────────────────────┘
+```
+
+- **Entrée :** « Inviter » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord la liste de mes festivals à venir où je vais.
+- **Sortie :** feuille fermée + message court « Invitation envoyée ».
+- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
+
+### E22 : Mon profil (feuille)
+
+```
+┌───────────────────────────────┐
+│ Mon profil                  ✕ │
+│             (CG)              │  initiales du nom affiché
+│ Pseudo                        │
+│ [ @clem                     ] │
+│ 3 à 20 caractères : lettres,  │
+│ chiffres, _ et .              │
+│ Nom affiché                   │
+│ [ Clément                   ] │
+│ Tes amis voient ton pseudo,   │
+│ ton nom et les festivals où   │
+│ tu vas. Personne d'autre.     │
+│ [ Créer mon profil ]          │  « Enregistrer » ensuite
+└───────────────────────────────┘
+```
+
+- Le pseudo est mis en minuscules pendant la saisie ; le « @ » ne se tape pas.
+- **Erreurs sous le champ :** « Ce pseudo est déjà pris » ; « 3 à 20 caractères : lettres, chiffres, _ et . » ; « Ce pseudo n'est pas disponible » (réservé).
+- Après la création : feuille « Ne rate rien » (E14) si les notifications n'ont jamais été demandées.
+
+### Social : états et hors ligne
+
+| État | Rendu |
+|---|---|
+| « J'y vais ! » hors ligne | Marche ; gardé sur l'appareil, envoyé plus tard |
+| Réponse à une invitation hors ligne | « J'y vais ! » marche (c'est FR-037) ; « Pas cette fois » aussi, envoyé plus tard |
+| Amis, participants, invitations hors ligne | Dernière copie + bandeau hors ligne |
+| Demande d'ami, recherche, invitation, blocage hors ligne | « Pas de réseau. Réessaie plus tard. » ; rien en attente |
+| Données simulées | `DemoCaption` sur E5 (bloc), E17, E18, E20, E21 |
+| Déconnecté | « J'y vais ! » et le total restent ; noms d'amis et invitations masqués |
+
+### Accessibilité du social
+
+- **Bloc « Qui y va » :** un seul élément pour la ligne des amis et le total, « Léa, Karim et 1 autre ami y vont. 128 personnes y vont. », action « Voir les participants ».
+- **« J'y vais ! » :** bouton « J'y vais », trait « Sélectionné » ; vibration légère à l'activation.
+- **Avatars :** masqués pour VoiceOver ; le nom est lu.
+- **`PersonRow` :** un seul élément, « Léa Martin, arobase lea.rennes, va à 2 festivals » ; actions « Retirer », « Bloquer », « Signaler ».
+- **QR code :** image décrite « QR code de mon lien d'ami » ; « Partager mon lien » fait la même chose sans la vue.
+- **Carte d'invitation :** « Léa t'invite au Hellfest, du 17 au 20 juin », deux boutons de 44 pt.
+- **Dynamic Type :** aux tailles d'accessibilité, les avatars passent au-dessus des noms et les deux boutons s'empilent.
+- **Contraste :** « ✓ J'y vais », blanc sur `accent-fill` 5,5:1 ; pilule claire, `accent-dark` sur `sky`, comme `SecondaryButton`.
 
 ### États communs
 
@@ -533,6 +775,11 @@ Un seul écran, pas de tunnel : logo, « Le média des festivals, par ceux qui l
 | `EmbedCard` | Type, titre, fournisseur, ↗ | normal, pressé | Rien de tiers ne charge avant le toucher |
 | `ReactionBar` | 5 pilules de réaction (emoji + libellé) | voir « Réactions : états » | Retour à la ligne (`FlowLayout`) ; liste aux tailles d'accessibilité |
 | `AuthorBlock` | Avatar, nom, présentation, « Voir ses articles » | normal, pressé | Carte ; ouvre E16 |
+| `GoingButton` | « J'y vais ! » / « ✓ J'y vais » | inactif (pilule claire), actif (`accent-fill`), pressé | Vibration légère ; trait « Sélectionné » |
+| `AvatarStack` | 3 avatars à initiales au plus, qui se chevauchent | — | Reprend l'avatar à initiales de E16 ; masqué pour VoiceOver |
+| `PersonRow` | Avatar, nom affiché, pseudo, mention, action | normal, pressé, grisé | Un seul élément VoiceOver |
+| `InvitationCard` | Avatar, « Léa t'invite », festival, dates, « J'y vais ! », « Pas cette fois » | normal, plusieurs amis | E9 ; bandeau sur E5 |
+| `FriendQRCode` | QR code du lien d'ami | — | Noir sur blanc dans les deux thèmes ; Core Image |
 
 ---
 
@@ -579,6 +826,7 @@ Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'
 3. E9 et E6 (Mes festivals, timetable), puis E14 et P5.
 4. E1, E10, E11, E7, E8, puis E12, E13, E15 ; E11 complet, E16 et `ReactionBar` (STORY-055 à 058).
 5. États communs et finitions (animations, vibrations).
+6. Social (STORY-071 à 077) : bloc « Qui y va » de E5 avec `GoingButton`, puis E22, E18, E20, E19, puis E17, E21 et `InvitationCard`.
 
 ### Notes
 
@@ -622,6 +870,17 @@ Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'
 | FR-031 Archives | E10 (bas de liste) |
 | FR-032 Pages liste | E5 (section Articles), E10 |
 | FR-036 Lectures comptées | E11 (rien de visible ; choix dans E12, confidentialité) |
+| FR-037 « J'y vais ! » | E5 (bloc « Qui y va »), E9, P7 |
+| FR-038 Profil social | E22 |
+| FR-039 Amis | E18, E20, P8 |
+| FR-040 Lien ou QR code | E19 (« Mon QR »), E20 |
+| FR-041 Pseudo | E19 (« Pseudo »), E12 (confidentialité) |
+| FR-042 Numéro | E19 (« Numéro »), E12 (confidentialité) |
+| FR-043 Participants | E5 (bloc « Qui y va »), E17 |
+| FR-044 Invitations | E21, E9 (`InvitationCard`), E5 (bandeau), P9 |
+| FR-045 Notifications du social | E12 (notifications), E14 |
+| FR-046 Bloquer et signaler | E20, E18 (« Personnes bloquées ») |
+| FR-047 Export et suppression | E12 |
 | FR-014 à FR-022 | Esquisses de phase 2 |
 | NFR-003 Hors ligne | E5 (« Disponible hors ligne »), bandeau hors ligne |
 | NFR-006 Accessibilité | Section Accessibilité |

@@ -2,7 +2,7 @@
 
 **Date :** 2026-11-25
 **Auteur :** clement
-**Version :** 1.1 (application complète, 2026-11-25)
+**Version :** 1.2 (social : « J'y vais ! », amis, invitations, 2026-12-03)
 **Type de projet :** mobile-app (iOS Swift d'abord, Android Kotlin ensuite)
 **Niveau de projet :** 3
 **Statut :** Brouillon
@@ -24,12 +24,13 @@ Ce document fixe les exigences fonctionnelles et non fonctionnelles de l'app et 
 - **Jeux concours :** gratuits pour tous, entrées en plus pour les premium. À confirmer par un juriste, plus tard.
 - **Application complète (Clément, 2026-11-25) :** l'app n'est pas un prolongement du site. Articles lus en entier, réactions, pages des auteurs ; aucune fonction ne renvoie simplement vers esprit-festivalier.fr. Restent à l'extérieur : billetterie, itinéraire, partage, réglages, contenus tiers. Voir FR-027 à FR-036 et l'ADR-007 de l'architecture.
 - **Réponses de Clément (2026-11-25) :** FR-031 et FR-032 dans le MVP ; FR-033 à FR-035 plus tard ; réactions en emoji (❤️ J'adore, 🔥 Ça chauffe, 👏 Bravo, 🤩 Waouh, 💡 Instructif) ; les photos des photographes (membres de l'association) paraissent dans l'app avec leur crédit ; lectures d'articles comptées de façon anonyme (FR-036) ; rien n'est demandé à l'équipe du site pour l'instant ; pas de commentaires.
+- **Social (Clément, 2026-12-03) :** « J'y vais ! » sur un festival ; amis par lien ou QR code, par pseudo, par numéro de téléphone ; un festival montre les amis qui y vont par leur nom et les autres par un nombre ; on invite un ami à un festival. Démonstration d'abord : amis et participants simulés sur l'appareil, rien n'est envoyé à un serveur. Ni messagerie ni fil public. Voir FR-037 à FR-047 et l'ADR-008 de l'architecture.
 
 ---
 
 ## Résumé
 
-App compagnon gratuite des festivaliers, faite par le média associatif Esprit Festivalier : trouver un festival, suivre programmations et artistes, préparer et vivre le jour J, lire les articles. Un premium et des offres pour les festivals la financent. Pas de vente de billets.
+App compagnon gratuite des festivaliers, faite par le média associatif Esprit Festivalier : trouver un festival, suivre programmations et artistes, préparer et vivre le jour J, dire qu'on y va et voir quels amis y vont, lire les articles. Un premium et des offres pour les festivals la financent. Pas de vente de billets.
 
 ---
 
@@ -144,7 +145,7 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Critères d'acceptation :**
 - [ ] Sans compte : liste, carte, fiches et articles accessibles.
-- [ ] La connexion est demandée seulement pour une action qui l'exige (favori, concours, synchronisation).
+- [ ] La connexion est demandée seulement pour une action qui l'exige (concours, synchronisation, amis et invitations). Favoris (FR-008) et « J'y vais ! » (FR-037) marchent sans compte.
 - [ ] L'utilisateur peut supprimer son compte depuis l'app (exigence Apple).
 
 ### FR-008 : Festivals favoris
@@ -546,6 +547,202 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Dépendances :** FR-027, FR-026
 
+### Social : « J'y vais ! », amis, invitations (v1.2)
+
+**Statut :** décisions de Clément du 2026-12-03, MVP. **Démonstration d'abord :** amis, participants et invitations sont simulés sur l'appareil, derrière une interface (NFR-008) ; rien n'est envoyé à un serveur. Le service réel vient avec le serveur (ADR-003, ADR-008). Conséquence : deux vrais téléphones ne peuvent pas encore devenir amis.
+
+**Règles communes :**
+- **Compte :** « J'y vais ! » marche sans compte, sur l'appareil, comme un favori. Tout ce qui touche une autre personne (amis, noms des participants, invitations) demande un compte et un pseudo, car l'autre doit pouvoir me reconnaître. C'est la règle de FR-007 : la connexion n'est demandée que pour l'action qui l'exige.
+- **Favori et « J'y vais ! » :** le favori est privé (« ça m'intéresse ») ; « J'y vais ! » est visible par mes amis (« j'y serai »). « J'y vais ! » ajoute le favori ; le favori n'entraîne jamais « J'y vais ! ». Ainsi rien ne devient visible sans un geste clair.
+- **Visibilité :** amis seulement. Les autres participants ne sont qu'un nombre.
+- **Pas une messagerie :** aucun texte libre entre utilisateurs. Un utilisateur n'écrit que son pseudo et son nom affiché.
+- **Données simulées :** toujours signalées « Données de démonstration ».
+
+### FR-037 : « J'y vais ! »
+
+**Priorité :** Must (sur l'appareil) ; vu par les amis et compté quand le serveur existe
+
+**Description :** sur la fiche d'un festival à venir ou en cours, l'utilisateur dit qu'il y va, ou qu'il n'y va plus.
+
+**Critères d'acceptation :**
+- [ ] Marche sans compte et hors ligne ; l'état est gardé sur l'appareil.
+- [ ] « J'y vais ! » ajoute le festival aux favoris s'il n'y est pas : fiche hors ligne, rappels J-7 et J-1, Mes festivals.
+- [ ] Retirer « J'y vais ! » garde le favori. Retirer le favori d'un festival où je vais demande une confirmation et retire les deux.
+- [ ] Pas de bouton sur un festival terminé ; l'état reste gardé.
+- [ ] Sans compte, personne ne le voit. Avec un profil (FR-038), mes amis le voient ; les autres jamais.
+- [ ] Mes festivals signale les festivals où je vais.
+- [ ] VoiceOver : bouton « J'y vais », avec le trait « Sélectionné » quand c'est le cas.
+
+**Dépendances :** FR-004, FR-008
+
+### FR-038 : Profil social
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** pour avoir des amis, l'utilisateur connecté choisit un pseudo et un nom affiché. Avec ses initiales, c'est tout ce que les autres voient de lui.
+
+**Critères d'acceptation :**
+- [ ] Pseudo : 3 à 20 caractères ; lettres minuscules sans accent, chiffres, `_` et `.` ; commence par une lettre et finit par une lettre ou un chiffre ; unique, sans tenir compte de la casse.
+- [ ] Pseudos réservés refusés (`admin`, `espritfestivalier`, `moderation`, `support`…).
+- [ ] Nom affiché : 1 à 30 caractères ; par défaut, le pseudo.
+- [ ] Pas de photo de profil : un avatar fait des initiales (rien à modérer, rien à stocker).
+- [ ] Pseudo déjà pris ou mal formé : message clair sous le champ.
+- [ ] Le pseudo se change ; avec le serveur, une fois tous les 30 jours au plus.
+- [ ] À la création, l'écran dit ce que les amis verront : pseudo, nom affiché, festivals où je vais.
+- [ ] Sans profil, « J'y vais ! » reste utilisable ; les écrans d'amis proposent de créer le profil.
+
+**Dépendances :** FR-007
+
+### FR-039 : Amis
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** deux utilisateurs deviennent amis quand l'un le demande et que l'autre accepte. L'amitié est réciproque.
+
+**Critères d'acceptation :**
+- [ ] Quel que soit le moyen (FR-040 à FR-042), il n'y a pas d'amitié sans acceptation de celui qui reçoit la demande.
+- [ ] Deux demandes croisées valent acceptation.
+- [ ] Refuser est silencieux : le demandeur voit toujours « Demande envoyée » et ne peut pas la renvoyer.
+- [ ] Une demande envoyée s'annule.
+- [ ] Retirer un ami : immédiat, des deux côtés, sans notification ; les invitations en attente entre les deux disparaissent.
+- [ ] On ne peut pas se demander soi-même en ami.
+- [ ] La liste d'amis est privée : personne ne voit les amis d'un autre.
+- [ ] La fiche d'un ami montre son pseudo, son nom affiché et les festivals à venir où il va. Rien d'autre.
+- [ ] Avant le serveur : amis simulés, « Données de démonstration ».
+
+**Dépendances :** FR-038
+
+### FR-040 : Ajouter un ami par lien ou QR code
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** chaque profil a un lien personnel et son QR code. Celui qui l'ouvre peut demander l'autre en ami.
+
+**Critères d'acceptation :**
+- [ ] Le lien contient un code aléatoire ; jamais le pseudo, l'e-mail ni le numéro.
+- [ ] « Partager mon lien » ouvre la feuille de partage ; le QR code s'affiche à l'écran.
+- [ ] Ouvrir le lien, ou scanner le QR code avec l'appareil photo de l'iPhone, ouvre l'app sur la fiche de la personne, avec « Demander en ami ».
+- [ ] L'app ne demande pas l'accès à l'appareil photo.
+- [ ] « Réinitialiser mon lien » rend l'ancien lien et l'ancien QR code inutilisables.
+- [ ] Lien inconnu ou réinitialisé : « Ce lien n'est plus valable ».
+- [ ] Avant le serveur : seuls les liens des personnes simulées marchent.
+
+**Dépendances :** FR-039
+
+### FR-041 : Ajouter un ami par pseudo
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** l'utilisateur cherche une personne par le début de son pseudo et la demande en ami.
+
+**Critères d'acceptation :**
+- [ ] La recherche part à 3 caractères ; 20 résultats au plus.
+- [ ] Un résultat montre le pseudo, le nom affiché et les initiales ; rien d'autre.
+- [ ] Réglage « On peut me trouver par mon pseudo », actif par défaut ; coupé, il ne reste que le lien et le numéro.
+- [ ] Une personne bloquée ne paraît jamais, dans les deux sens (FR-046).
+- [ ] Avec le serveur : nombre de recherches limité.
+
+**Dépendances :** FR-039
+
+### FR-042 : Ajouter un ami par numéro de téléphone
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** l'utilisateur donne le numéro d'un ami ; si cet ami a choisi d'être trouvable par son numéro, il reçoit la demande.
+
+**Critères d'acceptation :**
+- [ ] Je tape un numéro, ou je choisis un contact dans le sélecteur d'iOS : l'app ne reçoit que ce numéro. Elle ne lit pas le carnet d'adresses et ne demande pas l'accès aux contacts.
+- [ ] Être trouvable par son numéro est un choix : j'ajoute mon numéro à mon profil et je le confirme par un code. Coupé par défaut ; le numéro se retire à tout moment (consentement séparé, NFR-005).
+- [ ] La réponse est toujours la même : « Si ce numéro a un compte, ta demande est partie ». L'app ne dit jamais si un numéro est inscrit.
+- [ ] Celui qui reçoit la demande lit « … t'a trouvé par ton numéro » et décide.
+- [ ] Numéros français par défaut (`06…` → `+33 6…`) ; format international accepté.
+- [ ] Avant le serveur : rien ne quitte l'appareil ; code de démonstration ; numéros simulés pris dans la plage réservée à la fiction (06 39 98 …).
+- [ ] Avec le serveur : un numéro à la fois, comparé à une empreinte à clé secrète, jamais gardé s'il ne correspond à personne ; mon propre numéro n'est gardé que sous cette forme ; nombre d'essais limité (ADR-008).
+
+**Dépendances :** FR-039
+
+### FR-043 : Participants d'un festival
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** la fiche d'un festival montre mes amis qui y vont, par leur nom, et le nombre total de participants.
+
+**Critères d'acceptation :**
+- [ ] Sur la fiche : avatars et noms de deux amis au plus, puis « et 3 autres amis » ; le total, « 128 y vont ».
+- [ ] La liste des participants montre mes amis par leur nom, puis « et 125 autres festivaliers », sans aucun nom.
+- [ ] Sans compte ou sans ami qui y va : le nombre seul.
+- [ ] Total nul : rien ne s'affiche, jamais « 0 y vont ». Au-delà de 999 : « 1,2 k ».
+- [ ] Le service ne donne jamais à l'app l'identité d'un participant qui n'est pas mon ami.
+- [ ] Une personne bloquée ne paraît jamais par son nom.
+- [ ] Avant le serveur : pas de vrai nombre. Nombres et amis simulés avec les données de démonstration seulement, et signalés ; une version sans données de démonstration ne montre que mon propre « J'y vais ! ».
+
+**Dépendances :** FR-037, FR-039
+
+### FR-044 : Inviter un ami à un festival
+
+**Priorité :** Must (démonstration) ; service réel avec le serveur
+
+**Description :** depuis un festival où il va, l'utilisateur invite un ou plusieurs amis. L'ami lit « Léa t'invite au Hellfest » et peut répondre « J'y vais ! ».
+
+**Critères d'acceptation :**
+- [ ] On n'invite que ses amis, et seulement à un festival où l'on va soi-même et qui n'est pas terminé.
+- [ ] Les amis qui y vont déjà, ou que j'ai déjà invités à ce festival, ne sont pas proposés.
+- [ ] L'invité voit une carte avec « J'y vais ! » et « Pas cette fois ».
+- [ ] « J'y vais ! » vaut FR-037 pour ce festival ; celui qui a invité en est prévenu (« Karim y va aussi »).
+- [ ] « Pas cette fois » est silencieux : celui qui a invité voit toujours « Invité ». Une seule invitation par ami et par festival.
+- [ ] Aucun message ne s'ajoute à l'invitation.
+- [ ] L'invitation disparaît si celui qui a invité n'y va plus, si les deux ne sont plus amis, ou à la fin du festival.
+- [ ] Plusieurs amis m'invitent au même festival : une seule carte, « Léa et Karim t'invitent ».
+
+**Dépendances :** FR-037, FR-039
+
+### FR-045 : Notifications du social
+
+**Priorité :** Must (locales) ; push quand le serveur existe
+
+**Description :** l'utilisateur est prévenu d'une invitation, d'une demande d'ami et de leurs réponses positives.
+
+**Critères d'acceptation :**
+- [ ] Quatre cas : invitation reçue, demande d'ami reçue, demande acceptée, ami invité qui répond « J'y vais ! ».
+- [ ] Maintenant : notifications locales, à partir des événements des amis simulés. Plus tard : push (ADR-005).
+- [ ] Deux réglages dans Profil : « Invitations » et « Amis » (FR-010).
+- [ ] La notification ouvre le bon écran : la fiche du festival pour une invitation, Amis pour une demande.
+- [ ] Jamais de notification pour un refus, un retrait d'ami ou un blocage.
+- [ ] L'autorisation se demande avec la feuille existante, après la création du profil si elle n'a pas déjà été demandée.
+
+**Dépendances :** FR-039, FR-044, FR-010
+
+### FR-046 : Bloquer et signaler
+
+**Priorité :** Must
+
+**Description :** l'utilisateur peut bloquer une personne et la signaler à l'association.
+
+**Critères d'acceptation :**
+- [ ] « Bloquer » et « Signaler » sont sur la fiche de toute personne : ami, demande reçue, résultat de recherche, lien ouvert.
+- [ ] Bloquer retire l'amitié et supprime demandes et invitations entre les deux. Aucun des deux ne trouve plus l'autre (pseudo, numéro, lien) ni ne le voit par son nom parmi les participants.
+- [ ] La personne bloquée n'en est pas informée.
+- [ ] Amis → « Personnes bloquées » : liste et « Débloquer ». Débloquer ne rétablit pas l'amitié.
+- [ ] Signaler : un motif parmi « Pseudo ou nom déplacé », « Harcèlement », « Usurpation d'identité », « Autre » ; l'écran propose aussi de bloquer.
+- [ ] Avec le serveur : le signalement arrive à l'association, traité sous 24 h ; elle peut renommer ou fermer un compte.
+- [ ] Avant le serveur : le signalement reste sur l'appareil, et l'écran le dit.
+
+**Dépendances :** FR-039
+
+### FR-047 : Données du social : export et suppression
+
+**Priorité :** Must
+
+**Description :** les données du social suivent les droits RGPD de l'app (NFR-005).
+
+**Critères d'acceptation :**
+- [ ] L'export contient : mon profil, les festivals où je vais, mes amis (pseudo et date), les demandes et invitations envoyées et reçues, les personnes bloquées.
+- [ ] Supprimer mon compte efface tout : profil (le pseudo redevient libre), « J'y vais ! », amitiés, demandes, invitations, blocages, numéro. Je disparais des listes de mes amis et des participants.
+- [ ] Se déconnecter garde mes « J'y vais ! » sur l'appareil, comme les favoris ; amis et invitations ne s'affichent plus.
+- [ ] Politique de confidentialité, étiquettes App Store et manifeste de confidentialité mis à jour quand le serveur arrive (numéro de téléphone, identifiant, contenu de l'utilisateur).
+
+**Dépendances :** FR-007, FR-037 à FR-046
+
 ---
 
 ## Exigences non fonctionnelles
@@ -606,7 +803,8 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 **Description :** minimisation des données, consentements séparés, droits RGPD dans l'app.
 
 **Critères d'acceptation :**
-- [ ] Position, notifications, import musical et mesure d'audience ont chacun leur consentement.
+- [ ] Position, notifications, import musical, mesure d'audience et numéro de téléphone (FR-042) ont chacun leur consentement.
+- [ ] Le carnet d'adresses n'est jamais lu en entier ni envoyé à un serveur.
 - [ ] Export et suppression du compte depuis l'app.
 - [ ] Étiquettes de confidentialité App Store et politique de confidentialité à jour.
 - [ ] Pas de traceur publicitaire tiers.
@@ -788,6 +986,18 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Valeur :** différenciation forte, lien avec les photographes accrédités.
 
+### EPIC-008 : Social (« J'y vais ! », amis, invitations)
+
+**Description :** « J'y vais ! », profil social, amis par lien ou QR code, pseudo et numéro, participants (amis et nombre), invitations, blocage et signalement. Démonstration sur l'appareil d'abord (ADR-008).
+
+**Exigences :** FR-037 à FR-047
+
+**Estimation :** 12 stories de démonstration, 5 après le serveur
+
+**Priorité :** Must (décision du 2026-12-03)
+
+**Valeur :** on va en festival entre amis ; savoir qui y va décide souvent d'y aller.
+
 ---
 
 ## User stories (premier jet)
@@ -803,6 +1013,7 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 - **EPIC-005 :** En tant que fan, je veux être prévenu quand un artiste que j'écoute est annoncé dans un festival.
 - **EPIC-006 :** En tant que festival partenaire, je veux prévenir mes festivaliers d'un changement d'horaire, afin d'éviter la confusion sur place.
 - **EPIC-007 :** En tant que festivalier, je veux récupérer la photo que le photographe vient de prendre de moi.
+- **EPIC-008 :** En tant que festivalière, je veux voir lesquels de mes amis vont à un festival et inviter les autres, afin d'y aller ensemble.
 
 ---
 
@@ -820,6 +1031,7 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 1. **Choisir un festival :** Accueil → Festivals (filtre « ce week-end », « 100 km », « électro ») → Carte → Fiche → Favori → Billets (billetterie externe).
 2. **Vivre le jour J :** Notification J-1 → Fiche favorite (hors ligne) → Timetable → cocher 5 concerts → conflit signalé → rappel 15 min avant chaque concert.
 3. **Suivre l'actu :** Notification « Nouvelle programmation » → Programmation → Artiste → Festivals de l'artiste → Favori.
+4. **Y aller entre amis :** Fiche → « J'y vais ! » → « Léa et Karim y vont · 128 y vont » → « Inviter des amis » → l'ami reçoit « Clément t'invite au Hellfest » → « J'y vais ! ».
 
 ---
 
@@ -857,7 +1069,10 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 - Vente de billets et paiement cashless.
 - Participation payante à l'unité aux jeux concours.
 - Reconnaissance faciale.
-- Messagerie et fil social.
+- Messagerie : aucun message entre utilisateurs, ni privé ni de groupe ; une invitation ne porte aucun texte libre. Le social (FR-037 à FR-047) n'est pas un chat.
+- Fil public ou fil d'activité : pas de mur, pas de publication, pas de « Léa va au Hellfest » poussé aux amis, pas de profil public.
+- Noms des participants visibles par tous : seuls les amis voient un nom (décision du 2026-12-03).
+- Import du carnet d'adresses (« trouver mes contacts »), photos de profil, groupes d'amis, amis d'amis et suggestions d'amis.
 - Spotify en phase 2.
 - Commentaires sous les articles (pas de modération possible ; décision du 2026-11-25).
 - Interface web pour que les festivals gèrent eux-mêmes leur fiche (plus tard).
@@ -872,6 +1087,7 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 4. Version minimale d'iOS : 17 ou 18 ?
 5. Quels 3 à 5 festivals servent de démonstration dans les mocks ?
 6. Compte de publication App Store final : personnel ou association ?
+7. Social : version App Store avant le serveur, SMS de confirmation du numéro, modération des signalements, âge minimum, adresse du lien d'ami. Détail et recommandations : ADR-008, « Questions pour Clément ».
 
 ---
 
@@ -900,6 +1116,7 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 |---|---|---|---|
 | 1.0 | 2026-11-25 | clement | Première version |
 | 1.1 | 2026-11-25 | clement | Application complète : FR-027 à FR-032 et FR-036 (MVP), FR-033 à FR-035 (plus tard), FR-011 modifiée |
+| 1.2 | 2026-12-03 | clement | Social : FR-037 à FR-047 (démonstration d'abord), EPIC-008, « Hors périmètre » précisé, FR-007 et NFR-005 modifiées |
 
 ---
 
@@ -926,8 +1143,9 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 | EPIC-005 | Premium et artistes | FR-014 à FR-018 | 7-9 |
 | EPIC-006 | Offre festivals partenaires | FR-019 à FR-022, FR-026 | 7-9 |
 | EPIC-007 | Photos et passeport | FR-023 à FR-025 | 5-7 |
+| EPIC-008 | Social | FR-037 à FR-047 | 12 (+ 5 après le serveur) |
 
-**Total estimé :** 55 à 68 stories, dont 32 à 39 pour le MVP (epics 1 à 4).
+**Total estimé :** 67 à 80 stories, dont 44 à 51 pour le MVP (epics 1 à 4 et 8), plus 5 stories du social après le serveur.
 
 ---
 
@@ -935,9 +1153,9 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 
 | | Must | Should | Could | Total |
 |---|---|---|---|---|
-| Exigences fonctionnelles | 19 | 11 | 6 | 36 |
+| Exigences fonctionnelles | 30 | 11 | 6 | 47 |
 | Exigences non fonctionnelles | 10 | 2 | 0 | 12 |
 
-- **Must (MVP) :** FR-001 à FR-012, FR-027 à FR-032, FR-036.
+- **Must (MVP) :** FR-001 à FR-012, FR-027 à FR-032, FR-036, FR-037 à FR-047 (démonstration sur l'appareil).
 - **Should :** FR-014 à FR-017, FR-019 à FR-022, FR-026 (phase 2) ; FR-033, FR-034 (plus tard).
 - **Could (phase 3) :** FR-013, FR-018, FR-023, FR-024, FR-025 ; FR-035 (plus tard).
