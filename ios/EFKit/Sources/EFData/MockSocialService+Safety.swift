@@ -15,7 +15,9 @@ extension MockSocialService {
                     throw SocialError.unknownCode
                 }
                 let result = SocialRules.blocking(
-                    id, me: account.userId, friends: account.pairs, pending: account.pendingEdges, in: [])
+                    id, me: account.userId, friends: account.pairs, pending: account.pendingEdges,
+                    in: account.invitations)
+                account.drop(result.invitationsDropped)
                 if result.endsFriendship { account.friends.removeAll { $0.id == id } }
                 account.sent.removeAll { result.requestsDropped.contains(.init(from: account.userId, to: $0.to)) }
                 account.received.removeAll {

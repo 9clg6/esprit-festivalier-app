@@ -31,6 +31,12 @@ struct SocialAccount: Codable, Equatable, Sendable {
     var sent: [Sent] = []
     var blocked: [SocialProfile.ID] = []
     var reports: [Report] = []
+    /// Sent and received, kept whole; a cancelled one is removed (it no longer blocks a new one).
+    var invitations: [Invitation] = []
+    /// The simulated people who accepted my friend request, until `events` announces them.
+    var acceptedRequests: [SocialProfile.ID] = []
+    /// What `events` already returned, so that each event comes out once.
+    var announced: Set<String> = []
 
     var friendCode: String {
         "EF" + String(stableSeed("\(userId)#\(codeResets)"), radix: 16, uppercase: true)
@@ -46,6 +52,7 @@ struct DemoPerson: Decodable, Sendable {
     let phone: PhoneNumber
     let festivals: [Festival.ID]
     let acceptsRequests: Bool
+    let acceptsInvitations: Bool
 
     var profile: SocialProfile { SocialProfile(id: id, pseudo: pseudo, displayName: displayName) }
 
@@ -66,6 +73,7 @@ struct DemoPerson: Decodable, Sendable {
     /// The scenario of a new profile: the first friends and the first asker, in file order.
     static let scenarioFriends = ["demo-user-01", "demo-user-02", "demo-user-04"]
     static let scenarioAsker = "demo-user-05"
+    static let scenarioInviter = "demo-user-01"
 }
 
 /// A number made up from text alone: no clock, no random, no `hashValue` (seeded per launch).

@@ -3,7 +3,7 @@ import Foundation
 
 /// The social service before the server (ADR-008 §5). "J'y vais !" (STORY-068) and the profile,
 /// friends and safety (STORY-069, in the `MockSocialService+*` files) behave for real; the
-/// invitations and events come with STORY-070.
+/// invitations and events (STORY-070) too.
 /// `going.json` has the shape of `favorites.json`; it is kept without any account (FR-037).
 /// `social.json` keeps one entry per account, so another account starts again from the scenario.
 public actor MockSocialService: SocialService {
@@ -67,14 +67,18 @@ public actor MockSocialService: SocialService {
 
     public func going() -> [GoingEntry] { entries }
 
-    /// Idempotent: the same value twice keeps the entry and its date.
-    public func setGoing(_ going: Bool, festival: Festival.ID) throws {
+    /// Idempotent: the same value twice keeps the entry and its date. With an account, it also
+    /// accepts (rule 7) or cancels (rule 9) the invitations of that festival.
+    public func setGoing(_ going: Bool, festival: Festival.ID) async throws {
         let current = entries.first { $0.festivalId == festival }
-        guard going != isGoing(festival), going || current != nil else { return }
-        let updated = GoingEntry(festivalId: festival, updatedAt: now(), deleted: !going)
-        let others = entries.filter { $0.festivalId != festival }
-        try file.write(others + [updated], now: now())
-        entries = others + [updated]
+        if going != isGoing(festival), going || current != nil {
+            let updated = GoingEntry(festivalId: festival, updatedAt: now(), deleted: !going)
+            let others = entries.filter { $0.festivalId != festival }
+            try file.write(others + [updated], now: now())
+            entries = others + [updated]
+        }
+        guard await auth.session != nil else { return }
+        try await withAccount(needsProfile: false) { account, _ in account.goingChanged(going, festival: festival) }
     }
 
     /// The total is made up from the festival id alone (no clock, no random, no `hashValue`), plus me
@@ -97,15 +101,4 @@ public actor MockSocialService: SocialService {
     private func isGoing(_ festival: Festival.ID) -> Bool {
         entries.contains { $0.festivalId == festival && !$0.deleted }
     }
-
-    // MARK: STORY-070
-
-    private struct NotInThisStory: Error {}
-
-    public func invitations() async throws -> (received: [Invitation], sent: [Invitation]) { ([], []) } // STORY-070
-    public func invite(_ friends: [SocialProfile.ID], to festival: Festival.ID) async throws {
-        throw NotInThisStory() // STORY-070
-    }
-    public func answer(invitation id: Invitation.ID, going: Bool) async throws { throw NotInThisStory() } // STORY-070
-    public func events() async throws -> [SocialEvent] { [] } // STORY-070
 }

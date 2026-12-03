@@ -25,7 +25,9 @@ extension SocialAccount {
             guard DemoPerson.with(id: request.to)?.acceptsRequests == true else { continue }
             sent.removeAll { $0.to == request.to }
             friends.append(.init(id: request.to, since: request.sentAt.addingTimeInterval(answerDelay)))
+            acceptedRequests.append(request.to)
         }
+        settleInvitations(at: now, answerDelay: answerDelay)
     }
 }
 
@@ -107,7 +109,11 @@ extension MockSocialService {
     }
 
     public func removeFriend(_ id: SocialProfile.ID) async throws {
-        try await withAccount { account, _ in account.friends.removeAll { $0.id == id } }
+        try await withAccount { account, _ in
+            account.drop(SocialRules.invitationsCancelled(
+                whenRemovingFriend: id, me: account.userId, in: account.invitations))
+            account.friends.removeAll { $0.id == id }
+        }
     }
 
     public func festivals(of friend: SocialProfile.ID) async throws -> [Festival.ID] {

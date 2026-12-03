@@ -6,7 +6,7 @@ extension MockSocialService {
         try await withAccount(needsProfile: false) { account, _ in try account.profile == nil ? nil : account.mine() }
     }
 
-    /// The first save gives the scenario (3 friends, 1 request received); later saves only rename.
+    /// The first save gives the scenario (3 friends, 1 request and 1 invitation received); later saves only rename.
     public func saveProfile(pseudo: Pseudo, displayName: String) async throws -> MyProfile {
         try await withAccount(needsProfile: false) { account, date in
             if let refusal = SocialRules.pseudoRefusal(pseudo, taken: Set(DemoPerson.all.map(\.pseudo))) {
@@ -18,7 +18,9 @@ extension MockSocialService {
                     [FriendRequest(id: "request-\($0.id)", from: $0.profile, via: .link, sentAt: date)]
                 } ?? []
             }
-            account.profile = SocialProfile(id: account.userId, pseudo: pseudo, displayName: displayName)
+            let me = SocialProfile(id: account.userId, pseudo: pseudo, displayName: displayName)
+            if account.profile == nil { account.invitations = DemoPerson.scenarioInvitation(to: me, at: date) }
+            account.profile = me
             return try account.mine()
         }
     }
