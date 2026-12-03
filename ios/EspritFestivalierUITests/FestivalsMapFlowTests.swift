@@ -1,11 +1,19 @@
 import XCTest
 
+@MainActor private final class LastFrame {
+    var frame: CGRect
+    init(_ frame: CGRect) { self.frame = frame }
+}
+
 /// The Festivals tab: a small map on top of the list, the full map on touch (STORY-014).
 /// Launch arguments: `-hasSeenWelcome YES` skips E15, `-initialTab festivals` opens the tab.
+@MainActor
 final class FestivalsMapFlowTests: XCTestCase {
     private var app: XCUIApplication!
 
-    override func setUp() {
+    // Async setUp: the isolated override of the nonisolated base (Swift 6 / Xcode 16 XCTest).
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = ["-hasSeenWelcome", "YES", "-initialTab", "festivals"]
@@ -25,10 +33,13 @@ final class FestivalsMapFlowTests: XCTestCase {
 
     /// The map settles for a moment after it opens; a tap on a moving pin misses.
     private func waitUntilStill(_ element: XCUIElement) {
-        var last = element.frame
+        let last = LastFrame(element.frame)
+        // XCTest evaluates the predicate on the main thread; the check below makes that a runtime guarantee.
         let still = NSPredicate { _, _ in
-            defer { last = element.frame }
-            return element.frame == last
+            MainActor.assumeIsolated {
+                defer { last.frame = element.frame }
+                return element.frame == last.frame
+            }
         }
         let done = XCTNSPredicateExpectation(predicate: still, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 10), .completed, "pin never stopped moving")
@@ -65,15 +76,20 @@ final class FestivalsMapFlowTests: XCTestCase {
     }
 
     /// Picks a pin and returns its festival name and the preview card that appears.
+    /// The map can still be settling clusters when a tap lands, so a missed tap is retried on a fresh pin.
     private func selectPin() -> (name: String, card: XCUIElement) {
-        guard let pin = singlePin() else { XCTFail("no festival pin reachable on the map"); fatalError() }
-        let name = pin.label.components(separatedBy: ", ").first ?? ""
-        waitUntilStill(pin)
-        // The marker's pin head is its upper part: the centre of its frame is the tip and misses.
-        pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
-        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ", ")).firstMatch
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "preview of \(name) after selecting its pin")
-        return (name, card)
+        var name = ""
+        for _ in 1...3 {
+            guard let pin = singlePin() else { XCTFail("no festival pin reachable on the map"); fatalError() }
+            name = pin.label.components(separatedBy: ", ").first ?? ""
+            waitUntilStill(pin)
+            // The marker's pin head is its upper part: the centre of its frame is the tip and misses.
+            pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
+            let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ", ")).firstMatch
+            if card.waitForExistence(timeout: 4) { return (name, card) }
+        }
+        XCTFail("no preview after selecting the pin of \(name)")
+        fatalError()
     }
 
     func testTheMapHeaderIsAButtonWithItsLabel() {
@@ -89,7 +105,7 @@ final class FestivalsMapFlowTests: XCTestCase {
         let before = mapHeader.frame.minY
         mapHeader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
-        let scrolled = NSPredicate { _, _ in mapHeader.frame.minY < before - 20 }
+        let scrolled = NSPredicate { _, _ in MainActor.assumeIsolated { mapHeader.frame.minY < before - 20 } }
         let moved = XCTNSPredicateExpectation(predicate: scrolled, object: nil)
         XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: 5), .completed, "list scrolled from the header")
     }
