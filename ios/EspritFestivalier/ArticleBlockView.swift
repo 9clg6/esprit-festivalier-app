@@ -13,6 +13,9 @@ struct ArticleBlockView: View {
     let zoom: (ArticleImage) -> Void
     let play: (Embed) -> Void
     let read: (ArticleSummary) -> Void
+    /// The known author a caption names (computed once per article), and the way to open their page.
+    let captionAuthors: [String: AuthorRef]
+    let openAuthor: (AuthorRef) -> Void
 
     var body: some View {
         switch block {
@@ -29,7 +32,10 @@ struct ArticleBlockView: View {
                 .padding(.bottom, -8)
                 .padding(.horizontal, 16)
         case .image(let image):
-            ArticleImageView(image: image, url: imageURL(image), rounded: roundsImages) { zoom(image) }
+            ArticleImageView(
+                image: image, url: imageURL(image), rounded: roundsImages,
+                captionAuthor: image.caption.flatMap { captionAuthors[$0] }, openAuthor: openAuthor
+            ) { zoom(image) }
         case .quote(let text, let source):
             quote(text, source: source)
         case .list(let ordered, let items):
@@ -101,16 +107,19 @@ struct ArticleBlockView: View {
     }
 }
 
-/// Edge to edge, room kept at the original proportions, `thumb` while loading; the caption is its label.
+/// Edge to edge, room kept at the original proportions, `thumb` while loading; the caption is its label,
+/// unless the caption is a link to an author: then it is its own element.
 private struct ArticleImageView: View {
     let image: ArticleImage
     let url: URL?
     let rounded: Bool
+    let captionAuthor: AuthorRef?
+    let openAuthor: (AuthorRef) -> Void
     let zoom: () -> Void
 
     var body: some View {
-        Button(action: zoom) {
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: zoom) {
                 EFColorToken.thumb.color
                     .aspectRatio(ratio, contentMode: .fit)
                     .overlay {
@@ -121,23 +130,45 @@ private struct ArticleImageView: View {
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: rounded ? 12 : 0, style: .continuous))
-                if let caption = image.caption {
-                    Text(caption).efText(.caption).foregroundStyle(EFTextColor.muted.color)
-                        .multilineTextAlignment(.leading)
-                        .padding(.horizontal, 16)
-                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel((captionAuthor == nil ? image.caption : nil) ?? image.alt ?? "Photo")
+            .accessibilityAddTraits(.isImage)
+            .accessibilityHint("Ouvre la photo en plein écran")
+            if let caption = image.caption {
+                ImageCaption(text: caption, author: captionAuthor, open: openAuthor).padding(.horizontal, 16)
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(image.caption ?? image.alt ?? "Photo")
-        .accessibilityAddTraits(.isImage)
-        .accessibilityHint("Ouvre la photo en plein écran")
     }
 
     private var ratio: CGFloat {
         guard let width = image.width, let height = image.height, width > 0, height > 0 else { return 3 / 2 }
         return CGFloat(width) / CGFloat(height)
+    }
+}
+
+/// A caption or credit; a link to E16 when it names a known author, text otherwise. A plain caption is
+/// hidden from VoiceOver: the photo's label already says it.
+struct ImageCaption: View {
+    let text: String
+    let author: AuthorRef?
+    let open: (AuthorRef) -> Void
+
+    var body: some View {
+        if let author {
+            Button { open(author) } label: {
+                Text(text).efText(.caption).underline().foregroundStyle(EFTextColor.accentDark.color)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Voir les articles de \(author.name)")
+        } else {
+            Text(text).efText(.caption).foregroundStyle(EFTextColor.muted.color)
+                .multilineTextAlignment(.leading)
+                .accessibilityHidden(true)
+        }
     }
 }
 
