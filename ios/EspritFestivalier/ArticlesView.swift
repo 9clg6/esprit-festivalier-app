@@ -9,12 +9,15 @@ struct ArticlesView: View {
     @State private var path: [Route] = []
     /// Set by a tapped article notification.
     @Binding private var opened: Article?
+    /// Set by a section link in an article.
+    @Binding private var requestedCategory: Article.Category?
     private let environment: AppEnvironment
 
-    init(environment: AppEnvironment, opened: Binding<Article?>) {
+    init(environment: AppEnvironment, opened: Binding<Article?>, requestedCategory: Binding<Article.Category?>) {
         self.environment = environment
         _model = State(initialValue: ArticlesModel(source: environment.articles, feed: environment.articleFeed))
         _opened = opened
+        _requestedCategory = requestedCategory
     }
 
     var body: some View {
@@ -41,6 +44,12 @@ struct ArticlesView: View {
             guard let opened else { return }
             path = [.article(opened)]
             self.opened = nil
+        }
+        .onChange(of: requestedCategory, initial: true) {
+            guard let category = requestedCategory else { return }
+            model.category = category
+            path = []
+            requestedCategory = nil
         }
         .task {
             await model.load()

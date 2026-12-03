@@ -40,6 +40,8 @@ struct RootView: View {
     /// Opened by a tapped notification.
     @State private var openedArticle: Article?
     @State private var openedFestival: Festival.ID?
+    /// Asked by a section link in an article.
+    @State private var requestedCategory: Article.Category?
 
     var body: some View {
         Group {
@@ -138,6 +140,10 @@ struct RootView: View {
             }
         }
         .tint(EFColorToken.accentFill.color)
+        .environment(\.showCategory) { category in
+            requestedCategory = category
+            tab = .articles
+        }
     }
 
     @ViewBuilder private func content(for tab: AppTab) -> some View {
@@ -152,7 +158,7 @@ struct RootView: View {
         case .festivals:
             FestivalListView(environment: environment, requestedPeriod: $festivalsPeriod)
         case .articles:
-            ArticlesView(environment: environment, opened: $openedArticle)
+            ArticlesView(environment: environment, opened: $openedArticle, requestedCategory: $requestedCategory)
         case .mine:
             MyFestivalsView(environment: environment, opened: $openedFestival) { self.tab = .festivals }
         case .profile:
