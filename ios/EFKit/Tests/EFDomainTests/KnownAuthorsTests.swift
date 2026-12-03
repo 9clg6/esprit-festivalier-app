@@ -132,6 +132,28 @@ import EFDomain
             == "mano-le-bris", "not the learning order")
     }
 
+    @Test func atTheSamePositionTheLongestNameWinsWhateverTheDictionaryOrder() {
+        // "Sébastien Martinez" is a whole-word prefix of "Sébastien Martinez Cerisier": both match at the
+        // same place. Fresh indices every time, in both learning orders and with both slug orders, so that
+        // an implementation that depends on the order of a dictionary fails reliably, not by luck.
+        for round in 0..<200 {
+            var index = KnownAuthors()
+            let shortSlug = round.isMultiple(of: 3) ? "a-court" : "z-court"
+            let longSlug = round.isMultiple(of: 3) ? "z-long" : "a-long"
+            if round.isMultiple(of: 2) {
+                index.learn(slug: shortSlug, name: "Sébastien Martinez")
+                index.learn(slug: longSlug, name: "Sébastien Martinez Cerisier")
+            } else {
+                index.learn(slug: longSlug, name: "Sébastien Martinez Cerisier")
+                index.learn(slug: shortSlug, name: "Sébastien Martinez")
+            }
+
+            #expect(index.slug(inCaption: "Photo : Sébastien Martinez Cerisier") == longSlug, "round \(round)")
+            #expect(index.slug(inCaption: "Sébastien Martinez / Sébastien Martinez Cerisier") == shortSlug)
+            #expect(index.slug(inCaption: "Sébastien Martinez, photo") == shortSlug)
+        }
+    }
+
     @Test func nothingIsKnownNothingIsLinked() {
         #expect(KnownAuthors().slug(inCaption: "Orelsan / Mano Le Bris @manoverso") == nil)
         #expect(known("Mano Le Bris").slug(inCaption: "") == nil)

@@ -67,6 +67,7 @@ import EFData
             #expect(card.title == article.title)
             #expect(card.category == article.category)
             #expect(card.author == "Sébastien Martinez")
+            #expect(card.authorSlug == "sebastien-martinez", "the slug of the author, not a guess from the card")
             #expect(card.publishedAt == article.publishedAt)
             #expect(card.imageURL == article.imageURL)
         }
@@ -78,11 +79,11 @@ import EFData
         #expect(profile.name == "Chloé Magron")
     }
 
-    @Test func theMockMakesNoRequest() async throws {
-        // Demo data only (the `mock` source never reaches the network): the call is instant and offline-proof.
+    @Test func anAuthorOfASingleDemoArticleHasOnePageAndInitials() async throws {
         let profile = try await MockAuthorSource().author(slug: "marlo-kerleroux", page: 1)
 
         #expect(profile.articles.count == 1)
         #expect(profile.avatarURL == nil, "initials")
+        #expect(!profile.hasMore)
     }
 }

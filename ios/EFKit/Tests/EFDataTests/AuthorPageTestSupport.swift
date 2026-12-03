@@ -25,12 +25,14 @@ enum AuthorPage {
     /// One article card of a list page, as the site writes it; a nil part is left out of the markup.
     static func card(
         _ path: String, _ title: String, heading: String = "h2", category: String? = "Actu",
-        author: String? = "Chloé Magron", time: String? = "2026-11-25T09:00:00.000Z",
+        author: String? = "Chloé Magron", authorPath: String? = "/author/chloe-magron/", time: String? = "2026-11-25T09:00:00.000Z",
         image: String? = "/media/a.jpg"
     ) -> String {
         let picture = image.map { "<a class=\"card-media\" href=\"\(path)\"><img class=\"thumb\" src=\"\($0)\" alt=\"\"></a>" }
         let cat = category.map { "<a class=\"cat\" href=\"/category/actu/\">\($0)</a>" }
-        let by = author.map { "<a href=\"/author/chloe-magron/\">\($0)</a>" }
+        let by = author.map { name in
+            authorPath.map { "<a href=\"\($0)\">\(name)</a>" } ?? name
+        }
         let date = time.map { "<time datetime=\"\($0)\">25 novembre 2026</time>" }
         let meta = [by, date].compactMap { $0 }.joined(separator: " · ")
         return """
@@ -89,10 +91,11 @@ func articleSummary(_ number: Int) -> ArticleSummary {
 }
 
 func pageOf(
-    _ numbers: [Int], more: Bool, name: String = "Mano Le Bris", bio: String? = nil, count: Int? = 5
+    _ numbers: [Int], more: Bool, name: String = "Mano Le Bris", bio: String? = nil, count: Int? = 5,
+    links: [URL] = []
 ) -> AuthorProfile {
     AuthorProfile(
-        slug: "mano-le-bris", name: name, avatarURL: nil, bio: bio, links: [], articleCount: count,
+        slug: "mano-le-bris", name: name, avatarURL: nil, bio: bio, links: links, articleCount: count,
         articles: numbers.map(articleSummary), hasMore: more)
 }
 
@@ -116,8 +119,10 @@ actor PagedAuthorSource: AuthorSource {
     var pages: [Int] { requested.map(\.page) }
 }
 
-/// Holds each request until the test answers it. A request nobody answers within 3 s fails with a timeout,
-/// so a model that behaves differently from the spec fails its test instead of hanging the run.
+/// Holds each request until the test answers it. A request nobody answers within 60 s fails with a timeout
+/// (a slow CI runner needs the room), so a model that behaves differently from the spec fails its test
+/// instead of hanging the run. A held request whose task is cancelled throws `URLError(.cancelled)`, as
+/// URLSession does: a model that only looks for `CancellationError` takes it for a failure.
 actor GatedAuthorSource: AuthorSource {
     private var pending: [(id: Int, continuation: CheckedContinuation<AuthorProfile, any Error>)] = []
     private var counter = 0
@@ -128,13 +133,13 @@ actor GatedAuthorSource: AuthorSource {
         counter += 1
         let id = counter
         Task { [self] in
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(60))
             expire(id, with: URLError(.timedOut))
         }
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { pending.append((id, $0)) }
         } onCancel: {
-            Task { await self.expireAll(with: CancellationError()) }
+            Task { await self.expireAll(with: URLError(.cancelled)) }
         }
     }
 
@@ -156,9 +161,15 @@ actor GatedAuthorSource: AuthorSource {
 
     var waiting: Int { pending.count }
 
-    /// Waits (at most 2 s) until a request is held; false when none came.
+    /// Waits (at most 30 s) until a request is held; false when none came.
     func requestHeld() async -> Bool {
-        for _ in 0..<200 where pending.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<3000 where pending.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
         return !pending.isEmpty
+    }
+
+    /// Gives a model that wrongly asks again the time to do it, then says which pages were asked.
+    func pagesAfterSettling() async -> [Int] {
+        try? await Task.sleep(for: .milliseconds(100))
+        return pages
     }
 }
