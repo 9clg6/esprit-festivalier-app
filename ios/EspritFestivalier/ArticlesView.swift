@@ -9,12 +9,16 @@ struct ArticlesView: View {
     @State private var path: [Route] = []
     /// Set by a tapped article notification.
     @Binding private var opened: Article?
+    /// Set by a section link in an article.
+    @Binding private var requestedCategory: Article.Category?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let environment: AppEnvironment
 
-    init(environment: AppEnvironment, opened: Binding<Article?>) {
+    init(environment: AppEnvironment, opened: Binding<Article?>, requestedCategory: Binding<Article.Category?>) {
         self.environment = environment
         _model = State(initialValue: ArticlesModel(source: environment.articles, feed: environment.articleFeed))
         _opened = opened
+        _requestedCategory = requestedCategory
     }
 
     var body: some View {
@@ -42,6 +46,12 @@ struct ArticlesView: View {
             path = [.article(opened)]
             self.opened = nil
         }
+        .onChange(of: requestedCategory, initial: true) {
+            guard let category = requestedCategory else { return }
+            model.category = category
+            path = []
+            requestedCategory = nil
+        }
         .task {
             await model.load()
             #if DEBUG
@@ -55,16 +65,25 @@ struct ArticlesView: View {
     }
 
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ArticlesModel.chips, id: \.label) { chip in
-                    GenreChip(chip.label, isSelected: model.category == chip.category) {
-                        model.category = chip.category
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(ArticlesModel.chips, id: \.label) { chip in
+                        GenreChip(chip.label, isSelected: model.category == chip.category) {
+                            model.category = chip.category
+                        }
+                        .id(chip.label)
                     }
                 }
             }
+            .scrollClipDisabled()
+            // Keep the selected chip visible, also when a section link sets it.
+            .onChange(of: model.category, initial: true) {
+                let selected = ArticlesModel.chips.first { $0.category == model.category }
+                guard let label = selected?.label else { return }
+                withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(label, anchor: .center) }
+            }
         }
-        .scrollClipDisabled()
     }
 
     @ViewBuilder private var content: some View {

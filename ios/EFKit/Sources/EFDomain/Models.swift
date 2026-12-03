@@ -95,6 +95,18 @@ public struct Artist: Sendable, Codable, Hashable, Identifiable {
         self.id = id
         self.name = name
     }
+
+    /// The site's `/artiste/<slug>/` slug is not the app's id: both sides are compared on the name with case,
+    /// accents and punctuation removed ("À L'Aube" is `a-laube` there, `a-l-aube` here).
+    public func matches(siteSlug: String) -> Bool {
+        let slug = Self.letters(siteSlug)
+        return !slug.isEmpty && slug == Self.letters(name)
+    }
+
+    private static func letters(_ text: String) -> String {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .filter { $0.isLetter || $0.isNumber }
+    }
 }
 
 public struct Performance: Sendable, Codable, Hashable, Identifiable {
@@ -207,6 +219,20 @@ public struct Article: Sendable, Codable, Hashable, Identifiable {
         public static let known: [Category] = [
             .liveReport, .programmation, .interview, .actu, .guide, .decryptage, .chronique
         ]
+
+        /// The section of `/category/<slug>/` on the site; nil for a slug the app does not know.
+        public init?(siteSlug: String) {
+            switch siteSlug {
+            case "reports": self = .liveReport
+            case "programmation": self = .programmation
+            case "interview": self = .interview
+            case "actu": self = .actu
+            case "guide": self = .guide
+            case "decryptage": self = .decryptage
+            case "chronique": self = .chronique
+            default: return nil
+            }
+        }
     }
 
     public let id: ID
@@ -252,5 +278,16 @@ public struct Article: Sendable, Codable, Hashable, Identifiable {
             body: try values.decodeIfPresent([String].self, forKey: .body) ?? [],
             isSponsored: try values.decodeIfPresent(Bool.self, forKey: .isSponsored) ?? false
         )
+    }
+}
+
+extension Festival {
+    /// The site's `/festival/<slug>/` slug is the one WordPress gave the page, not always the app's id
+    /// (`vieilles-charrues` is `les-vieilles-charrues` there): a festival is found from either.
+    public func matches(siteSlug: String) -> Bool {
+        guard !siteSlug.isEmpty else { return false }
+        if siteSlug == id { return true }
+        guard let pageURL, case .festival(let slug) = SiteLink(url: pageURL) else { return false }
+        return slug == siteSlug
     }
 }

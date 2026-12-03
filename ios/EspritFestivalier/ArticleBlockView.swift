@@ -174,7 +174,9 @@ private struct EmbedCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([kind.action, kind.label, embed.title].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityLabel(
+            [kind.action, kind.label, embed.title, "site externe"].compactMap { $0 }.joined(separator: ", ")
+        )
         .accessibilityAddTraits(.isButton)
     }
 

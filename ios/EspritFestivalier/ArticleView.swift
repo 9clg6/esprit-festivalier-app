@@ -9,8 +9,8 @@ struct ArticleView: View {
     @State private var model: ArticleReaderModel
     @State private var safariURL: SafariItem?
     @State private var zoomed: ZoomItem?
-    /// The festival link being resolved: a new link cancels it, the same link tapped again waits for it.
-    @State private var festivalLookup: (slug: String, task: Task<Void, Never>)?
+    /// The festival or artist link being resolved: a new link cancels it, the same link tapped again waits for it.
+    @State private var lookup: (url: URL, task: Task<Void, Never>)?
     /// The screen's width, measured: images ask the site the size they are shown at (0 until measured).
     @State private var screenWidth: CGFloat = 0
     /// Set once the full text was counted: a read counts once per screen.
@@ -18,6 +18,7 @@ struct ArticleView: View {
     /// The parent's action: Mail and Phone for `mailto:` and `tel:`.
     @Environment(\.openURL) private var openURL
     @Environment(\.pushRoute) private var push
+    @Environment(\.showCategory) private var showCategory
     @Environment(\.displayScale) private var displayScale
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,8 +81,8 @@ struct ArticleView: View {
             try? await environment.reads.articleShown(key, fullText: true, at: .now)
         }
         .onDisappear {
-            festivalLookup?.task.cancel()
-            festivalLookup = nil
+            lookup?.task.cancel()
+            lookup = nil
         }
     }
 
@@ -247,6 +248,9 @@ struct ArticleView: View {
         var transaction = Transaction()
         transaction.disablesAnimations = reduceMotion
         withTransaction(transaction) { zoomed = ZoomItem(image: image) }
+        // A link still resolving must not push a screen or open Safari under the photo.
+        lookup?.task.cancel()
+        lookup = nil
     }
 
     /// A body photo at the column's width; nil until the width is measured (never a wasted small load).
@@ -257,34 +261,45 @@ struct ArticleView: View {
 
     /// `title`: the link's text (« Lire aussi »), shown while the article loads.
     private func open(_ url: URL, title: String = "") {
-        let destination = model.destination(for: url)
-        if case .festival(let slug) = destination, festivalLookup?.slug == slug { return }
-        festivalLookup?.task.cancel()
-        festivalLookup = nil
-        switch destination {
+        if lookup?.url == url { return }
+        lookup?.task.cancel()
+        lookup = nil
+        switch model.destination(for: url) {
         case .article(let address): push(.article(.stub(address, title: title)))
         case .festival(let slug):
-            festivalLookup = (slug, Task { await openFestival(slug, url: url) })
+            resolve(url) {
+                let festivals = (try? await environment.festivals.festivals(updatedSince: nil)) ?? []
+                return festivals.first { $0.matches(siteSlug: slug) }.map { .festival($0.id) }
+            }
+        case .artist(let slug):
+            resolve(url) {
+                let artists = (try? await environment.lineupData().artists) ?? []
+                return artists.first { $0.matches(siteSlug: slug) }.map { .artist($0.id) }
+            }
+        case .category(let slug):
+            if let category = Article.Category(siteSlug: slug) {
+                showCategory(category)
+            } else {
+                safariURL = SafariItem(url: url)
+            }
         // swiftlint:disable:next todo
-        // TODO(STORY-057/059): author, artist, category and tag screens; the site until they exist.
-        case .author, .artist, .category, .tag: safariURL = SafariItem(url: url)
+        // TODO(STORY-057/059): author and tag screens; the site until they exist.
+        case .author, .tag: safariURL = SafariItem(url: url)
         case .external(let address): safariURL = SafariItem(url: address)
         case .system(let address): openURL(address)
         case .ignored: break
         }
     }
 
-    /// E5 when the catalogue has a festival of that slug, otherwise its page on the site.
-    private func openFestival(_ slug: String, url: URL) async {
-        let festivals = (try? await environment.festivals.festivals(updatedSince: nil)) ?? []
-        // Left the screen or opened another link meanwhile.
-        guard !Task.isCancelled else { return }
-        festivalLookup = nil
-        if festivals.contains(where: { $0.id == slug }) {
-            push(.festival(slug))
-        } else {
-            safariURL = SafariItem(url: url)
-        }
+    /// The screen of `route()` when the catalogue knows it, otherwise the link's page on the site.
+    private func resolve(_ url: URL, route: @escaping @MainActor () async -> Route?) {
+        lookup = (url, Task {
+            let found = await route()
+            // Left the screen or opened another link meanwhile.
+            guard !Task.isCancelled else { return }
+            lookup = nil
+            if let found { push(found) } else { safariURL = SafariItem(url: url) }
+        })
     }
 }
 
