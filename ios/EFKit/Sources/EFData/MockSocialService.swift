@@ -1,30 +1,69 @@
 import EFDomain
 import Foundation
 
-/// The social service before the server (STORY-068, ADR-008 §5). Only "J'y vais !" and the
-/// participants behave for real; the rest comes with STORY-069 and STORY-070.
+/// The social service before the server (ADR-008 §5). "J'y vais !" (STORY-068) and the profile,
+/// friends and safety (STORY-069, in the `MockSocialService+*` files) behave for real; the
+/// invitations and events come with STORY-070.
 /// `going.json` has the shape of `favorites.json`; it is kept without any account (FR-037).
+/// `social.json` keeps one entry per account, so another account starts again from the scenario.
 public actor MockSocialService: SocialService {
     private var file: LocalJSONFile<GoingEntry>
+    private var socialFile: LocalJSONFile<SocialAccount>
+    private let auth: any AuthService
     private let now: @Sendable () -> Date
+    private let answerDelay: TimeInterval
     private var entries: [GoingEntry]
+    private var accounts: [SocialAccount]
 
-    /// `auth` and `answerDelay` are for the friends and invitations of STORY-069 and STORY-070.
+    /// `answerDelay`: how long a simulated person takes to answer a request, read on the injected clock.
     public init(
         directory: URL, auth: any AuthService, now: @escaping @Sendable () -> Date = { Date() },
         answerDelay: TimeInterval = 30
     ) {
         var file = LocalJSONFile<GoingEntry>(directory.appending(path: "going.json"))
+        var socialFile = LocalJSONFile<SocialAccount>(directory.appending(path: "social.json"))
         entries = file.read()
+        accounts = socialFile.read()
         self.file = file
+        self.socialFile = socialFile
+        self.auth = auth
         self.now = now
+        self.answerDelay = answerDelay
     }
 
-    /// Reads the file again, after something else changed it (the account deletion erases it).
-    public func reload() { entries = file.read() }
+    /// Reads the files again, after something else changed them (the account deletion erases them).
+    public func reload() {
+        entries = file.read()
+        accounts = socialFile.read()
+    }
 
-    /// Forgets what is in memory, before the account deletion erases the file.
-    public func reset() { entries = [] }
+    /// Forgets what is in memory, before the account deletion erases the files.
+    public func reset() {
+        entries = []
+        accounts = []
+    }
+
+    /// Runs `body` on the signed-in account, after the simulated answers due at `now()`, and keeps
+    /// the result when it changed. Rule 12: `signedOut` without a session, `noProfile` without a profile.
+    func withAccount<T>(
+        needsProfile: Bool = true, _ body: (inout SocialAccount, Date) throws -> T
+    ) async throws -> T {
+        guard let userId = await auth.session?.userId else { throw SocialError.signedOut }
+        let date = now()
+        let index = accounts.firstIndex { $0.userId == userId }
+        let saved = index.map { accounts[$0] } ?? SocialAccount(userId: userId)
+        if needsProfile, saved.profile == nil { throw SocialError.noProfile }
+        var account = saved
+        account.settle(at: date, answerDelay: answerDelay)
+        let result = try body(&account, date)
+        if account != saved || index == nil {
+            var updated = accounts
+            if let index { updated[index] = account } else { updated.append(account) }
+            try socialFile.write(updated, now: date)
+            accounts = updated
+        }
+        return result
+    }
 
     public func going() -> [GoingEntry] { entries }
 
@@ -38,51 +77,35 @@ public actor MockSocialService: SocialService {
         entries = others + [updated]
     }
 
-    /// No friends yet (STORY-069), so no name. The total is made up from the festival id alone:
-    /// no clock, no random, no `hashValue` (seeded per launch), plus me when I go.
-    public func participants(of festival: Festival.ID) -> Participants {
-        let seed = festival.unicodeScalars.reduce(UInt64(5381)) { $0 &* 33 &+ UInt64($1.value) }
-        let others = 200 + Int(seed % 1800)
-        return Participants(friends: [], total: others + (isGoing(festival) ? 1 : 0), isDemo: true)
+    /// The total is made up from the festival id alone (no clock, no random, no `hashValue`), plus me
+    /// when I go: it does not depend on my profile, the simulated friends who go are already in it.
+    /// The names are my friends who go, never me or a blocked person (rules 5 and 10).
+    public func participants(of festival: Festival.ID) async -> Participants {
+        let others = 200 + Int(stableSeed(festival) % 1800)
+        // ponytail: without session or profile there is no friend to name, whatever failed.
+        let named = (try? await withAccount(needsProfile: false) { account, _ in
+            SocialRules.participants(
+                going: Set(DemoPerson.all.filter { $0.festivals.contains(festival) }.map(\.id)),
+                friends: Set(account.friends.map(\.id)), blocked: Set(account.blocked), me: account.userId,
+                otherCount: 0
+            ).namedFriends
+        }) ?? []
+        let friends = DemoPerson.all.filter { named.contains($0.id) }.map(\.profile)
+        return Participants(friends: friends, total: others + (isGoing(festival) ? 1 : 0), isDemo: true)
     }
 
     private func isGoing(_ festival: Festival.ID) -> Bool {
         entries.contains { $0.festivalId == festival && !$0.deleted }
     }
 
-    // MARK: Not in this story
+    // MARK: STORY-070
 
     private struct NotInThisStory: Error {}
 
-    public func me() async throws -> MyProfile? { throw NotInThisStory() } // STORY-069
-    public func saveProfile(pseudo: Pseudo, displayName: String) async throws -> MyProfile {
-        throw NotInThisStory() // STORY-069
-    }
-    public func setFindableByPseudo(_ findable: Bool) async throws -> MyProfile { throw NotInThisStory() } // STORY-069
-    public func resetFriendCode() async throws -> MyProfile { throw NotInThisStory() } // STORY-069
-    public func sendPhoneCode(to phone: PhoneNumber) async throws { throw NotInThisStory() } // STORY-069
-    public func verifyPhone(_ phone: PhoneNumber, code: String) async throws -> MyProfile {
-        throw NotInThisStory() // STORY-069
-    }
-    public func removePhone() async throws -> MyProfile { throw NotInThisStory() } // STORY-069
-    public func friends() async throws -> [Friend] { [] } // STORY-069
-    public func requests() async throws -> (received: [FriendRequest], sent: [Person]) { ([], []) } // STORY-069
-    public func search(pseudoPrefix: String) async throws -> [Person] { [] } // STORY-069
-    public func person(code: String) async throws -> Person { throw NotInThisStory() } // STORY-069
-    public func requestFriend(_ target: FriendTarget) async throws { throw NotInThisStory() } // STORY-069
-    public func answer(request id: FriendRequest.ID, accept: Bool) async throws { throw NotInThisStory() } // STORY-069
-    public func cancelRequest(to id: SocialProfile.ID) async throws { throw NotInThisStory() } // STORY-069
-    public func removeFriend(_ id: SocialProfile.ID) async throws { throw NotInThisStory() } // STORY-069
-    public func festivals(of friend: SocialProfile.ID) async throws -> [Festival.ID] { [] } // STORY-069
     public func invitations() async throws -> (received: [Invitation], sent: [Invitation]) { ([], []) } // STORY-070
     public func invite(_ friends: [SocialProfile.ID], to festival: Festival.ID) async throws {
         throw NotInThisStory() // STORY-070
     }
     public func answer(invitation id: Invitation.ID, going: Bool) async throws { throw NotInThisStory() } // STORY-070
-    public func blocked() async throws -> [SocialProfile] { [] } // STORY-070
-    public func setBlocked(_ blocked: Bool, _ id: SocialProfile.ID) async throws { throw NotInThisStory() } // STORY-070
-    public func report(_ id: SocialProfile.ID, reason: ReportReason) async throws {
-        throw NotInThisStory() // STORY-070
-    }
     public func events() async throws -> [SocialEvent] { [] } // STORY-070
 }
