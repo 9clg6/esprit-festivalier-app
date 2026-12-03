@@ -59,7 +59,7 @@ struct ArticleBodyReader {
         case "iframe": page.embed(index).map { blocks.append(.embed($0)) }
         case "figure": appendFigure(index)
         case "aside" where element.hasClass(template.readAlso):
-            page.summary(in: index).map { blocks.append(.readAlso($0)) }
+            page.summary(in: index, template: template).map { blocks.append(.readAlso($0)) }
         default:
             readChildren(of: index)
             flush()
@@ -299,12 +299,37 @@ struct PageContext {
         return Embed(provider: provider, url: url, title: nonEmpty(element.attribute("title")))
     }
 
-    /// The first link under `root`, as an article summary titled by the link's text.
-    func summary(in root: Int) -> ArticleSummary? {
-        guard let anchor = document.first(in: root, where: { $0.name == "a" && $0.attribute("href") != nil }),
+    /// A card or a « Lire aussi » block as a summary: the link of its heading (else its first link) gives
+    /// the title and address. A part the block lacks is nil.
+    func summary(in root: Int, template: SiteTemplate) -> ArticleSummary? {
+        let heading = document.first(in: root) { $0.name == "h2" || $0.name == "h3" } ?? root
+        guard let anchor = document.first(in: heading, where: { $0.name == "a" && $0.attribute("href") != nil }),
               let url = link(document[anchor].attribute("href")),
               let title = nonEmpty(document.text(of: anchor))
         else { return nil }
-        return ArticleSummary(key: ArticleKey(url: url), url: url, title: title)
+        let category = document.first(in: root) { $0.name == "a" && $0.hasClass(template.category) }
+        let meta = document.first(in: root) { $0.hasClass(template.cardMeta) }
+        let author = meta.flatMap { meta in document.first(in: meta) { $0.name == "a" } }
+        let thumb = document.first(in: root) { $0.name == "img" && $0.hasClass(template.thumb) }
+        return ArticleSummary(
+            key: ArticleKey(url: url), url: url, title: title,
+            category: nonEmpty(category.map(document.text(of:))).map(Article.Category.init(rawValue:)),
+            author: nonEmpty(author.map(document.text(of:))), publishedAt: time(in: root),
+            imageURL: thumb.flatMap { image($0, caption: nil)?.url })
+    }
+
+    /// The cards (`article.card`) under `root` that lead to an article of the site.
+    func articleCards(in root: Int, template: SiteTemplate) -> [ArticleSummary] {
+        document.all(in: root) { $0.name == "article" && $0.hasClass(template.card) }.compactMap { card in
+            guard let summary = summary(in: card, template: template),
+                  SiteLink(url: summary.url) == .article(summary.key)
+            else { return nil }
+            return summary
+        }
+    }
+
+    func time(in root: Int) -> Date? {
+        document.first(in: root) { $0.name == "time" }.flatMap { document[$0].attribute("datetime") }
+            .flatMap(JSONLD.date)
     }
 }

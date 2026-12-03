@@ -20,6 +20,12 @@ public struct SiteTemplate: Sendable {
     public var authorBox: String
     public var related: String
     public var card: String
+    /// The line of a card holding its author link and its date.
+    public var cardMeta: String
+    public var thumb: String
+    /// The head of an author page, and the line under its name that holds the article count.
+    public var authorHead: String
+    public var pageSub: String
     public var sponsored: String
     /// Text after the number of minutes in the byline.
     public var readingTime: String
@@ -31,6 +37,7 @@ public struct SiteTemplate: Sendable {
         parserVersion: 1, mainID: "contenu", title: "article-title", chapo: "article-chapo", category: "cat",
         festival: "festival-tag", byline: "byline", avatar: "avatar", cover: "article-cover", body: "article-body",
         bodyEnd: "read-end", readAlso: "read-also", tags: "tags", authorBox: "author-box", related: "related",
-        card: "card", sponsored: "sponsored-tag", readingTime: "min de lecture", boldHeadingMaxLength: 120
+        card: "card", cardMeta: "meta", thumb: "thumb", authorHead: "author-head", pageSub: "page-sub",
+        sponsored: "sponsored-tag", readingTime: "min de lecture", boldHeadingMaxLength: 120
     )
 }
