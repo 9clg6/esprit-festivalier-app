@@ -10,6 +10,10 @@ struct AppEnvironment: Sendable {
     let articleFeed: SiteFeed
     /// The full text of an article (E11), with a copy on the device (ADR-007).
     let articleContent: any ArticleContentSource
+    /// The authors' pages (E16): the site's, as the articles are.
+    let authorPages: any AuthorSource
+    /// The authors met in bylines, author blocks and cards, for the caption links.
+    let knownAuthors: KnownAuthorsStore
     let artists: any ArtistSource
     /// Favorites, kept in Application Support (not Caches: the system may empty Caches).
     let favorites: FavoritesModel
@@ -41,6 +45,9 @@ struct AppEnvironment: Sendable {
         articleContent = CachedArticleContentSource(
             wrapping: SitePageArticleContentSource(), directory: Self.excludedFromBackup(
                 directory.appending(path: "Offline/Articles")))
+        // Articles are the site's, so their authors are too: never `MockAuthorSource`, whose slugs are not the site's.
+        authorPages = SitePageAuthorSource()
+        knownAuthors = KnownAuthorsStore()
         let catalog: any FestivalSource
         let auth: any AuthService
         let sync: any SyncService
