@@ -1,7 +1,8 @@
 /// Every marker of the site's article page, in one place (ADR-007). A template change on the site =
 /// a new version here and new fixtures, nothing elsewhere.
 public struct SiteTemplate: Sendable {
-    /// Carried by every `ArticleContent` read with this template.
+    /// Carried by every `ArticleContent`: counts our readings of the page (a copy of another version is read
+    /// again), not the site's templates; `v1` keeps its name.
     public var parserVersion: Int
     /// `id` of the only region read (`main#contenu`).
     public var mainID: String
@@ -26,7 +27,10 @@ public struct SiteTemplate: Sendable {
     /// The head of an author page, and the line under its name that holds the article count.
     public var authorHead: String
     public var pageSub: String
+    /// Marks a sponsored card (`span.sponsored-tag`).
     public var sponsored: String
+    /// Marks a sponsored article page (`p.sponsored-line`, after the byline).
+    public var sponsoredLine: String
     /// Text after the number of minutes in the byline.
     public var readingTime: String
     /// A bold-only paragraph shorter than this is a level 3 heading.
@@ -34,10 +38,11 @@ public struct SiteTemplate: Sendable {
 
     // swiftlint:disable:next identifier_name
     public static let v1 = SiteTemplate(
-        parserVersion: 1, mainID: "contenu", title: "article-title", chapo: "article-chapo", category: "cat",
+        parserVersion: 2, mainID: "contenu", title: "article-title", chapo: "article-chapo", category: "cat",
         festival: "festival-tag", byline: "byline", avatar: "avatar", cover: "article-cover", body: "article-body",
         bodyEnd: "read-end", readAlso: "read-also", tags: "tags", authorBox: "author-box", related: "related",
         card: "card", cardMeta: "meta", thumb: "thumb", authorHead: "author-head", pageSub: "page-sub",
-        sponsored: "sponsored-tag", readingTime: "min de lecture", boldHeadingMaxLength: 120
+        sponsored: "sponsored-tag", sponsoredLine: "sponsored-line", readingTime: "min de lecture",
+        boldHeadingMaxLength: 120
     )
 }

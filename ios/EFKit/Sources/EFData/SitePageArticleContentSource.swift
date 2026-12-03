@@ -104,7 +104,7 @@ struct ArticlePageReader {
             festival: festival(in: main), publishedAt: publishedAt, modifiedAt: jsonLD?.date("dateModified"),
             readingMinutes: byline.flatMap(readingMinutes(in:)), cover: cover(in: main), blocks: reader.blocks,
             tags: tags(in: main), related: related(in: main),
-            isSponsored: classed(template.sponsored, in: main) != nil, parserVersion: template.parserVersion)
+            isSponsored: classed(template.sponsoredLine, in: main) != nil, parserVersion: template.parserVersion)
     }
 
     // MARK: - Template
