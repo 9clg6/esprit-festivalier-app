@@ -69,4 +69,49 @@ import EFDomain
 
         #expect(plain != tagged)
     }
+
+    // MARK: - isSponsored: Bool? (nil = no mark on the card)
+
+    @Test func aSummaryStoredBeforeTheSponsoredFieldStillDecodes() throws {
+        let old = Data("""
+            {"key":"1","url":"https://esprit-festivalier.fr/x-1/","title":"X","category":"Actu","author":"Mano",\
+            "authorSlug":"mano-le-bris","publishedAt":0,"imageURL":"https://esprit-festivalier.fr/a.jpg"}
+            """.utf8)
+
+        let summary = try JSONDecoder().decode(ArticleSummary.self, from: old)
+
+        #expect(summary.isSponsored != true)
+        #expect(summary.authorSlug == "mano-le-bris")
+        #expect(summary.category == .actu)
+    }
+
+    @Test func theSponsoredMarkSurvivesEncodingAndDecoding() throws {
+        let marked = ArticleSummary(key: ArticleKey(rawValue: "1"), url: url, title: "X", isSponsored: true)
+
+        let decoded = try JSONDecoder().decode(ArticleSummary.self, from: JSONEncoder().encode(marked))
+
+        #expect(decoded == marked)
+        #expect(decoded.isSponsored == true)
+        #expect(marked != ArticleSummary(key: ArticleKey(rawValue: "1"), url: url, title: "X"))
+    }
+
+    @Test func anArticleCopyWhoseCardsPredateTheFieldStillDecodes() throws {
+        let marked = ArticleSummary(
+            key: ArticleKey(rawValue: "2"), url: url, title: "Lié", category: .actu, isSponsored: true)
+        let article = ArticleContent(
+            key: ArticleKey(rawValue: "1"), url: url, title: "T", chapo: nil, category: .actu, author: nil,
+            festival: nil, publishedAt: Date(timeIntervalSince1970: 0), modifiedAt: nil, readingMinutes: nil,
+            cover: nil, blocks: [.readAlso(marked)], tags: [], related: [marked], isSponsored: true, parserVersion: 1)
+        var object = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(article)) as? [String: Any])
+        object["related"] = (object["related"] as? [[String: Any]])?.map { $0.filter { $0.key != "isSponsored" } }
+        let legacy = try JSONSerialization.data(withJSONObject: object)
+
+        let decoded = try JSONDecoder().decode(ArticleContent.self, from: legacy)
+
+        #expect(decoded.related.map(\.title) == ["Lié"])
+        #expect(decoded.related.first?.isSponsored != true)
+        #expect(decoded.related.first?.category == .actu)
+        #expect(decoded.isSponsored, "the article's own mark is untouched")
+    }
 }

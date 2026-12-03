@@ -235,4 +235,68 @@ import EFData
             "https://www.instagram.com/chloe", "https://example.org/x", "http://example.org/y"
         ])
     }
+
+    // MARK: - Sponsored mark (span.sponsored-tag, « Collaboration commerciale » on the live site)
+
+    private func sponsorship(of cards: [String], template: SiteTemplate = .v1) async throws -> [Bool] {
+        try await authorProfile(AuthorPage.page(cards: cards), template: template).articles.map { $0.isSponsored == true }
+    }
+
+    @Test func aCardWithTheMarkIsSponsoredAndOneWithoutIsNot() async throws {
+        let found = try await sponsorship(of: [
+            AuthorPage.card("/a-10001/", "Marquée", sponsored: true), AuthorPage.card("/b-10002/", "Libre")
+        ])
+
+        #expect(found == [true, false])
+    }
+
+    @Test func aMarkOnOneCardNeverSpreadsToItsNeighbours() async throws {
+        let cards = [
+            AuthorPage.card("/a-10001/", "Avant"), AuthorPage.card("/b-10002/", "Marquée", sponsored: true),
+            AuthorPage.card("/c-10003/", "Après"), AuthorPage.card("/d-10004/", "Marquée aussi", sponsored: true),
+            AuthorPage.card("/e-10005/", "Dernière")
+        ]
+
+        #expect(try await sponsorship(of: cards) == [false, true, false, true, false])
+    }
+
+    @Test func aMarkOutsideTheCardsDoesNotMakeThemSponsored() async throws {
+        let page = String(bytes: AuthorPage.page(cards: [AuthorPage.card("/a-10001/", "Libre")]), encoding: .utf8)?
+            .replacingOccurrences(
+                of: "<div class=\"side-item\">", with: "<div class=\"side-item\"><span class=\"sponsored-tag\">x</span>")
+        let profile = try await authorProfile(Data(try #require(page).utf8))
+
+        #expect(profile.articles.map { $0.isSponsored == true } == [false])
+    }
+
+    @Test func theMarkOfTheCardComesFromTheTemplate() async throws {
+        var template = SiteTemplate.v1
+        template.sponsored = "promo"
+        let card = AuthorPage.card("/a-10001/", "Marquée", sponsored: true)
+            .replacingOccurrences(of: "sponsored-tag", with: "promo")
+
+        #expect(try await sponsorship(of: [card], template: template) == [true])
+        #expect(try await sponsorship(of: [card]) == [false])
+    }
+
+    @Test func theRealCardsOfMarloAreNotSponsored() async throws {
+        let profile = try await authorProfile(try AuthorPage.marloPage1(), slug: "marlo-kerleroux")
+
+        #expect(profile.articles.count == 3)
+        #expect(profile.articles.allSatisfy { $0.isSponsored != true })
+    }
+
+    @Test func aRelatedCardIsReadLikeAListCardForTheMark() async throws {
+        let cards = [
+            AuthorPage.card("/a-10001/", "Marquée", heading: "h3", sponsored: true),
+            AuthorPage.card("/b-10002/", "Libre", heading: "h3")
+        ]
+        let page = try #require(String(bytes: ArticlePage.page(body: "<p>Texte.</p>"), encoding: .utf8))
+            .replacingOccurrences(of: "</article>", with: "<section class=\"related\">\(cards.joined())</section></article>")
+
+        let related = try await readArticle(Data(page.utf8)).related
+
+        #expect(related.map { $0.isSponsored == true } == [true, false])
+        #expect(related == (try await authorProfile(AuthorPage.page(cards: cards)).articles))
+    }
 }

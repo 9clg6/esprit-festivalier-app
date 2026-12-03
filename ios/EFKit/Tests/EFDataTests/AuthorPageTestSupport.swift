@@ -26,7 +26,7 @@ enum AuthorPage {
     static func card(
         _ path: String, _ title: String, heading: String = "h2", category: String? = "Actu",
         author: String? = "Chloé Magron", authorPath: String? = "/author/chloe-magron/", time: String? = "2026-11-25T09:00:00.000Z",
-        image: String? = "/media/a.jpg"
+        image: String? = "/media/a.jpg", sponsored: Bool = false
     ) -> String {
         let picture = image.map { "<a class=\"card-media\" href=\"\(path)\"><img class=\"thumb\" src=\"\($0)\" alt=\"\"></a>" }
         let cat = category.map { "<a class=\"cat\" href=\"/category/actu/\">\($0)</a>" }
@@ -34,7 +34,8 @@ enum AuthorPage {
             authorPath.map { "<a href=\"\($0)\">\(name)</a>" } ?? name
         }
         let date = time.map { "<time datetime=\"\($0)\">25 novembre 2026</time>" }
-        let meta = [by, date].compactMap { $0 }.joined(separator: " · ")
+        let mark = sponsored ? "<span class=\"sponsored-tag\">Collaboration commerciale</span>" : nil
+        let meta = [by, date, mark].compactMap { $0 }.joined(separator: " · ")
         return """
             <article class="card card-row">\(picture ?? "")<div class="card-body">\(cat ?? "")\
             <\(heading)><a href="\(path)">\(title)</a></\(heading)>\
