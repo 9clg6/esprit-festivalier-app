@@ -303,7 +303,10 @@ struct PageContext {
     /// the title and address. A part the block lacks is nil.
     func summary(in root: Int, template: SiteTemplate) -> ArticleSummary? {
         let heading = document.first(in: root) { $0.name == "h2" || $0.name == "h3" } ?? root
-        guard let anchor = document.first(in: heading, where: { $0.name == "a" && $0.attribute("href") != nil }),
+        func firstLink(in root: Int) -> Int? {
+            document.first(in: root) { $0.name == "a" && $0.attribute("href") != nil }
+        }
+        guard let anchor = firstLink(in: heading) ?? firstLink(in: root),
               let url = link(document[anchor].attribute("href")),
               let title = nonEmpty(document.text(of: anchor))
         else { return nil }
@@ -314,8 +317,12 @@ struct PageContext {
         return ArticleSummary(
             key: ArticleKey(url: url), url: url, title: title,
             category: nonEmpty(category.map(document.text(of:))).map(Article.Category.init(rawValue:)),
-            author: nonEmpty(author.map(document.text(of:))), publishedAt: time(in: root),
-            imageURL: thumb.flatMap { image($0, caption: nil)?.url })
+            author: nonEmpty(author.map(document.text(of:))) ?? meta.flatMap(unlinkedAuthor),
+            publishedAt: time(in: root),
+            imageURL: thumb.flatMap { image($0, caption: nil)?.url },
+            authorSlug: author.flatMap { self.link(document[$0].attribute("href")) }.flatMap {
+                if case let .author(slug) = SiteLink(url: $0) { slug } else { nil }
+            })
     }
 
     /// The cards (`article.card`) under `root` that lead to an article of the site.
@@ -326,6 +333,24 @@ struct PageContext {
             else { return nil }
             return summary
         }
+    }
+
+    /// An author written without a link: the text of the line before its date.
+    private func unlinkedAuthor(in meta: Int) -> String? {
+        var text = ""
+        for node in document[meta].children {
+            switch node {
+            case let .text(string): text += string
+            case let .element(index):
+                if document[index].name == "time" { return clean(text) }
+                text += document.text(of: index)
+            }
+        }
+        return clean(text)
+    }
+
+    private func clean(_ text: String) -> String? {
+        nonEmpty(text.split(whereSeparator: { HTMLDocument.isSpace($0) || $0 == "·" }).joined(separator: " "))
     }
 
     func time(in root: Int) -> Date? {

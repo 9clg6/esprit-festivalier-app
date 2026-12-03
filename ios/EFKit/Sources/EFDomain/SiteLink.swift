@@ -42,6 +42,15 @@ public enum SiteLink: Hashable, Codable, Sendable {
         }
     }
 
+    /// The address of page `page` (from 1) of an author's list; nil for a slug the site never writes
+    /// (anything but a-z, 0-9 and "-") or a page below 1: the one place that builds it.
+    public static func authorAddress(slug: String, page: Int = 1) -> URL? {
+        guard page >= 1, !slug.isEmpty,
+              slug.utf8.allSatisfy({ ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45 })
+        else { return nil }
+        return URL(string: "https://\(siteHost)/author/\(slug)/" + (page > 1 ? "page/\(page)/" : ""))
+    }
+
     /// The canonical address (`https`, host lowercased, no `www.`) of an http(s) address of the site;
     /// nil for another host, a port or user info.
     public static func site(_ url: URL) -> URL? {

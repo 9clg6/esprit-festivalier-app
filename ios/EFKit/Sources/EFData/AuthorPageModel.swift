@@ -22,11 +22,14 @@ public final class AuthorPageModel {
     public private(set) var articles: [ArticleSummary] = []
     public private(set) var state = State.loading
     public private(set) var hasMore = false
-    public private(set) var isLoadingMore = false
+    public private(set) var links: [URL] = []
+    /// The author's page on the site, for sharing; known before the list loads.
+    public let siteURL: URL
     public private(set) var moreFailure: Failure?
     private let slug: String
     private let source: any AuthorSource
     private var nextPage = 1
+    private var isFetching = false
     private var shown: Set<ArticleKey> = []
 
     public init(author: AuthorRef, source: any AuthorSource) {
@@ -35,23 +38,25 @@ public final class AuthorPageModel {
         avatarURL = author.avatarURL
         bio = author.bio
         self.source = source
+        siteURL = SiteLink.authorAddress(slug: author.slug) ?? URL(string: "https://\(SiteLink.siteHost)/")!
     }
 
+    /// The next page is being asked for.
+    public var isLoadingMore: Bool { isFetching && state == .loaded }
+
     public func load() async {
-        guard let profile = await fetch() else { return }
+        guard state != .loaded, let profile = await fetch() else { return }
         name = profile.name
         avatarURL = profile.avatarURL ?? avatarURL
         bio = profile.bio ?? bio
         articleCount = profile.articleCount
+        links = profile.links
         append(profile)
         state = .loaded
     }
 
     public func loadMore() async {
-        guard state == .loaded, hasMore, !isLoadingMore else { return }
-        isLoadingMore = true
-        defer { isLoadingMore = false }
-        moreFailure = nil
+        guard state == .loaded, hasMore else { return }
         guard let profile = await fetch(onFailure: { moreFailure = $0 }) else { return }
         append(profile)
     }
@@ -66,7 +71,11 @@ public final class AuthorPageModel {
         }
     }
 
+    /// The only place that asks the source: one request at a time, so no page is skipped or asked twice.
     private func fetch(onFailure: (Failure) -> Void = { _ in }) async -> AuthorProfile? {
+        guard !isFetching else { return nil }
+        isFetching = true
+        defer { isFetching = false }
         do {
             return try await source.author(slug: slug, page: nextPage)
         } catch {
@@ -80,6 +89,7 @@ public final class AuthorPageModel {
     private func append(_ profile: AuthorProfile) {
         articles += profile.articles.filter { shown.insert($0.key).inserted }
         hasMore = profile.hasMore
+        moreFailure = nil
         nextPage += 1
     }
 }

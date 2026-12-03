@@ -26,6 +26,7 @@ public struct KnownAuthors: Sendable, Equatable {
     public func slug(inCaption caption: String) -> String? {
         let text = Self.fold(caption)
         var best: (position: Int, slug: String)?
+        var bestLength = 0
         for (name, slug) in byName {
             var from = text.startIndex
             while let found = text.range(of: name, range: from..<text.endIndex) {
@@ -33,7 +34,12 @@ public struct KnownAuthors: Sendable, Equatable {
                 let after = found.upperBound == text.endIndex ? nil : text[found.upperBound]
                 if !(before?.isLetterOrNumber ?? false) && !(after?.isLetterOrNumber ?? false) {
                     let position = text.distance(from: text.startIndex, to: found.lowerBound)
-                    if best.map({ position < $0.position }) ?? true { best = (position, slug) }
+                    // The longest name at the same place: "Ana Roy" inside "Ana Roy Dupont".
+                    let sameSpot = best?.position == position
+                    if best == nil || position < best!.position || (sameSpot && name.count > bestLength) {
+                        best = (position, slug)
+                        bestLength = name.count
+                    }
                     break
                 }
                 from = found.upperBound

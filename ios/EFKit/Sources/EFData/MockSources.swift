@@ -79,7 +79,7 @@ public struct MockAuthorSource: AuthorSource {
         let cards = articles.dropFirst(start).prefix(pageSize).map {
             ArticleSummary(
                 key: ArticleKey(url: $0.link), url: $0.link, title: $0.title, category: $0.category,
-                author: $0.author, publishedAt: $0.publishedAt, imageURL: $0.imageURL)
+                author: $0.author, publishedAt: $0.publishedAt, imageURL: $0.imageURL, authorSlug: slug)
         }
         return AuthorProfile(
             slug: slug, name: first.author, avatarURL: nil, bio: nil, links: [], articleCount: articles.count,

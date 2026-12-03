@@ -93,10 +93,12 @@ public struct ArticleSummary: Sendable, Codable, Hashable {
     public let author: String?
     public let publishedAt: Date?
     public let imageURL: URL?
+    /// The slug of the author's page, read from the card's link (the name does not give it).
+    public let authorSlug: String?
 
     public init(
         key: ArticleKey, url: URL, title: String, category: Article.Category? = nil, author: String? = nil,
-        publishedAt: Date? = nil, imageURL: URL? = nil
+        publishedAt: Date? = nil, imageURL: URL? = nil, authorSlug: String? = nil
     ) {
         self.key = key
         self.url = url
@@ -105,6 +107,7 @@ public struct ArticleSummary: Sendable, Codable, Hashable {
         self.author = author
         self.publishedAt = publishedAt
         self.imageURL = imageURL
+        self.authorSlug = authorSlug
     }
 }
 

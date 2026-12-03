@@ -17,11 +17,7 @@ public struct SitePageAuthorSource: AuthorSource {
     }
 
     public func author(slug: String, page: Int) async throws -> AuthorProfile {
-        // The slug goes into the path: only what the site writes in one, never a separator or an escape.
-        guard page >= 1, !slug.isEmpty,
-              slug.utf8.allSatisfy({ ($0 >= 97 && $0 <= 122) || ($0 >= 48 && $0 <= 57) || $0 == 45 }),
-              let url = URL(string: "https://\(SiteLink.siteHost)/author/\(slug)/" + (page > 1 ? "page/\(page)/" : ""))
-        else { throw SourceError.authorNotFound(slug) }
+        guard let url = SiteLink.authorAddress(slug: slug, page: page) else { throw SourceError.authorNotFound(slug) }
         let data = try await SitePageArticleContentSource.fetch(url, with: load)
         return try await Self.read(data, slug: slug, at: url, template: template)
     }
@@ -40,9 +36,12 @@ public struct SitePageAuthorSource: AuthorSource {
         let avatar = document.first(in: head) { $0.name == "img" && $0.hasClass(template.avatar) }
         let count = document.first(in: head) { $0.hasClass(template.pageSub) }
             .flatMap { Int(document.text(of: $0).prefix(while: \.isNumber)) }
-        let links = document.all(in: head) { $0.name == "a" }
-            .compactMap { page.link(document[$0].attribute("href")) }
-            .filter { ["http", "https"].contains($0.scheme?.lowercased()) }
+        var links: [URL] = []
+        for anchor in document.all(in: head, where: { $0.name == "a" }) {
+            if let link = page.link(document[anchor].attribute("href")), Self.isExternal(link), !links.contains(link) {
+                links.append(link)
+            }
+        }
         let hasMore = document.first(in: main) {
             $0.name == "a" && ($0.attribute("rel")?.split(separator: " ").contains("next") ?? false)
         } != nil
@@ -51,5 +50,11 @@ public struct SitePageAuthorSource: AuthorSource {
             avatarURL: avatar.flatMap { page.link(document[$0].attribute("src")).flatMap(PageContext.siteImage) },
             bio: nil, links: links, articleCount: count, articles: page.articleCards(in: main, template: template),
             hasMore: hasMore)
+    }
+
+    /// Another site, with a host and no credentials.
+    private static func isExternal(_ url: URL) -> Bool {
+        guard case .external = SiteLink(url: url) else { return false }
+        return url.host()?.isEmpty == false && url.user() == nil && url.password() == nil
     }
 }
