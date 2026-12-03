@@ -41,22 +41,27 @@ struct ArticleView: View {
                 if let heroURL { hero(heroURL) }
                 header.padding(.horizontal, 16)
                 text
-                // E11: under the text (its inline « Lire aussi » cards included), before tags and author.
-                if let key {
-                    ReactionBar(article: key, service: environment.reactions)
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
+                // Keep these three as ONE child. As separate children of the LazyVStack the reader hung at 100 % CPU
+                // at accessibility sizes (simulator: 3/3 hangs; 8/8 passes with one VStack). Why, inside SwiftUI,
+                // is unknown: do not split them again.
+                VStack(alignment: .leading, spacing: 16) {
+                    // E11: under the text (its inline « Lire aussi » cards included), before tags and author.
+                    if let key {
+                        ReactionBar(article: key, service: environment.reactions)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                    }
+                    if let author = content?.author {
+                        AuthorBlock(author: author) { push(.author(author)) }.padding(.horizontal, 16)
+                    }
+                    ShareLink(item: article.link) {
+                        Label("Partager", systemImage: "square.and.arrow.up")
+                            .efText(.strongLabel)
+                            .foregroundStyle(EFTextColor.accentDark.color)
+                            .frame(maxWidth: .infinity, minHeight: 50)
+                    }
+                    .padding(.horizontal, 16)
                 }
-                if let author = content?.author {
-                    AuthorBlock(author: author) { push(.author(author)) }.padding(.horizontal, 16)
-                }
-                ShareLink(item: article.link) {
-                    Label("Partager", systemImage: "square.and.arrow.up")
-                        .efText(.strongLabel)
-                        .foregroundStyle(EFTextColor.accentDark.color)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                }
-                .padding(.horizontal, 16)
             }
             .padding(.bottom, 24)
             .frame(maxWidth: 680, alignment: .leading)
