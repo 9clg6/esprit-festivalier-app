@@ -39,6 +39,7 @@ struct ArticlesView: View {
             .navigationBarTitleDisplayMode(.large)
             // E11, and a festival opened from an article with the routes of E5.
             .routes(environment)
+            .profileButton(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
         .onChange(of: opened, initial: true) {

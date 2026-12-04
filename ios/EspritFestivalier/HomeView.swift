@@ -43,22 +43,26 @@ struct HomeView: View {
                 .refreshable { await reload() }
             }
             // The logo is the header; "Accueil" stays the back button label of pushed screens.
-            .toolbar(.hidden, for: .navigationBar)
             .navigationTitle("Accueil")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    // Light letters with a dark outline: readable in light and dark mode as is.
+                    Image("Logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 32)
+                        .accessibilityLabel("Esprit Festivalier")
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+            .profileButton(environment)
             .routes(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
     }
 
     @ViewBuilder private func sections(_ feed: HomeFeed) -> some View {
-        // Light letters with a dark outline: readable in light and dark mode as is.
-        Image("Logo")
-            .resizable()
-            .scaledToFit()
-            .frame(height: 44)
-            .accessibilityLabel("Esprit Festivalier")
-            .accessibilityAddTraits(.isHeader)
-            .padding(.bottom, -16)
         if let article = feed.featured {
             NavigationLink(value: Route.article(article)) {
                 HeroCard(

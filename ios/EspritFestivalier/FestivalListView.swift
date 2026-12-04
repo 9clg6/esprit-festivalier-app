@@ -61,6 +61,7 @@ struct FestivalListView: View {
                 )
                 .autocorrectionDisabled()
                 .routes(environment) { fullMap }
+                .profileButton(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
         .task { await model.load() }
