@@ -59,7 +59,11 @@ struct MyFestivalsView: View {
 
     private func refresh() async {
         do {
-            load = .loaded(try await environment.myFestivals())
+            let festivals = try await environment.myFestivals()
+            load = .loaded(festivals)
+            for festival in festivals where social.isGoing(festival.id) {
+                await social.loadParticipants(of: festival.id)
+            }
         } catch is CancellationError {
             // Leaving the tab keeps what is shown.
         } catch {
@@ -111,7 +115,8 @@ struct MyFestivalsView: View {
                         name: festival.name, startDate: festival.startDate, endDate: festival.endDate,
                         city: festival.city, imageURL: festival.imageURL, genres: Array(festival.genres.prefix(2)),
                         favorite: (favorites.contains(festival.id), { favorites.toggle(festival.id) }),
-                        isPast: isPast, isGoing: social.isGoing(festival.id)
+                        isPast: isPast, isGoing: social.isGoing(festival.id),
+                        goingText: social.goingMention(for: festival.id) ?? "J'y vais"
                     )
                 }
                 .buttonStyle(.plain)

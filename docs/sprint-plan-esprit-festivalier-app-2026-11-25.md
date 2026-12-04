@@ -580,10 +580,10 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-043) · **Points :** 3
 
 **Critères :**
-- [ ] E5 : `AvatarStack`, noms de deux amis au plus, total, formes « 1 personne y va », « Tu y vas », « 1,2 k ».
-- [ ] E17 : amis par leur nom, « et 125 autres festivaliers » sans nom ; états vides.
-- [ ] E9 : « J'y vais · 2 amis y vont ». `DemoCaption` sur E5 et E17.
-- [ ] Un seul élément VoiceOver pour la ligne des amis et le total.
+- [x] E5 : `AvatarStack`, noms de deux amis au plus, total, formes « 1 personne y va », « Tu y vas », « 1,2 k ».
+- [x] E17 : amis par leur nom, « et 125 autres festivaliers » sans nom ; états vides.
+- [x] E9 : « J'y vais · 2 amis y vont ». `DemoCaption` sur E5 et E17.
+- [x] Un seul élément VoiceOver pour la ligne des amis et le total.
 
 **Dépendances :** STORY-072
 

@@ -61,6 +61,11 @@ public final class SocialModel {
         if let loaded = try? await service.participants(of: id) { participants[id] = loaded }
     }
 
+    /// E9: « J'y vais · 2 amis y vont »; nil when I do not go. Friends count once the participants are loaded.
+    public func goingMention(for id: Festival.ID) -> String? {
+        GoingMention.text(isGoing: isGoing(id), friendCount: participants[id]?.friends.count ?? 0)
+    }
+
     public func block(for festival: Festival) -> GoingBlock? {
         GoingBlock(
             festival: festival, isGoing: isGoing(festival.id), participants: participants[festival.id], now: now())

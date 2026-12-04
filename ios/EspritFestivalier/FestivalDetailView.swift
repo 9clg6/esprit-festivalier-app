@@ -48,6 +48,7 @@ final class FestivalDetailModel {
 struct FestivalDetailView: View {
     @Environment(FavoritesModel.self) private var favorites
     @Environment(SocialModel.self) private var social
+    @Environment(AccountModel.self) private var account
     @State private var model: FestivalDetailModel
     /// The offline copy of a favorite's image, shown instead of the network one.
     @State private var storedImage: UIImage?
@@ -90,7 +91,8 @@ struct FestivalDetailView: View {
             }
         }
         .task { await model.load() }
-        .task { await social.loadParticipants(of: id) }
+        // Again once the account is known: the friends who go come with it.
+        .task(id: account.session?.userId) { await social.loadParticipants(of: id) }
         .task(id: favorites.offlineIDs.contains(id)) {
             storedImage = await favorites.offlineImage(id).flatMap(UIImage.init(data:))
         }
@@ -265,9 +267,7 @@ private struct FestivalDetailContent: View {
     private func goingSection(_ block: GoingBlock) -> some View {
         section("Qui y va") {
             GoingButton(isGoing: block.isGoing, action: toggleGoing)
-            if let text = block.totalText {
-                Text(text).efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color)
-            }
+            GoingSummaryView(block: block, festival: festival.id)
         }
     }
 
@@ -316,5 +316,6 @@ private struct FestivalDetailPreview: View {
         }
         .environment(environment.favorites)
         .environment(environment.social)
+        .environment(environment.account)
     }
 }

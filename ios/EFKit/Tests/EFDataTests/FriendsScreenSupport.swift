@@ -47,7 +47,11 @@ struct SwitchableService: SocialService {
     func removePhone() async throws -> MyProfile { try network.check(); return try await base.removePhone() }
     func going() async throws -> [GoingEntry] { try await base.going() }
     func setGoing(_ going: Bool, festival: Festival.ID) async throws { try await base.setGoing(going, festival: festival) }
-    func participants(of festival: Festival.ID) async throws -> Participants { try await base.participants(of: festival) }
+    // STORY-075: E17 reads the participants and must fail offline like the rest.
+    func participants(of festival: Festival.ID) async throws -> Participants {
+        try network.check()
+        return try await base.participants(of: festival)
+    }
     func friends() async throws -> [Friend] { try network.check(); return try await base.friends() }
     func requests() async throws -> (received: [FriendRequest], sent: [Person]) {
         try network.check()

@@ -13,16 +13,17 @@ public struct FestivalRow: View {
     private let favorite: (isOn: Bool, toggle: () -> Void)?
     private let isPast: Bool
     private let isGoing: Bool
+    private let goingText: String
 
     /// `favorite`: when given, a heart sits at the trailing edge. VoiceOver still reads one element,
     /// ending with ", en favori" when on, and the heart is its "Ajouter / Retirer des favoris" action.
     /// `isPast`: a festival that is over; only the thumbnail is dimmed and the date line is `muted`,
     /// so every text keeps AA contrast.
-    /// `isGoing`: "J'y vais" under the genres (E9), never by colour alone.
+    /// `isGoing`: "J'y vais" under the genres (E9), never by colour alone; `goingText` adds the friends.
     public init(
         name: String, startDate: Date, endDate: Date, city: String,
         imageURL: URL? = nil, genres: [String] = [], favorite: (isOn: Bool, toggle: () -> Void)? = nil,
-        isPast: Bool = false, isGoing: Bool = false
+        isPast: Bool = false, isGoing: Bool = false, goingText: String = "J'y vais"
     ) {
         self.name = name
         self.startDate = startDate
@@ -33,6 +34,7 @@ public struct FestivalRow: View {
         self.favorite = favorite
         self.isPast = isPast
         self.isGoing = isGoing
+        self.goingText = goingText
     }
 
     public var body: some View {
@@ -58,7 +60,7 @@ public struct FestivalRow: View {
     private var accessibilityText: String {
         let parts = [name, FestivalDates.text(from: startDate, to: endDate), city] + genres
         return parts.joined(separator: ", ") + (favorite?.isOn == true ? ", en favori" : "")
-            + (isGoing ? ", j'y vais" : "")
+            + (isGoing ? ", \(goingText.lowercased())" : "")
     }
 
     @ViewBuilder private var content: some View {
@@ -76,7 +78,7 @@ public struct FestivalRow: View {
                     .efText(.bodySecondary)
                     .foregroundStyle((isPast ? EFTextColor.muted : .ink2).color)
                 if isGoing {
-                    Label("J'y vais", systemImage: "checkmark.circle.fill")
+                    Label(goingText, systemImage: "checkmark.circle.fill")
                         .efText(.caption)
                         .foregroundStyle(EFTextColor.accentDark.color)
                 }
