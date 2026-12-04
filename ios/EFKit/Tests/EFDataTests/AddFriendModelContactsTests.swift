@@ -204,7 +204,10 @@ import EFData
         let (device, _) = try await deviceWithProfile()
         let hidden = try #require(try await unknownPeople(of: device).first { !$0.byPhone })
 
-        #expect(await socialError { try await device.service.requestFriend(.contact(hidden.id)) } == .unknownCode)
+        let service = device.service
+        let id = hidden.id
+
+        #expect(await socialError { @Sendable in try await service.requestFriend(.contact(id)) } == .unknownCode)
         #expect(try await device.service.requests().sent.isEmpty)
     }
 
