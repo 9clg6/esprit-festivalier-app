@@ -82,7 +82,10 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         XCTAssertTrue(confirm.waitForExistence(timeout: 5))
         confirm.tap()
 
-        XCTAssertTrue(app.buttons["Plus d'actions"].waitForNonExistence(timeout: 10), "sheet closed")
+        // The sheet stays open on the person, no longer a friend; closing it shows the list without Tom.
+        XCTAssertTrue(app.buttons["Demander en ami"].waitForExistence(timeout: 10), "Tom is no longer a friend")
+        app.buttons["Fermer"].tap()
+        XCTAssertTrue(person("Noah").waitForExistence(timeout: 10), "back on the list")
         XCTAssertFalse(person("Tom").exists, "Tom gone from the list")
     }
 
