@@ -949,7 +949,7 @@ public struct Pseudo: Sendable, Codable, Hashable { public init?(_ text: String)
 public struct PhoneNumber: Sendable, Codable, Hashable { public init?(_ text: String) }
 
 /// `espritfestivalier://ami/<code>` ; plus tard aussi une adresse https.
-public struct FriendLink: Sendable, Hashable { public let code: String; public init?(url: URL) }
+public struct FriendLink: Sendable, Hashable { public let code: String; public init?(code: String); public init?(url: URL); public var url: URL }
 
 public struct MyProfile: Sendable, Codable, Equatable {
     public let profile: SocialProfile
@@ -1098,7 +1098,7 @@ public protocol SocialService: Sendable {
 
 - `SocialModel` (`@MainActor @Observable`, dans `EFData` comme `ReactionsModel` : la cible de l'app n'a pas de tests ; `FavoritesModel` s'y relie par le protocole `FavoriteSetting`) : festivals où je vais, profil, amis, demandes, invitations ; il applique la règle 8 avec `FavoritesModel` et passe les `SocialEvent` à `NotificationsModel`. Il se recharge au lancement, au retour au premier plan et au tirer-pour-rafraîchir.
 - `AppEnvironment.social` ; les écrans ne connaissent que `SocialModel` et `SocialService`.
-- **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Amis, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance).
+- **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Amis, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance). STORY-074 : `FriendLink` existait ; il gagne `init?(code:)` (lettres et chiffres ASCII seulement) et `url`, et `init?(url:)` refuse aussi requête et fragment. `MyLinkModel` (« Mon QR », partage par `ShareLink`, réinitialisation) et `FriendLinkOpener` (ouvre le lien, garde le dernier pour `resume()`) sont dans `EFData` ; `RootView.onOpenURL` appelle l'opener et choisit l'onglet Amis. En DEBUG, `-openURL <url>` fait la même chose au lancement.
 - **Contact :** `CNContactPickerViewController` ; l'app ne reçoit que le contact choisi ; pas de `NSContactsUsageDescription`.
 - **Notifications :** deux nouveaux types, « Invitations » et « Amis », dans les réglages existants ; elles partent tout de suite, hors du budget des 64 rappels programmés.
 - **Export :** `LocalDataExport` gagne une partie `social` (FR-047).
