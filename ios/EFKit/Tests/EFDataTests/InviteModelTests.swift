@@ -4,13 +4,14 @@ import EFDomain
 import EFData
 
 // STORY-076, E21 « Inviter des amis » (UX E21, P9; PRD FR-044; ADR-008 rule 6).
-// Need: a sheet « Inviter au Hellfest » lists my friends; a friend who already goes is greyed with « y va », one I
+// Need: a sheet « Inviter des amis », under which the festival name (« Hellfest ») shows, lists my friends; a friend who already goes is greyed with « y va », one I
 // already invited with « invité »: neither can be ticked; a ticked friend can be unticked; the button reads « Inviter »
 // (disabled at 0), « Inviter 1 ami », « Inviter 2 amis »; sending invites exactly the ticked friends, closes the sheet
-// and says « Invitation envoyée »; under the button « Ils recevront « Léa t'invite au Hellfest » » with MY display name;
+// and says « Invitation envoyée »; under the button « Ils recevront « Léa t'invite : Hellfest » » with MY display name;
 // no friend -> « Tu n'as pas encore d'amis » + « Ajouter un ami »; every friend goes or is invited -> « Tous tes amis y
 // vont ou sont déjà invités »; offline -> « Pas de réseau. Réessaie plus tard. », nothing sent, nothing queued, ticks
 // kept; error -> a way out (a later `load()` works); `DemoCaption` on simulated data. A blocked friend is not listed.
+// No article before the festival name anywhere (« au » breaks for « Les Vieilles Charrues », « Eurockéennes »).
 // Demo friends (ADR-008 §5): Léa (goes to hellfest, vieilles-charrues), Tom (vieilles-charrues, francofolies), Noah
 // (francofolies, eurockeennes); nobody goes to trans-musicales. My display name is « Léa » in `deviceWithProfile`, so the
 // friend named Léa is demo-user-01 and I am `me.profile`: the footer is checked against `me.profile.displayName`.
@@ -30,8 +31,9 @@ import EFData
 //     public private(set) var message: String?                // offline refusal, nil after a success
 //     public private(set) var confirmation: String?           // "Invitation envoyée" once sent
 //     public private(set) var isDone: Bool                    // the sheet closes (after a send)
-//     public var title: String                                // "Inviter au Hellfest"
-//     public var footer: String?                              // "Ils recevront « Léa t'invite au Hellfest »."; nil until loaded
+//     public var title: String                                // "Inviter des amis"; the same for every festival
+//     public var subtitle: String                             // the festival name: "Hellfest"
+//     public var footer: String?                              // "Ils recevront « Léa t'invite : Hellfest »."; nil until loaded
 //     public var sendTitle: String                            // "Inviter", "Inviter 1 ami", "Inviter 2 amis"
 //     public var canSend: Bool                                // at least one ticked friend
 //     public var emptyMessage: String?, emptyActionTitle: String?   // .noFriends, .nobodyToInvite; the action only for .noFriends
@@ -65,7 +67,20 @@ private func row(_ name: String, in model: InviteModel) throws -> InviteModel.Ro
         let device = try await deviceGoingToMyFestival()
         let hellfest = InviteModel(service: device.service, festival: try await catalog("hellfest"), isDemo: true)
 
-        #expect(hellfest.title == "Inviter au Hellfest")
+        #expect(hellfest.title == "Inviter des amis")
+        #expect(hellfest.subtitle == "Hellfest")
+    }
+
+    @Test func aPluralNameGetsNoArticleInTitleSubtitleNorFooter() async throws {
+        let (device, me) = try await deviceWithProfile()
+        try await device.service.setGoing(true, festival: "vieilles-charrues")
+
+        let model = try await sheet(device, festival: "vieilles-charrues")
+
+        #expect(model.title == "Inviter des amis")
+        #expect(model.subtitle == "Les Vieilles Charrues")
+        #expect(model.footer == "Ils recevront « \(me.profile.displayName) t'invite : Les Vieilles Charrues ».")
+        #expect(![model.title, model.subtitle, model.footer ?? ""].contains { $0.contains(" au ") || $0.contains(" aux ") })
     }
 
     @Test func allMyFriendsAreOfferedWhenNoneGoesNorIsInvited() async throws {
@@ -213,7 +228,7 @@ private func row(_ name: String, in model: InviteModel) throws -> InviteModel.Ro
 
         let model = try await sheet(device, festival: "hellfest")
 
-        #expect(model.footer == "Ils recevront « \(me.profile.displayName) t'invite au Hellfest ».")
+        #expect(model.footer == "Ils recevront « \(me.profile.displayName) t'invite : Hellfest ».")
     }
 
     // MARK: Offline and error
