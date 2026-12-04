@@ -659,3 +659,246 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 - **Entrée :** « Inviter des amis » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord un menu de mes festivals à venir où je vais et où l'ami ne va pas ; le choix ouvre E21 avec l'ami déjà coché.
 - **Sortie :** feuille fermée + message court « Invitation envoyée ».
 - **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ouvre E19) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
+
+### E22 : Mon profil (feuille)
+
+```
+┌───────────────────────────────┐
+│ Mon profil                  ✕ │
+│             (CG)              │  initiales du nom affiché
+│ Pseudo                        │
+│ [ @clem                     ] │
+│ 3 à 20 caractères : lettres,  │
+│ chiffres, _ et .              │
+│ Nom affiché                   │
+│ [ Clément                   ] │
+│ Tes amis voient ton pseudo,   │
+│ ton nom et les festivals où   │
+│ tu vas. Personne d'autre.     │
+│ [ Créer mon profil ]          │  « Enregistrer » ensuite
+└───────────────────────────────┘
+```
+
+- Le pseudo est mis en minuscules pendant la saisie ; le « @ » ne se tape pas.
+- « J'ai 15 ans ou plus » à cocher pour créer le profil (ADR-008 §10), pas à la modification. Nom affiché de plus de 30 caractères : « 30 caractères au plus ».
+- **Erreurs sous le champ :** « Ce pseudo est déjà pris » ; « 3 à 20 caractères : lettres, chiffres, _ et . » ; « Ce pseudo n'est pas disponible » (réservé).
+- Après la création : feuille « Ne rate rien » (E14) si les notifications n'ont jamais été demandées.
+
+### Social : états et hors ligne
+
+| État | Rendu |
+|---|---|
+| « J'y vais ! » hors ligne | Marche ; gardé sur l'appareil, envoyé plus tard |
+| Réponse à une invitation hors ligne | « J'y vais ! » marche (c'est FR-037) ; « Pas cette fois » répond « Pas de réseau. Réessaie plus tard. », la carte reste, rien en attente |
+| Amis, participants, invitations hors ligne | Dernière copie + bandeau hors ligne |
+| Demande d'ami, recherche, invitation, blocage hors ligne | « Pas de réseau. Réessaie plus tard. » ; rien en attente |
+| Données simulées | `DemoCaption` sur E5 (bloc), E17, E18, E20, E21 |
+| Déconnecté | « J'y vais ! » et le total restent ; noms d'amis et invitations masqués |
+
+### Accessibilité du social
+
+- **Bloc « Qui y va » :** un seul élément pour la ligne des amis et le total, « Léa, Karim et 1 autre ami y vont. 128 personnes y vont. », action « Voir les participants ».
+- **« J'y vais ! » :** bouton « J'y vais », trait « Sélectionné » ; vibration légère à l'activation.
+- **Avatars :** masqués pour VoiceOver ; le nom est lu.
+- **`PersonRow` :** un seul élément, « Léa Martin, arobase lea.rennes, va à 2 festivals » ; actions « Retirer », « Bloquer », « Signaler ».
+- **QR code :** image décrite « QR code de mon lien d'ami » ; « Partager mon lien » fait la même chose sans la vue.
+- **Carte d'invitation :** « Léa t'invite, Hellfest, 17–20 juin 2027 », deux boutons de 44 pt. Plusieurs amis : « Léa et Karim t'invitent » ; à partir de trois : « Léa, Karim et 1 autre ami t'invitent ».
+- **Dynamic Type :** aux tailles d'accessibilité, les avatars passent au-dessus des noms et les deux boutons s'empilent.
+- **Contraste :** « ✓ J'y vais », blanc sur `accent-fill` 5,5:1 ; pilule claire, `accent-dark` sur `sky`, comme `SecondaryButton`.
+
+### États communs
+
+| État | Rendu |
+|---|---|
+| Chargement | Squelettes aux formes des cartes (fond `thumb`), animation de scintillement sauf si « Réduire les animations » |
+| Hors ligne | Bandeau sous la barre : « Hors ligne · données du 12 juin à 18:04 » (fond `sky`, texte `ink2`) |
+| Erreur | Message court + « Réessayer » ; jamais de code d'erreur technique |
+| Vide | Phrase utile + une action |
+
+### Phase 2 (esquisse)
+
+- **Premium :** feuille d'offre avec 3 avantages, prix, « Essayer », « Restaurer mes achats », liens CGU et confidentialité. Badge « Premium » en jaune `sun`.
+- **Concours :** visuel du lot, date de fin, règlement, « Participer » ; premium : « +2 entrées » affiché ; après participation : « Tu participes · résultat le 2 juin ».
+- **Fiche partenaire :** même structure que E5, avec la couleur et la bannière du festival, des blocs en plus (vidéo, FAQ, sponsors) et la mention « Partenaire ».
+
+---
+
+## Accessibilité (WCAG 2.1 AA)
+
+### Contrastes vérifiés
+
+| Paire | Rapport | Usage autorisé |
+|---|---|---|
+| `ink` sur `card` (clair) | 17,6:1 | Texte |
+| `muted` sur `card` (clair) | 5,1:1 | Texte secondaire |
+| `muted` sur `bg` (clair) | 4,7:1 | Texte secondaire |
+| `accent-dark` sur blanc | 5,5:1 | Liens, texte d'accent |
+| Blanc sur `accent-fill` | 5,5:1 | Bouton plein |
+| Blanc sur `deep` | 11,3:1 | Cartes sombres |
+| `#0e1a26` sur `sun` (clair et sombre) | 12,2:1 | Badges, alertes de conflit (texte fixe `onSun` : jamais `ink`, qui tombe à 1,3:1 en sombre) |
+| **`accent` sur blanc** | **3,1:1** | **Icônes, gros titres (≥ 24 pt) seulement ; jamais de texte courant** |
+| Blanc sur `accent` | 3,1:1 | **Interdit** pour du texte ; utiliser `accent-fill` |
+| `ink` sur `card` (sombre) | 15,2:1 | Texte |
+| `muted` sur `card` (sombre) | 6,7:1 | Texte secondaire |
+| `accent-dark` sur `card` (sombre) | 8,3:1 | Liens |
+| `line` sur `card` (clair) | 1,3:1 | Séparateurs décoratifs seulement |
+
+### Règles
+
+- **VoiceOver :** chaque FestivalRow est lue comme un seul élément : « Nom du festival, 13 au 15 juin, Rennes, électro, partenaire, en favori ». ♥ est une action personnalisée (« Ajouter aux favoris »).
+- **Dynamic Type :** toutes les polices passent par `Font.custom(_:size:relativeTo:)`. Aux tailles d'accessibilité, les lignes passent sur plusieurs lignes et les carrousels deviennent des listes verticales.
+- **Cibles tactiles :** 44 × 44 pt minimum (♥, ☆, pastilles).
+- **Couleur :** jamais seule. Conflit = icône ⚠ + texte ; favori = cœur plein + libellé.
+- **Mouvement :** animations de rebond et de scintillement coupées si « Réduire les animations » est actif.
+- **Images :** photos d'articles avec la légende du site comme description ; visuels décoratifs ignorés par VoiceOver.
+- **Ordre de lecture :** titre → actions principales → contenu, sur chaque écran.
+- **Audit :** `performAccessibilityAudit()` dans les tests d'interface des écrans E2, E5, E6, E9.
+
+---
+
+## Composants
+
+| Composant | Contenu | États | Notes |
+|---|---|---|---|
+| `PrimaryButton` | Texte, icône facultative | normal, pressé (`accent-dark`), désactivé (50 %), chargement | Pilule, fond `accent-fill`, texte blanc, 50 pt de haut |
+| `SecondaryButton` | Texte | normal, pressé, désactivé | Pilule, fond `sky`, texte `accent-dark` |
+| `FavoriteButton` | Cœur | vide, plein, animation | Vibration légère ; action VoiceOver |
+| `FestivalRow` | Vignette 64 pt, nom, dates, ville, genres, ♥ | normal, pressé (`hover`), passé (grisé) | Un seul élément VoiceOver |
+| `FestivalCard` | Visuel 16:9, nom, dates, nombre d'artistes | normal, pressé | Carrousels de l'Accueil |
+| `HeroCard` | Grande photo, rubrique, titre | normal, pressé | Dégradé `night` pour le contraste du texte |
+| `ArticleCard` | Image 16:9, rubrique, titre, auteur, date | normal, sponsorisé | Rubrique en Raleway majuscules |
+| `GenreChip` | Libellé | normal, sélectionné (`accent-fill` + blanc) | Pilule |
+| `Badge` | Partenaire, Mis en avant, Sponsorisé, Premium | — | Fond `sun`, texte `#0e1a26` fixe en clair et en sombre (`onSun`), Raleway 12 pt gras |
+| `SectionHeader` | Titre, « Tout voir » | — | Titre Raleway majuscules, lien `accent-dark` |
+| `PerformanceCell` | Heure, artiste, ☆/★, conflit, modifié, maintenant | coché, conflit, modifié, en cours | Liste par scène |
+| `OfflineBanner` | Texte et date du cache | — | Fond `sky` |
+| `EmptyState` | Illustration, texte, action | — | |
+| `SkeletonBlock` | Forme | animé, figé | Fond `thumb` |
+| `PermissionSheet` | Icône, titre, exemples, Activer, Plus tard | — | E14 |
+| `FestivalMapPin` | Point, cœur, contour partenaire, groupe | normal, sélectionné | `MKAnnotationView` |
+| `ArticleBlockView` | Un bloc d'article (voir E11) | selon le bloc | Paragraphe = un seul `Text` avec `AttributedString` |
+| `ArticleImageView` | Image, légende, crédit | chargement, chargée, échec (fond `thumb`) | Bord à bord ; plein écran au toucher |
+| `EmbedCard` | Type, titre, fournisseur, ↗ | normal, pressé | Rien de tiers ne charge avant le toucher |
+| `ReactionBar` | 5 pilules de réaction (emoji + libellé) | voir « Réactions : états » | Retour à la ligne (`FlowLayout`) ; liste aux tailles d'accessibilité |
+| `AuthorBlock` | Avatar, nom, présentation, « Voir ses articles » | normal, pressé | Carte ; ouvre E16 |
+| `GoingButton` | « J'y vais ! » / « ✓ J'y vais » | inactif (pilule claire), actif (`accent-fill`), pressé | Vibration légère ; trait « Sélectionné » |
+| `AvatarStack` | 3 avatars à initiales au plus, qui se chevauchent | — | Reprend l'avatar à initiales de E16 ; masqué pour VoiceOver |
+| `PersonRow` | Avatar, nom affiché, pseudo, mention, action | normal, pressé, grisé | Un seul élément VoiceOver |
+| `InvitationCard` | Avatar, « Léa t'invite », festival, dates, « J'y vais ! », « Pas cette fois » | normal, plusieurs amis | E9 ; bandeau sur E5 |
+| `FriendQRCode` | QR code du lien d'ami | — | Noir sur blanc dans les deux thèmes ; Core Image |
+
+---
+
+## Tokens
+
+Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'assets avec variantes claire et sombre. Règle d'usage ajoutée : **`accent` pour les icônes et grands titres seulement ; `accent-fill` pour les fonds de boutons ; `accent-dark` pour le texte d'accent.**
+
+### Typographie (alignée sur Dynamic Type)
+
+| Style | Police | Taille de base (pt) | Style iOS de référence |
+|---|---|---|---|
+| Grand titre | Chivo Black | 34 | `.largeTitle` |
+| Titre 1 | Chivo Bold | 28 | `.title` |
+| Titre 2 | Chivo Bold | 22 | `.title2` |
+| Titre 3 | Chivo Bold | 20 | `.title3` |
+| Libellé fort | Raleway Bold | 17 | `.headline` |
+| Corps | Open Sans Regular | 17 | `.body` |
+| Corps secondaire | Open Sans Regular | 15 | `.subheadline` |
+| Rubrique, en-tête de section | Raleway Bold, majuscules, +0,06 em | 13 | `.footnote` |
+| Légende | Open Sans Regular | 12 | `.caption` |
+
+### Espacements
+
+4, 8, 12, 16, 24, 32, 48 pt. Marges latérales 16 pt ; espace entre sections 32 pt ; padding des cartes 12 à 16 pt.
+
+### Formes et ombres
+
+- Rayon : cartes 16 pt, vignettes 12 pt, pastilles et boutons en pilule, avatars ronds. Arrondis continus (`.continuous`).
+- Ombre des cartes (clair seulement) : `deep` à 6 %, rayon 2, puis `deep` à 25 %, rayon 15, décalage 10. En sombre : pas d'ombre, fond `card`.
+
+### Mouvement
+
+- Ressorts courts (`.snappy`) pour les changements d'état ; rebond du favori 0,3 s.
+- Pas d'animation décorative en boucle, sauf les squelettes de chargement.
+
+---
+
+## Remise aux développeurs
+
+### Ordre
+
+1. `EFDesign` : couleurs, polices (Chivo, Raleway, Open Sans embarquées), espacements, composants de base, avec aperçus clair, sombre et grand texte.
+2. E2 et E5 (liste et fiche) sur la source `mock`, puis E3 et E4.
+3. E9 et E6 (Mes festivals, timetable), puis E14 et P5.
+4. E1, E10, E11, E7, E8, puis E12, E13, E15 ; E11 complet, E16 et `ReactionBar` (STORY-055 à 058).
+5. États communs et finitions (animations, vibrations).
+6. Social (STORY-071 à 077) : bloc « Qui y va » de E5 avec `GoingButton`, puis E22, E18, E20, E19, puis E17, E21 et `InvitationCard`.
+
+### Notes
+
+- Chaque écran a un aperçu SwiftUI alimenté par la source `mock`, en clair et en sombre, et en taille de texte AX3.
+- Carte : `MKMapView` dans un `UIViewRepresentable` pour le regroupement des points.
+- Billetterie et liens vers d'autres sites : `SFSafariViewController`. Liens du site : routés dans l'app (`OpenURLAction`).
+- Vibrations : `sensoryFeedback(.impact(weight: .light), trigger:)`.
+
+### Ressources à fournir
+
+- Logo en SVG : `assets/brand/esprit-festivalier-logo.svg` (vectorisé).
+- Icône d'app : dérivée de `/icons/icon-512.png`, à décliner en 1024 px.
+- Polices : Chivo, Raleway, Open Sans (Google Fonts, SIL OFL).
+- Icônes : SF Symbols.
+
+---
+
+## Validation
+
+### Couverture des exigences
+
+| Exigence | Écrans |
+|---|---|
+| FR-001 Liste | E2 |
+| FR-002 Filtres | E2, E3 |
+| FR-003 Carte | E4 |
+| FR-004 Fiche | E5 |
+| FR-005 Billetterie | E5 |
+| FR-006 Programmations | E1, E7 |
+| FR-007 Compte | E12, E13 |
+| FR-008 Favoris | E2, E5, E9 |
+| FR-009 Timetable | E6, E9 |
+| FR-010 Notifications des favoris | E14, E12 |
+| FR-011 Articles | E10, E11 |
+| FR-012 Notifications d'articles | E12 |
+| FR-013 Rédaction | E12 (à propos) |
+| FR-027 Article complet | E11 |
+| FR-028 Liens internes | E11, P4 |
+| FR-029 Auteurs | E11 (signature, bloc auteur, crédits), E16 |
+| FR-030 Réactions | E11 (`ReactionBar`) |
+| FR-031 Archives | E10 (bas de liste) |
+| FR-032 Pages liste | E5 (section Articles), E10 |
+| FR-036 Lectures comptées | E11 (rien de visible ; choix dans E12, confidentialité) |
+| FR-037 « J'y vais ! » | E5 (bloc « Qui y va »), E9, P7 |
+| FR-038 Profil social | E22 |
+| FR-039 Amis | E18, E20, P8 |
+| FR-040 Lien ou QR code | E19 (« Mon QR »), E20 |
+| FR-041 Pseudo | E19 (« Pseudo »), E12 (confidentialité) |
+| FR-042 Numéro | E19 (« Numéro »), E12 (confidentialité) |
+| FR-043 Participants | E5 (bloc « Qui y va »), E17 |
+| FR-044 Invitations | E21, E9 (`InvitationCard`), E5 (bandeau), P9 |
+| FR-045 Notifications du social | E12 (notifications), E14 |
+| FR-046 Bloquer et signaler | E20, E18 (« Personnes bloquées ») |
+| FR-047 Export et suppression | E12 |
+| FR-014 à FR-022 | Esquisses de phase 2 |
+| NFR-003 Hors ligne | E5 (« Disponible hors ligne »), bandeau hors ligne |
+| NFR-006 Accessibilité | Section Accessibilité |
+| NFR-007 DA | Section Tokens |
+
+### À faire avant le développement
+
+- [ ] Relecture par la rédaction (ton des textes)
+- [x] Logo SVG (vectorisé, `assets/brand/`)
+- [ ] Maquettes visuelles (facultatif : les aperçus SwiftUI pourront servir de maquettes)
+
+---
+
+*Créé avec la méthode BMAD v6 (UX Designer), 2026-11-25.*
