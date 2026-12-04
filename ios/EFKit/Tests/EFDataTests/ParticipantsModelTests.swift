@@ -217,3 +217,35 @@ private func e5Total(_ participants: Participants, going: Bool) -> String? {
         #expect(await loaded(service).demoCaption == nil)
     }
 }
+
+// STORY-084 (decision of 2026-12-04): E17 reassures about privacy with « Seuls tes amis voient ton nom. »
+// Assumed API: `public var privacyLine: String?` on ParticipantsModel; set on the screens that list participants
+// (.list and .noFriends), nil while loading and on a failure. Open question: signedOut / noProfile (not specified).
+@MainActor
+@Suite struct ParticipantsPrivacyLineTests {
+    @Test func theListScreenSaysOnlyFriendsSeeMyName() async throws {
+        let (device, _) = try await deviceWithProfile()
+
+        let model = await loaded(device.service)
+
+        #expect(model.screen == .list)
+        #expect(model.privacyLine == "Seuls tes amis voient ton nom.")
+    }
+
+    @Test func theNoFriendsScreenSaysItToo() async throws {
+        let (device, _) = try await deviceWithProfile()
+
+        let model = await loaded(device.service, festival: "trans-musicales")
+
+        #expect(model.screen == .noFriends)
+        #expect(model.privacyLine == "Seuls tes amis voient ton nom.")
+    }
+
+    @Test func nothingIsSaidWhileLoading() async throws {
+        let device = try await signedInDevice()
+
+        let model = ParticipantsModel(service: device.service, festival: vieillesCharrues, isDemo: true)
+
+        #expect(model.privacyLine == nil)
+    }
+}
