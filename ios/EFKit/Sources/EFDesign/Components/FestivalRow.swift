@@ -12,15 +12,17 @@ public struct FestivalRow: View {
     private let genres: [String]
     private let favorite: (isOn: Bool, toggle: () -> Void)?
     private let isPast: Bool
+    private let isGoing: Bool
 
     /// `favorite`: when given, a heart sits at the trailing edge. VoiceOver still reads one element,
     /// ending with ", en favori" when on, and the heart is its "Ajouter / Retirer des favoris" action.
     /// `isPast`: a festival that is over; only the thumbnail is dimmed and the date line is `muted`,
     /// so every text keeps AA contrast.
+    /// `isGoing`: "J'y vais" under the genres (E9), never by colour alone.
     public init(
         name: String, startDate: Date, endDate: Date, city: String,
         imageURL: URL? = nil, genres: [String] = [], favorite: (isOn: Bool, toggle: () -> Void)? = nil,
-        isPast: Bool = false
+        isPast: Bool = false, isGoing: Bool = false
     ) {
         self.name = name
         self.startDate = startDate
@@ -30,6 +32,7 @@ public struct FestivalRow: View {
         self.genres = genres
         self.favorite = favorite
         self.isPast = isPast
+        self.isGoing = isGoing
     }
 
     public var body: some View {
@@ -55,6 +58,7 @@ public struct FestivalRow: View {
     private var accessibilityText: String {
         let parts = [name, FestivalDates.text(from: startDate, to: endDate), city] + genres
         return parts.joined(separator: ", ") + (favorite?.isOn == true ? ", en favori" : "")
+            + (isGoing ? ", j'y vais" : "")
     }
 
     @ViewBuilder private var content: some View {
@@ -71,6 +75,11 @@ public struct FestivalRow: View {
                 Text("\(FestivalDates.text(from: startDate, to: endDate)) · \(city)")
                     .efText(.bodySecondary)
                     .foregroundStyle((isPast ? EFTextColor.muted : .ink2).color)
+                if isGoing {
+                    Label("J'y vais", systemImage: "checkmark.circle.fill")
+                        .efText(.caption)
+                        .foregroundStyle(EFTextColor.accentDark.color)
+                }
                 if !genres.isEmpty {
                     HStack(spacing: 8) {
                         ForEach(genres, id: \.self) { genre in

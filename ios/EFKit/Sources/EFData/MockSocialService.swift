@@ -10,15 +10,17 @@ public actor MockSocialService: SocialService {
     private var file: LocalJSONFile<GoingEntry>
     private var socialFile: LocalJSONFile<SocialAccount>
     private let auth: any AuthService
+    let festivals: any FestivalSource  // read by +Invitations
     private let now: @Sendable () -> Date
     private let answerDelay: TimeInterval
     private var entries: [GoingEntry]
     private var accounts: [SocialAccount]
 
+    /// `festivals`: the catalogue an invitation's festival is looked up in.
     /// `answerDelay`: how long a simulated person takes to answer a request, read on the injected clock.
     public init(
-        directory: URL, auth: any AuthService, now: @escaping @Sendable () -> Date = { Date() },
-        answerDelay: TimeInterval = 30
+        directory: URL, auth: any AuthService, festivals: any FestivalSource = MockFestivalSource(),
+        now: @escaping @Sendable () -> Date = { Date() }, answerDelay: TimeInterval = 30
     ) {
         var file = LocalJSONFile<GoingEntry>(directory.appending(path: "going.json"))
         var socialFile = LocalJSONFile<SocialAccount>(directory.appending(path: "social.json"))
@@ -27,6 +29,7 @@ public actor MockSocialService: SocialService {
         self.file = file
         self.socialFile = socialFile
         self.auth = auth
+        self.festivals = festivals
         self.now = now
         self.answerDelay = answerDelay
     }
