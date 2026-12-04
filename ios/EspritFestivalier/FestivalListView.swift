@@ -15,11 +15,17 @@ struct FestivalListView: View {
     @State private var recenter = 0
     /// Set by the home "Tout voir": the list opens on that period.
     @Binding private var requestedPeriod: FestivalFilter.Period?
+    /// Set by a festival link (STORY-085): E5 is pushed on that festival.
+    @Binding private var requestedFestival: Festival.ID?
     private let environment: AppEnvironment
 
-    init(environment: AppEnvironment, requestedPeriod: Binding<FestivalFilter.Period?>) {
+    init(
+        environment: AppEnvironment, requestedPeriod: Binding<FestivalFilter.Period?>,
+        requestedFestival: Binding<Festival.ID?>
+    ) {
         self.environment = environment
         _requestedPeriod = requestedPeriod
+        _requestedFestival = requestedFestival
         let model = FestivalListModel(source: environment.festivals)
         #if DEBUG
         model.filter = Self.debugFilter
@@ -71,6 +77,7 @@ struct FestivalListView: View {
             path = []
             requestedPeriod = nil
         }
+        .onChange(of: requestedFestival, initial: true) { openRequestedFestival() }
         .sheet(isPresented: $showFilters) {
             FestivalFilterSheet(model: model, aroundMe: aroundMe)
         }
@@ -291,5 +298,13 @@ extension FestivalListView {
         #else
         []
         #endif
+    }
+}
+
+private extension FestivalListView {
+    func openRequestedFestival() {
+        guard let id = requestedFestival else { return }
+        path = [.festival(id)]
+        requestedFestival = nil
     }
 }

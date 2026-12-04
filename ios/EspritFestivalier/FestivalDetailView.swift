@@ -96,6 +96,15 @@ struct FestivalDetailView: View {
         }
         .background(EFColorToken.bg.color)
         .toolbar {
+            if case .loaded(let detail, _) = model.state {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: FestivalShare.text(
+                        for: detail.festival,
+                        dates: FestivalDates.text(from: detail.festival.startDate, to: detail.festival.endDate),
+                        isGoing: social.block(for: detail.festival)?.isGoing ?? false
+                    )) { Label("Partager", systemImage: "square.and.arrow.up") }
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 FavoriteButton(isFavorite: favorites.contains(id)) { favorites.toggle(id) }
             }

@@ -111,7 +111,8 @@ public struct FestivalLink: Sendable, Hashable {
     public let id: Festival.ID
 
     public init?(id: Festival.ID) {
-        guard !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
+        let allowed = id.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
+        guard !id.isEmpty, allowed else { return nil }
         self.id = id
     }
 
