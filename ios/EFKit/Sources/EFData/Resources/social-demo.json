@@ -125,7 +125,8 @@
       "trans-musicales"
     ],
     "acceptsRequests": true,
-    "acceptsInvitations": true
+    "acceptsInvitations": true,
+    "findableByPseudo": false
   },
   {
     "id": "demo-user-11",
@@ -138,7 +139,8 @@
       "vieilles-charrues"
     ],
     "acceptsRequests": true,
-    "acceptsInvitations": true
+    "acceptsInvitations": true,
+    "findableByPhone": false
   },
   {
     "id": "demo-user-12",

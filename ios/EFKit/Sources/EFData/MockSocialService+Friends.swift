@@ -51,7 +51,9 @@ extension MockSocialService {
         try await withAccount { account, _ in
             let prefix = pseudoPrefix.lowercased()
             guard prefix.count >= 3 else { return [] }
-            let found = DemoPerson.all.filter { $0.pseudo.value.hasPrefix(prefix) && !account.hides($0.id) }
+            let found = DemoPerson.all.filter {
+                $0.pseudo.value.hasPrefix(prefix) && $0.isFindableByPseudo && !account.hides($0.id)
+            }
             return found.prefix(20).map(account.person)
         }
     }
@@ -67,15 +69,25 @@ extension MockSocialService {
         }
     }
 
-    /// A number gets the same silent answer whoever it belongs to (rule 13); a code or a pseudo
-    /// that nobody has, or that is mine or blocked, is `unknownCode`.
+    /// The people of `numbers` who chose to be found by number, not blocked. Nothing is stored.
+    public func matchNumbers(_ numbers: [PhoneNumber]) async throws -> [Person] {
+        let wanted = Set(numbers)
+        return try await withAccount { account, _ in
+            DemoPerson.all.filter { wanted.contains($0.phone) && $0.isFindableByPhone && !account.hides($0.id) }
+                .map(account.person)
+        }
+    }
+
+    /// A number gets the same silent answer whoever it belongs to (rule 13): unknown, hidden from numbers
+    /// or blocked. A code or a pseudo that nobody has, that is not findable, mine or blocked, is `unknownCode`.
     public func requestFriend(_ target: FriendTarget) async throws {
         try await withAccount { account, date in
             let demo: DemoPerson?
             switch target {
             case .code(let code): demo = DemoPerson.all.first { $0.friendCode == code }
-            case .pseudo(let pseudo): demo = DemoPerson.all.first { $0.pseudo == pseudo }
-            case .phone(let phone): demo = DemoPerson.all.first { $0.phone == phone }
+            case .pseudo(let pseudo): demo = DemoPerson.all.first { $0.pseudo == pseudo && $0.isFindableByPseudo }
+            case .phone(let phone): demo = DemoPerson.all.first { $0.phone == phone && $0.isFindableByPhone }
+            case .contact(let id): demo = DemoPerson.all.first { $0.id == id && $0.isFindableByPhone }
             }
             guard let demo, !account.hides(demo.id) else {
                 if case .phone = target { return }
