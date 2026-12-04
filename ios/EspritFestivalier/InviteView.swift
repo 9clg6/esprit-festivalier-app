@@ -53,6 +53,7 @@ private struct InviteSheetModifier: ViewModifier {
 /// E21 « Inviter des amis » (STORY-076): my friends for one festival; those who go or are invited are greyed.
 struct InviteView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: InviteModel
     @State private var path: [Route] = []
     private let target: InviteTarget
@@ -90,7 +91,7 @@ struct InviteView: View {
             sent(confirmation)
             dismiss()
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
     }
 
     @ViewBuilder private var content: some View {
@@ -165,6 +166,7 @@ struct InviteView: View {
         return Button { model.toggle(row.id) } label: {
             HStack(spacing: 8) {
                 PersonRow(name: row.profile.displayName, pseudo: row.profile.pseudo.value)
+                    .opacity(isAvailable ? 1 : 0.55)
                 if let status = row.statusText {
                     Text(status).efText(.bodySecondary).foregroundStyle(EFTextColor.muted.color)
                 } else {
@@ -175,7 +177,6 @@ struct InviteView: View {
             }
             .padding(.horizontal, 12)
             .background(EFColorToken.card.color, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .opacity(isAvailable ? 1 : 0.6)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

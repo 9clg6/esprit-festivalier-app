@@ -105,8 +105,12 @@ struct FestivalDetailView: View {
             #if DEBUG
             // Debug builds only: `-openInvite YES` opens E21 on this festival (screenshots).
             if UserDefaults.standard.bool(forKey: "openInvite"), case .loaded(let detail, _) = model.state {
-                await social.load()
-                if social.canInvite(to: detail.festival) { inviting = InviteTarget(festival: detail.festival) }
+                // `-seedGoing` may still be running: ask again for a few seconds.
+                for _ in 0..<10 where inviting == nil {
+                    await social.load()
+                    if social.canInvite(to: detail.festival) { inviting = InviteTarget(festival: detail.festival) }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
             }
             #endif
         }

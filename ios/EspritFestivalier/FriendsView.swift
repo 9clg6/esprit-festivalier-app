@@ -59,9 +59,11 @@ struct FriendsView: View {
     #if DEBUG
     /// Debug builds only: `-openProfileForm YES`, `-openPerson friend|request|stranger` (`-openPersonId`), screenshots.
     private func openDebugSheets() {
-        guard !openedDebugSheets else { return }
-        openedDebugSheets = true
         let defaults = UserDefaults.standard
+        // The account may not be known yet: wait for the first lists.
+        let waitsForFriends = defaults.string(forKey: "openPerson") != nil && model.friends.isEmpty
+        guard !openedDebugSheets, !waitsForFriends else { return }
+        openedDebugSheets = true
         if defaults.bool(forKey: "openProfileForm") { showsProfileForm = true }
         switch defaults.string(forKey: "openPerson") {
         case "friend":
