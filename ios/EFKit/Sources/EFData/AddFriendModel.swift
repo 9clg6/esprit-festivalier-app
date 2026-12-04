@@ -65,6 +65,8 @@ public final class AddFriendModel {
             let rows = try await service.search(pseudoPrefix: String(query)).compactMap(Self.row)
             pseudoSearch = rows.isEmpty ? .empty(query: String(query)) : .results(rows)
             message = nil
+        } catch is CancellationError {
+            // A newer search replaced this one.
         } catch {
             pseudoSearch = isOffline(error) ? .offline : .failed
             message = SocialMessage.text(for: error)

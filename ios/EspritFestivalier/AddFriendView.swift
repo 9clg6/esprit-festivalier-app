@@ -86,6 +86,7 @@ struct AddFriendView: View {
                 }
             }
             .task { await environment.findability.load() }
+            .task(id: query) { await model.search(pseudo: query) }
             .task(id: scenePhase) { if scenePhase == .active { model.refreshContactsAccess() } }
             .sheet(item: $opened) { item in
                 PersonSheetView(person: item.person, environment: environment)
@@ -128,7 +129,6 @@ struct AddFriendView: View {
         } footer: {
             Text("Écris au moins 3 caractères du pseudo.")
         }
-        .task(id: query) { await model.search(pseudo: query) }
         switch model.pseudoSearch {
         case .results(let rows):
             Section {
@@ -162,6 +162,8 @@ struct AddFriendView: View {
                 .listRowBackground(EFColorToken.card.color)
             Button("Choisir un contact") { showsPicker = true }
                 .listRowBackground(EFColorToken.card.color)
+        }
+        Section {
             PrimaryButton("Demander en ami") { Task { await model.requestFriend(number: numberText) } }
                 .disabled(numberText.trimmingCharacters(in: .whitespaces).isEmpty)
                 .listRowBackground(Color.clear)

@@ -652,7 +652,9 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 **Description :** l'utilisateur donne le numéro d'un ami ; si cet ami a choisi d'être trouvable par son numéro, il reçoit la demande.
 
 **Critères d'acceptation :**
-- [ ] Je tape un numéro, ou je choisis un contact dans le sélecteur d'iOS : l'app ne reçoit que ce numéro. Elle ne lit pas le carnet d'adresses et ne demande pas l'accès aux contacts.
+- [ ] Je tape un numéro, ou je choisis un contact dans le sélecteur d'iOS : l'app ne reçoit que ce numéro. Pour ce champ, elle ne lit pas le carnet d'adresses et ne demande pas l'accès aux contacts.
+- [ ] « Retrouver mes contacts » : un bouton explicite, jamais au lancement. Au premier appui, l'app demande l'accès aux contacts, compare une seule fois les numéros avec ceux des personnes trouvables par numéro, et liste ces personnes avec « Demander ». Aucun carnet n'est gardé, personne n'est prévenu, pas de « tout ajouter » (Apple 5.1.2, décision du 2026-12-04). Accès refusé : une explication et « Ouvrir Réglages ». Accès limité d'iOS 18 : seuls les contacts partagés sont comparés.
+- [ ] Un numéro tapé ou choisi donne toujours la réponse ci-dessous, même si le numéro n'est pas inscrit, n'est pas trouvable ou est bloqué.
 - [ ] Être trouvable par son numéro est un choix : j'ajoute mon numéro à mon profil et je le confirme par un code. Coupé par défaut ; le numéro se retire à tout moment (consentement séparé, NFR-005).
 - [ ] La réponse est toujours la même : « Si ce numéro a un compte, ta demande est partie ». L'app ne dit jamais si un numéro est inscrit.
 - [ ] Celui qui reçoit la demande lit « … t'a trouvé par ton numéro » et décide.
@@ -805,7 +807,7 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Critères d'acceptation :**
 - [ ] Position, notifications, import musical, mesure d'audience et numéro de téléphone (FR-042) ont chacun leur consentement.
-- [ ] Le carnet d'adresses n'est jamais lu en entier ni envoyé à un serveur.
+- [ ] Le carnet d'adresses n'est lu que par « Retrouver mes contacts » (bouton explicite, FR-042) ; il n'est jamais gardé, et seuls les numéros, sans nom, servent à la comparaison.
 - [ ] Export et suppression du compte depuis l'app.
 - [ ] Étiquettes de confidentialité App Store et politique de confidentialité à jour.
 - [ ] Pas de traceur publicitaire tiers.
