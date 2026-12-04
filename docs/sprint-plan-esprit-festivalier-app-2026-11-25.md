@@ -570,7 +570,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Critères :**
 - [ ] E19, « Mon QR » : `FriendQRCode`, « Partager mon lien », « Réinitialiser mon lien ».
-- [ ] Schéma `espritfestivalier` dans `Info.plist` ; `onOpenURL` ouvre E20 dans l'onglet Profil ; lien invalide ou le mien.
+- [ ] Schéma `espritfestivalier` dans `Info.plist` ; `onOpenURL` ouvre E20 dans l'onglet Amis ; lien invalide ou le mien.
 - [ ] D'abord : vérifier sur un iPhone que l'appareil photo ouvre le lien du QR code ; sinon, le dire avant d'écrire un lecteur.
 
 **Dépendances :** STORY-072
@@ -586,6 +586,17 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - [x] Un seul élément VoiceOver pour la ligne des amis et le total.
 
 **Dépendances :** STORY-072
+
+#### STORY-084 : Onglet Amis, bouton Profil
+
+**Epic :** EPIC-008 · **Priorité :** Must · **Points :** 2
+
+**Critères :**
+- [x] Barre d'onglets : Accueil, Festivals, Mes festivals, Articles, Amis. L'onglet Amis est E18, avec le nombre de demandes en attente en pastille (cachée à 0).
+- [x] Profil n'est plus un onglet : bouton « Profil » en haut à droite de chaque racine d'onglet (l'Accueil montre sa barre de navigation), qui ouvre E12 en feuille. La ligne « Amis » de E12 disparaît.
+- [x] `-initialTab friends` ; E17 dit « Seuls tes amis voient ton nom. » (`ParticipantsModel.privacyLine`).
+
+**Dépendances :** STORY-072, STORY-075
 
 #### STORY-076 : Invitations
 
@@ -793,7 +804,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-071 « J'y vais ! » sur la fiche et dans Mes festivals (3)
 - STORY-072 Profil social et écran Amis (5)
 
-### Sprint 12 (3 → 16 mai) : 19 / 24 points
+### Sprint 12 (3 → 16 mai) : 21 / 24 points
 
 **Objectif :** ajouter un ami des trois façons, voir qui y va, inviter.
 
@@ -803,6 +814,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-076 Invitations (5)
 - STORY-077 Notifications du social (3)
 - STORY-078 Export, suppression, confidentialité (2)
+- STORY-084 Onglet Amis, bouton Profil (2)
 
 **Note :** dates nominales. Clément a demandé le social le 2026-12-03 : la série commence tout de suite, en avance sur ce calendrier comme le reste du code. La version App Store (STORY-034) ne montre pas d'amis simulés (ADR-008, question 1).
 
