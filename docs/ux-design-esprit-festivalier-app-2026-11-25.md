@@ -576,7 +576,7 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 ```
 
 - **Entrée :** Profil → Amis ; notification d'une demande ; « Ajouter des amis » depuis E5.
-- Glisser un ami : « Retirer » (confirmation : « Retirer Léa de tes amis ? Elle ne sera pas prévenue. »).
+- Glisser un ami : « Retirer » (confirmation : « Retirer Léa de tes amis ? Cette personne ne sera pas prévenue. »).
 - « Refuser » retire la ligne sans rien dire à l'autre.
 - **Vides :** sans compte → « Retrouve tes amis en festival » + « Se connecter » (E13) ; sans profil → « Choisis un pseudo pour ajouter des amis » + « Créer mon profil » (E22) ; sans ami → « Ajoute tes amis pour voir qui va où » + « Ajouter un ami » (E19).
 - **Hors ligne :** dernière liste connue + bandeau ; « Accepter », « Refuser », « Retirer » répondent « Pas de réseau. Réessaie plus tard. »
@@ -616,7 +616,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 │          Léa Martin           │  Titre 1
 │          @lea.rennes          │  Corps secondaire, muted
 │ [ Demander en ami ]           │  selon la relation
-│ ELLE Y VA (2)                 │  amis seulement
+│ FESTIVALS À VENIR (2)         │  amis seulement
 │ [FestivalRow] Hellfest        │  → E5
 │ [FestivalRow] Trans Musicales │
 └───────────────────────────────┘
@@ -631,7 +631,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 | Moi (mon propre lien) | Aucune | « C'est ton lien. » |
 
 - **Entrées :** lien ou QR code d'ami, résultat de recherche, ligne d'un ami (E18, E17).
-- **Bloquer :** confirmation « Bloquer Léa ? Vous ne serez plus amis et elle ne pourra plus te trouver. Elle ne sera pas prévenue. »
+- **Bloquer :** confirmation « Bloquer Léa ? Vous ne serez plus amis et cette personne ne pourra plus te trouver. Elle ne sera pas prévenue. »
 - **Signaler :** liste de 4 motifs (FR-046) → « Signaler » → « Merci. L'association regarde sous 24 h. » + « Bloquer aussi ». Avant le serveur : « Démonstration : ce signalement n'est pas envoyé. »
 - **Lien invalide :** « Ce lien n'est plus valable » + « Fermer ».
 
@@ -675,6 +675,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 ```
 
 - Le pseudo est mis en minuscules pendant la saisie ; le « @ » ne se tape pas.
+- « J'ai 15 ans ou plus » à cocher pour créer le profil (ADR-008 §10), pas à la modification. Nom affiché de plus de 30 caractères : « 30 caractères au plus ».
 - **Erreurs sous le champ :** « Ce pseudo est déjà pris » ; « 3 à 20 caractères : lettres, chiffres, _ et . » ; « Ce pseudo n'est pas disponible » (réservé).
 - Après la création : feuille « Ne rate rien » (E14) si les notifications n'ont jamais été demandées.
 

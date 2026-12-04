@@ -545,11 +545,11 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-038, FR-039, FR-046) · **Points :** 5
 
 **Critères :**
-- [ ] E22 : pseudo et nom affiché, erreurs sous le champ, texte sur ce que voient les amis.
-- [ ] E18 : demandes (accepter, refuser), amis (retirer), envoyées (annuler), personnes bloquées ; états vides sans compte, sans profil, sans ami.
-- [ ] E20 : fiche d'une personne selon la relation ; bloquer et signaler avec leurs confirmations.
-- [ ] E12 : ligne « Amis » avec le nombre de demandes en attente.
-- [ ] `PersonRow` ; `DemoCaption` sur E18 et E20.
+- [x] E22 : pseudo et nom affiché, erreurs sous le champ, texte sur ce que voient les amis.
+- [x] E18 : demandes (accepter, refuser), amis (retirer), envoyées (annuler), personnes bloquées ; états vides sans compte, sans profil, sans ami.
+- [x] E20 : fiche d'une personne selon la relation ; bloquer et signaler avec leurs confirmations.
+- [x] E12 : ligne « Amis » avec le nombre de demandes en attente.
+- [x] `PersonRow` ; `DemoCaption` sur E18 et E20.
 
 **Dépendances :** STORY-069, STORY-071
 

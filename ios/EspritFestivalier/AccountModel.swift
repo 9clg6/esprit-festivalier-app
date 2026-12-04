@@ -49,6 +49,11 @@ final class AccountModel {
                 _ = try? await auth.verifyEmailCode(MockAuthService.demoCode, email: seed)
             }
         }
+        if let pseudo = UserDefaults.standard.string(forKey: "seedProfile").flatMap({ Pseudo($0) }),
+           await auth.session != nil, (try? await socialService.me()) == nil {
+            // Debug builds only: `-seedProfile clem` gives the signed-in account a profile (screenshots).
+            _ = try? await socialService.saveProfile(pseudo: pseudo, displayName: "Clément Guyon")
+        }
         #endif
         removeExportFile()
         session = await auth.session

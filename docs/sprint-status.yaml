@@ -320,7 +320,7 @@ sprints:
     end_date: "2027-05-02"
     capacity_points: 24
     committed_points: 22
-    completed_points: 17
+    completed_points: 22
     status: "in_progress"
     goal: "Social en démonstration (ADR-008) : domaine, service simulé, J'y vais, écran Amis"
     stories:
@@ -352,7 +352,7 @@ sprints:
       - story_id: "STORY-072"
         title: "Profil social et écran Amis"
         points: 5
-        status: "not_started"
+        status: "completed"
         assigned_to: null
   - sprint_number: 12
     start_date: "2027-05-03"

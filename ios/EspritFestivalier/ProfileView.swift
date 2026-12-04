@@ -1,3 +1,4 @@
+import EFData
 import EFDesign
 import EFDomain
 import SwiftUI
@@ -5,6 +6,8 @@ import UserNotifications
 
 /// E12: account, notifications, privacy, about (STORY-022, STORY-032).
 struct ProfileView: View {
+    let environment: AppEnvironment
+    @Environment(FriendsModel.self) private var friends
     @Environment(NotificationsModel.self) private var notificationsModel
     @Environment(AccountModel.self) private var account
     @Environment(\.scenePhase) private var scenePhase
@@ -15,11 +18,22 @@ struct ProfileView: View {
     @State private var confirmsDeletion = false
     @State private var accountError: String?
     @State private var safariURL: SafariItem?
+    @State private var path = Self.initialPath
+
+    /// Debug builds only: `-openFriends YES` opens E18 at launch (simulator runs).
+    private static var initialPath: [Route] {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "openFriends") ? [.friends] : []
+        #else
+        []
+        #endif
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             Form {
                 accountSection
+                friendsSection
                 Section("Notifications") { notifications }
                 favoriteRemindersSection
                 articlesSection
@@ -43,11 +57,14 @@ struct ProfileView: View {
             .background(EFColorToken.bg.color)
             .navigationTitle("Profil")
             .onChange(of: lead) { notificationsModel.reschedule() }
+            .routes(environment)
         }
         .task(id: scenePhase) {
             // Back from Réglages: the status may have changed.
             if scenePhase == .active { status = await NotificationsModel.status() }
         }
+        // The number of requests waiting follows the account and the app coming back.
+        .task(id: "\(scenePhase)\(account.session?.userId ?? "")") { await friends.load() }
         #if DEBUG
         // Debug builds only: `-showSignIn YES`, `-confirmDeletion YES` (screenshots).
         .onAppear {
@@ -84,6 +101,29 @@ struct ProfileView: View {
             } else if account.session == nil {
                 Text("Facultatif : tes favoris et tes concerts cochés marchent sans compte.")
             }
+        }
+    }
+
+    /// E18 (STORY-072): the number of requests waiting, as a badge.
+    private var friendsSection: some View {
+        Section {
+            NavigationLink(value: Route.friends) {
+                HStack {
+                    Text("Amis")
+                    Spacer()
+                    if friends.pendingRequestCount > 0 { Badge("\(friends.pendingRequestCount)") }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(friendsLabel)
+            }
+        }
+    }
+
+    private var friendsLabel: String {
+        switch friends.pendingRequestCount {
+        case 0: "Amis"
+        case 1: "Amis, 1 demande en attente"
+        case let count: "Amis, \(count) demandes en attente"
         }
     }
 
