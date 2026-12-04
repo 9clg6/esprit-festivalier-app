@@ -87,18 +87,23 @@ public struct PhoneNumber: Sendable, Codable, Hashable {
     }
 }
 
-/// `espritfestivalier://ami/<code>` (FR-040); the https address comes later (ADR-008).
+/// `espritfestivalier://ami/<code>` (FR-040); the https address comes later (ADR-008). A code is letters and digits.
 public struct FriendLink: Sendable, Hashable {
     public let code: String
 
-    public init?(url: URL) {
-        let path = url.path
-        guard url.scheme?.lowercased() == "espritfestivalier", url.host == "ami", path.hasPrefix("/")
-        else { return nil }
-        let code = path.dropFirst()
-        guard !code.isEmpty, !code.contains("/") else { return nil }
-        self.code = String(code)
+    public init?(code: String) {
+        guard !code.isEmpty, code.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return nil }
+        self.code = code
     }
+
+    public init?(url: URL) {
+        guard url.scheme?.lowercased() == "espritfestivalier", url.host == "ami",
+              url.query == nil, url.fragment == nil, url.path.hasPrefix("/")
+        else { return nil }
+        self.init(code: String(url.path.dropFirst()))
+    }
+
+    public var url: URL { URL(string: "espritfestivalier://ami/\(code)")! }
 }
 
 public struct MyProfile: Sendable, Codable, Equatable {
