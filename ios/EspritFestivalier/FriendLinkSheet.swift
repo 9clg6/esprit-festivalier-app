@@ -10,7 +10,15 @@ struct FriendLinkSheet: View {
 
     private var opener: FriendLinkOpener { environment.linkOpener }
 
+    // A sheet of `RootView` does not see the models set on its tabs: they are given again here.
     var body: some View {
+        content
+            .environment(environment.social)
+            .environment(environment.account)
+            .environment(environment.invitations)
+    }
+
+    @ViewBuilder private var content: some View {
         if let sheet = opener.sheet {
             PersonSheetView(model: sheet, environment: environment)
         } else {
