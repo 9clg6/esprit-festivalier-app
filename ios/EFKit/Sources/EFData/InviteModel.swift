@@ -41,9 +41,10 @@ public final class InviteModel {
         self.isDemo = isDemo
     }
 
-    public var title: String { "Inviter au \(festival.name)" }
+    public var title: String { "Inviter des amis" }
+    public var subtitle: String { festival.name }
     public var footer: String? {
-        screen == .loading || screen == .failed ? nil : "Ils recevront « \(myName) t'invite au \(festival.name) »."
+        screen == .loading || screen == .failed ? nil : "Ils recevront « \(myName) t'invite : \(festival.name) »."
     }
     public var canSend: Bool { !selected.isEmpty }
 

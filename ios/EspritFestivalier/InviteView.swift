@@ -71,6 +71,14 @@ struct InviteView: View {
     var body: some View {
         NavigationStack(path: $path) {
             content
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    Text(model.subtitle)
+                        .efText(.bodySecondary)
+                        .foregroundStyle(EFTextColor.ink2.color)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 16)
+                        .padding(.top, 4)
+                }
                 .background(EFColorToken.bg.color)
                 .navigationTitle(model.title)
                 .navigationBarTitleDisplayMode(.inline)

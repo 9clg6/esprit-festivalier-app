@@ -138,7 +138,7 @@ Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Profil, fiche 
 **Entrée :** fiche d'un festival où je vais → « Inviter des amis ».
 
 1. Inviter des amis (E21) : je coche un ou plusieurs amis → « Inviter ».
-2. L'ami reçoit « Léa t'invite au Hellfest » : notification, carte en haut de Mes festivals (E9), bandeau sur la fiche (E5).
+2. L'ami reçoit « Léa t'invite : Hellfest » : notification, carte en haut de Mes festivals (E9), bandeau sur la fiche (E5).
 3. Il répond « J'y vais ! » → il paraît parmi les amis qui y vont ; je reçois « Karim y va aussi ».
 4. Ou « Pas cette fois » → la carte disparaît chez lui ; chez moi, rien ne change (« Invité »).
 
@@ -639,14 +639,15 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 
 ```
 ┌───────────────────────────────┐
-│ Inviter au Hellfest         ✕ │
+│ Inviter des amis            ✕ │
+│ Hellfest                      │  sous-titre : nom du festival, sans article
 │ (L) Léa Martin        y va ✓  │  grisé, non cochable
 │ (K) Karim B.              ◯   │
 │ (M) Mano L.               ◉   │
 │ (S) Sam B.            invité  │  grisé
 │ [ Inviter 1 ami ]             │  plein ; « Inviter » désactivé à 0
 │ Ils recevront « Clément       │
-│ t'invite au Hellfest ».       │
+│ t'invite : Hellfest ».        │
 └───────────────────────────────┘
 ```
 
