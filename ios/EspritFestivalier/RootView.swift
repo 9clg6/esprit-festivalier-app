@@ -92,6 +92,22 @@ struct RootView: View {
             await environment.invitations.load()
         }
         .task { await environment.notifications.checkArticles() }
+        // A friend link, from the camera or a message (STORY-074).
+        .onOpenURL { url in Task { await openFriendLink(url) } }
+        .sheet(
+            isPresented: Binding(
+                get: { environment.linkOpener.outcome != nil },
+                set: { if !$0 { environment.linkOpener.dismiss() } }),
+            onDismiss: { Task { await environment.friends.load() } },
+            content: { FriendLinkSheet(environment: environment) })
+        #if DEBUG
+        // Debug builds only: `-openURL <url>` hands the URL to the app as `onOpenURL` does (UI tests, screenshots).
+        .task {
+            if let text = UserDefaults.standard.string(forKey: "openURL"), let url = URL(string: text) {
+                await openFriendLink(url)
+            }
+        }
+        #endif
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:
@@ -119,6 +135,13 @@ struct RootView: View {
             onActivate: environment.notifications.enable,
             onLater: { environment.notifications.asksPermission = false }
         )
+    }
+
+    private func openFriendLink(_ url: URL) async {
+        if await environment.linkOpener.open(url) {
+            hasSeenWelcome = true
+            tab = .friends
+        }
     }
 
     /// A tapped notification: the article (E11), the Articles tab for a summary, or the festival (E5).

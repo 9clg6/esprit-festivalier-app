@@ -14,9 +14,15 @@ struct PersonSheetView: View {
     private let environment: AppEnvironment
 
     init(person: Person, environment: AppEnvironment) {
+        self.init(
+            model: PersonSheetModel(service: environment.socialService, person: person, isDemo: environment.isDemo),
+            environment: environment)
+    }
+
+    /// From a friend link: the model already asks `via` the link.
+    init(model: PersonSheetModel, environment: AppEnvironment) {
         self.environment = environment
-        _model = State(initialValue: PersonSheetModel(
-            service: environment.socialService, person: person, isDemo: environment.isDemo))
+        _model = State(initialValue: model)
     }
 
     var body: some View {
