@@ -53,9 +53,9 @@ private struct InviteSheetModifier: ViewModifier {
 /// E21 « Inviter des amis » (STORY-076): my friends for one festival; those who go or are invited are greyed.
 struct InviteView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.showFriends) private var showFriends
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: InviteModel
+    @State private var showsAddFriend = false
     private let target: InviteTarget
     private let environment: AppEnvironment
     private let sent: (String) -> Void
@@ -90,6 +90,7 @@ struct InviteView: View {
                 }
                 .routes(environment)
         }
+        .addFriendSheet($showsAddFriend, environment: environment) { await model.load() }
         .task {
             await model.load()
             if let friend = target.friend { model.toggle(friend) }
@@ -126,10 +127,7 @@ struct InviteView: View {
                 EmptyState(
                     systemImage: "person.2", title: model.emptyMessage ?? "", message: "",
                     actionTitle: model.emptyActionTitle
-                ) {
-                    dismiss()
-                    showFriends()
-                }
+                ) { showsAddFriend = true }
                 .padding(.top, 48)
             }
         case .list:

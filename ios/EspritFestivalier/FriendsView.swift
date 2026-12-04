@@ -18,6 +18,7 @@ struct FriendsView: View {
     @State private var opened: OpenedPerson?
     @State private var showsSignIn = false
     @State private var showsProfileForm = false
+    @State private var showsAddFriend = false
     @State private var me: MyProfile?
     @State private var loadedAt: Date?
     #if DEBUG
@@ -35,6 +36,7 @@ struct FriendsView: View {
                 PersonSheetView(person: item.person, environment: environment)
                     .onDisappear { Task { await refresh() } }
             }
+            .addFriendSheet($showsAddFriend, environment: environment, button: model.canAddFriend) { await refresh() }
             .sheet(isPresented: $showsSignIn) { SignInSheet() }
             .sheet(isPresented: $showsProfileForm) {
                 ProfileFormView(service: environment.socialService, existing: me) { saved in
@@ -57,7 +59,7 @@ struct FriendsView: View {
     }
 
     #if DEBUG
-    /// Debug builds only: `-openProfileForm YES`, `-openPerson friend|request|stranger` (`-openPersonId`), screenshots.
+    /// Debug builds only: `-openProfileForm YES`, `-openAddFriend YES`, `-openPerson friend|request|stranger`.
     private func openDebugSheets() {
         let defaults = UserDefaults.standard
         // The account may not be known yet: wait for the first lists.
@@ -65,6 +67,7 @@ struct FriendsView: View {
         guard !openedDebugSheets, !waitsForFriends else { return }
         openedDebugSheets = true
         if defaults.bool(forKey: "openProfileForm") { showsProfileForm = true }
+        if defaults.bool(forKey: "openAddFriend") { showsAddFriend = true }
         switch defaults.string(forKey: "openPerson") {
         case "friend":
             let wanted = defaults.string(forKey: "openPersonId")
@@ -105,8 +108,9 @@ struct FriendsView: View {
                 "person.crop.circle.badge.plus", "Choisis un pseudo pour ajouter des amis",
                 "Tes amis te trouveront avec ce pseudo.", "Créer mon profil") { showsProfileForm = true }
         case .noFriends:
-            // ponytail: no « Ajouter un ami » button until E19 exists (STORY-073).
-            empty("person.2", "Ajoute tes amis pour voir qui va où", "Tu verras ici les festivals où ils vont.")
+            empty(
+                "person.2", "Ajoute tes amis pour voir qui va où", "Tu verras ici les festivals où ils vont.",
+                "Ajouter un ami") { showsAddFriend = true }
         case .list:
             list
         }

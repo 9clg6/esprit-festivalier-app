@@ -26,6 +26,8 @@ public final class FriendsModel {
         self.isDemo = isDemo
     }
 
+    /// E18 offers « ＋ » once it shows a list (or its empty state), that is with a profile.
+    public var canAddFriend: Bool { screen == .list || screen == .noFriends }
     public var pendingRequestCount: Int { screen == .list || screen == .noFriends ? requests.count : 0 }
     public var demoCaption: String? { isDemo && screen == .list ? SocialMessage.demoCaption : nil }
 
