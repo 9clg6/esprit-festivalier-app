@@ -38,7 +38,7 @@ final class FriendsTabFlowTests: XCTestCase {
         launchApp(tab: "home")
         let tab = app.tabBars.buttons["Amis"]
         XCTAssertTrue(tab.waitForExistence(timeout: 20))
-        let badged = NSPredicate(format: "value == '1'")
+        let badged = NSPredicate(format: "value == '1' OR value BEGINSWITH '1 '")
         let wait = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: badged, object: tab)], timeout: 20)
         XCTAssertEqual(wait, .completed, "badge « 1 » on Amis, got \(String(describing: tab.value))")
     }
