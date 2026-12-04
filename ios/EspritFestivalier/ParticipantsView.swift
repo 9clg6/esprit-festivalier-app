@@ -1,0 +1,146 @@
+import EFData
+import EFDesign
+import EFDomain
+import SwiftUI
+
+/// E17 « Participants » (STORY-075): the total, my friends who go, then the others by number.
+struct ParticipantsView: View {
+    private struct OpenedPerson: Identifiable {
+        let profile: SocialProfile
+        var id: String { profile.id }
+    }
+
+    let environment: AppEnvironment
+    @Environment(AccountModel.self) private var account
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var model: ParticipantsModel
+    @State private var opened: OpenedPerson?
+    @State private var showsSignIn = false
+    @State private var showsProfileForm = false
+    @State private var loadedAt: Date?
+
+    init(festival: Festival.ID, environment: AppEnvironment) {
+        self.environment = environment
+        _model = State(initialValue: ParticipantsModel(
+            service: environment.socialService, festival: festival, isDemo: environment.isDemo))
+    }
+
+    var body: some View {
+        content
+            .background(EFColorToken.bg.color)
+            .navigationTitle("Qui y va")
+            .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if model.isOffline, let loadedAt { OfflineBanner(cachedAt: loadedAt) }
+            }
+            .task(id: "\(scenePhase)\(account.session?.userId ?? "")") { await refresh() }
+            .sheet(item: $opened) { item in
+                PersonSheetView(person: Person(profile: item.profile, relation: .friend), environment: environment)
+            }
+            .sheet(isPresented: $showsSignIn) { SignInSheet() }
+            .sheet(isPresented: $showsProfileForm) {
+                ProfileFormView(service: environment.socialService, existing: nil) { _ in
+                    environment.notifications.offerPermission()
+                    Task { await refresh() }
+                }
+            }
+    }
+
+    private func refresh() async {
+        await model.load()
+        if !model.isOffline { loadedAt = appNow() }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch model.screen {
+        case .loading:
+            ScrollView {
+                VStack(spacing: 12) {
+                    ForEach(0..<4, id: \.self) { _ in SkeletonBlock(cornerRadius: 16).frame(height: 72) }
+                }
+                .padding(16)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Chargement")
+        case .failed:
+            ScrollView {
+                EmptyState(
+                    systemImage: "wifi.exclamationmark", title: "Impossible de charger la liste",
+                    message: "Vérifie ta connexion, puis réessaie.", actionTitle: "Réessayer"
+                ) { Task { await refresh() } }
+                .padding(.top, 48)
+            }
+        case .list, .noFriends, .signedOut, .noProfile:
+            list
+        }
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                summary
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+            }
+            if let message = model.emptyMessage { Section { emptyRow(message) } }
+            if let title = model.friendsTitle {
+                Section {
+                    ForEach(model.friends) { friendRow($0) }
+                } header: {
+                    SectionHeader(title.uppercased()).textCase(nil)
+                }
+            }
+            if let others = model.othersText {
+                Section { Text(others.uppercased()).efText(.sectionHeader).foregroundStyle(EFTextColor.muted.color) }
+                    .listRowBackground(Color.clear)
+            }
+            if let caption = model.demoCaption {
+                Section { DemoCaption(text: caption) }.listRowBackground(Color.clear)
+            }
+        }
+        .scrollContentBackground(.hidden)
+        .refreshable { await refresh() }
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let total = model.totalText {
+                Text(total).efText(.title2).foregroundStyle(EFTextColor.ink.color)
+            }
+            // « Tu y vas » already says it when I am the only one.
+            if let going = model.goingLine, model.totalText != "Tu y vas" {
+                Text(going).efText(.strongLabel).foregroundStyle(EFTextColor.accentDark.color)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func emptyRow(_ message: String) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(message).efText(.body).foregroundStyle(EFTextColor.ink.color)
+            switch model.screen {
+            case .signedOut: PrimaryButton("Se connecter") { showsSignIn = true }
+            case .noProfile: PrimaryButton("Créer mon profil") { showsProfileForm = true }
+            default: EmptyView()
+            }
+        }
+        .padding(.vertical, 4)
+        .listRowBackground(EFColorToken.card.color)
+    }
+
+    private func friendRow(_ profile: SocialProfile) -> some View {
+        Button { opened = OpenedPerson(profile: profile) } label: {
+            HStack {
+                PersonRow(name: profile.displayName, pseudo: profile.pseudo.value)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(EFTextColor.muted.color)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(EFColorToken.card.color)
+    }
+}

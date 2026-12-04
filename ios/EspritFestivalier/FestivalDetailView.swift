@@ -265,9 +265,7 @@ private struct FestivalDetailContent: View {
     private func goingSection(_ block: GoingBlock) -> some View {
         section("Qui y va") {
             GoingButton(isGoing: block.isGoing, action: toggleGoing)
-            if let text = block.totalText {
-                Text(text).efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color)
-            }
+            GoingSummaryView(block: block, festival: festival.id)
         }
     }
 
