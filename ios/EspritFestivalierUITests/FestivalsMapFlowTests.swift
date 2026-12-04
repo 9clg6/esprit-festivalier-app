@@ -47,8 +47,13 @@ final class FestivalsMapFlowTests: XCTestCase {
 
     private func openFullMap() {
         XCTAssertTrue(header.waitForExistence(timeout: 15), "map header reachable as a button")
+        // CI log (run 47369332211): in the failing runs XCTest had to "scroll element to visible" and computed hit
+        // point {-1, -1} (header not yet on screen, list still laying out), so the tap landed nowhere. Tap a header
+        // that is hittable and no longer moving.
+        waitUntil(header, "isHittable == true", timeout: 15)
+        waitUntilStill(header)
         header.tap()
-        XCTAssertTrue(carteBar.waitForExistence(timeout: 5), "Carte navigation bar after tapping the header")
+        XCTAssertTrue(carteBar.waitForExistence(timeout: 15), "Carte navigation bar after tapping the header")
     }
 
     /// A festival pin that no other pin or cluster overlaps (a tap would hit the neighbour), zooming into a
