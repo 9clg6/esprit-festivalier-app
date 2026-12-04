@@ -105,12 +105,15 @@ final class FestivalsMapFlowTests: XCTestCase {
         let mapHeader = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Carte des festivals, '")).firstMatch
         XCTAssertTrue(mapHeader.waitForExistence(timeout: 15), "map header on screen")
+        // On a slow runner the list is still laying out when the header first exists; a swipe then reads a moving
+        // `before` (or lands on content that is being replaced). Start from a settled header.
+        waitUntilStill(mapHeader)
         let before = mapHeader.frame.minY
         mapHeader.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
         let scrolled = NSPredicate { _, _ in MainActor.assumeIsolated { mapHeader.frame.minY < before - 20 } }
         let moved = XCTNSPredicateExpectation(predicate: scrolled, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: 5), .completed, "list scrolled from the header")
+        XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: 15), .completed, "list scrolled from the header")
     }
 
     func testTappingTheHeaderOpensTheFullMap() {

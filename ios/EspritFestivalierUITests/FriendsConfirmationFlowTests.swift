@@ -32,7 +32,9 @@ final class FriendsConfirmationFlowTests: XCTestCase {
     }
 
     private func choose(_ item: String) {
-        app.buttons["Plus d'actions"].tap()
+        // Tapped through its coordinate: on iOS 18 (Xcode 16.4) the element's own tap fails in the sheet's toolbar
+        // (hit point {-1, -1} after "scroll to visible" by AX action), although the button exists with a frame.
+        app.buttons["Plus d'actions"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let entry = app.buttons[item]
         XCTAssertTrue(entry.waitForExistence(timeout: 5), "menu item \(item)")
         entry.tap()
