@@ -655,7 +655,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 
 - **Entrée :** « Inviter des amis » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord un menu de mes festivals à venir où je vais et où l'ami ne va pas ; le choix ouvre E21 avec l'ami déjà coché.
 - **Sortie :** feuille fermée + message court « Invitation envoyée ».
-- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ouvre E18 « Amis » tant que E19 n'existe pas, STORY-073) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ferme la feuille et ouvre l'onglet Amis, E18) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
 - **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
 
 ### E22 : Mon profil (feuille)

@@ -168,6 +168,7 @@ struct RootView: View {
             requestedCategory = category
             tab = .articles
         }
+        .environment(\.showFriends) { tab = .friends }
     }
 
     @ViewBuilder private func content(for tab: AppTab) -> some View {

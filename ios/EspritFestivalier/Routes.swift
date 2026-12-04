@@ -46,6 +46,8 @@ extension EnvironmentValues {
     @Entry var pushRoute: @MainActor @Sendable (Route) -> Void = { _ in }
     /// Opens the Articles tab on a section, back at its root: an article is shown in several tabs. Set by `RootView`.
     @Entry var showCategory: @MainActor @Sendable (Article.Category) -> Void = { _ in }
+    /// Opens the Amis tab (E18). Set by `RootView`; E21's « Ajouter un ami » uses it.
+    @Entry var showFriends: @MainActor @Sendable () -> Void = {}
 }
 
 /// Loads a value once, then shows it: skeletons while loading, "Réessayer" on failure.

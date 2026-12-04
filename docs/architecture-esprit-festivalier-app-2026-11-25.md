@@ -1098,11 +1098,11 @@ public protocol SocialService: Sendable {
 
 - `SocialModel` (`@MainActor @Observable`, dans `EFData` comme `ReactionsModel` : la cible de l'app n'a pas de tests ; `FavoritesModel` s'y relie par le protocole `FavoriteSetting`) : festivals où je vais, profil, amis, demandes, invitations ; il applique la règle 8 avec `FavoritesModel` et passe les `SocialEvent` à `NotificationsModel`. Il se recharge au lancement, au retour au premier plan et au tirer-pour-rafraîchir.
 - `AppEnvironment.social` ; les écrans ne connaissent que `SocialModel` et `SocialService`.
-- **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Profil, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance).
+- **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Amis, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance).
 - **Contact :** `CNContactPickerViewController` ; l'app ne reçoit que le contact choisi ; pas de `NSContactsUsageDescription`.
 - **Notifications :** deux nouveaux types, « Invitations » et « Amis », dans les réglages existants ; elles partent tout de suite, hors du budget des 64 rappels programmés.
 - **Export :** `LocalDataExport` gagne une partie `social` (FR-047).
-- **Routes :** `Route.friends` (E18) ; E17, E19, E20, E21 et E22 sont des feuilles.
+- **Routes :** pas de `Route.friends` : E18 est l'onglet Amis (`AppTab.friends`), que E21 ouvre par `showFriends` ; E17, E19, E20, E21 et E22 sont des feuilles.
 
 ### 7. Serveur (plus tard, rien à coder maintenant)
 

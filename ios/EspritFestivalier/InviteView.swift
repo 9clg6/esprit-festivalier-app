@@ -53,9 +53,9 @@ private struct InviteSheetModifier: ViewModifier {
 /// E21 « Inviter des amis » (STORY-076): my friends for one festival; those who go or are invited are greyed.
 struct InviteView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.showFriends) private var showFriends
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: InviteModel
-    @State private var path: [Route] = []
     private let target: InviteTarget
     private let environment: AppEnvironment
     private let sent: (String) -> Void
@@ -69,7 +69,7 @@ struct InviteView: View {
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             content
                 .safeAreaInset(edge: .top, spacing: 0) {
                     Text(model.subtitle)
@@ -126,7 +126,10 @@ struct InviteView: View {
                 EmptyState(
                     systemImage: "person.2", title: model.emptyMessage ?? "", message: "",
                     actionTitle: model.emptyActionTitle
-                ) { path.append(.friends) }
+                ) {
+                    dismiss()
+                    showFriends()
+                }
                 .padding(.top, 48)
             }
         case .list:
