@@ -27,16 +27,6 @@ struct FestivalListView: View {
         _model = State(initialValue: model)
     }
 
-    /// Debug builds only: `-openFestival <id>` opens a festival's detail at launch (simulator runs).
-    private static var initialPath: [Route] {
-        #if DEBUG
-        (UserDefaults.standard.bool(forKey: "mapMode") ? [.map] : [])
-            + (UserDefaults.standard.string(forKey: "openFestival").map { [.festival($0)] } ?? [])
-        #else
-        []
-        #endif
-    }
-
     /// Debug builds only: `-openFilters YES`, `-mapMode YES`.
     private static func debugFlag(_ key: String) -> Bool {
         #if DEBUG
@@ -285,5 +275,20 @@ struct FestivalListView: View {
         }
         .navigationTitle("Carte")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+extension FestivalListView {
+    /// Debug builds only: `-openFestival <id>` opens a festival's detail at launch, `-openParticipants YES` then E17.
+    static var initialPath: [Route] {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        let festival = defaults.string(forKey: "openFestival")
+        return (defaults.bool(forKey: "mapMode") ? [.map] : [])
+            + (festival.map { [.festival($0)] + (defaults.bool(forKey: "openParticipants") ? [.participants($0)] : []) }
+                ?? [])
+        #else
+        []
+        #endif
     }
 }
