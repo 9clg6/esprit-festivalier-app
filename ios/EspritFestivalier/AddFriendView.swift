@@ -199,7 +199,7 @@ struct AddFriendView: View {
     @ViewBuilder private var contactsSection: some View {
         Section {
             Text("""
-                Compare une seule fois les numéros de tes contacts avec ceux des amis qui veulent être trouvés \
+                Compare une seule fois les numéros de tes contacts avec ceux des festivaliers qui veulent être trouvés \
                 par leur numéro. Rien n'est gardé et personne n'est prévenu.
                 """)
                 .efText(.bodySecondary)

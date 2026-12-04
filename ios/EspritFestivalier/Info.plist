@@ -31,7 +31,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSContactsUsageDescription</key>
-	<string>Esprit Festivalier compare une seule fois les numéros de tes contacts avec ceux des amis qui veulent être trouvés par leur numéro. Rien n'est gardé et personne n'est prévenu.</string>
+	<string>Esprit Festivalier compare une seule fois les numéros de tes contacts avec ceux des festivaliers qui veulent être trouvés par leur numéro. Rien n'est gardé et personne n'est prévenu.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ta position sert à trouver les festivals autour de toi. Elle reste sur ton téléphone.</string>
 	<key>UIBackgroundModes</key>

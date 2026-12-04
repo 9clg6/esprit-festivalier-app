@@ -21,7 +21,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [fr]
         NSLocationWhenInUseUsageDescription: Ta position sert à trouver les festivals autour de toi. Elle reste sur ton téléphone.
-        NSContactsUsageDescription: Esprit Festivalier compare une seule fois les numéros de tes contacts avec ceux des amis qui veulent être trouvés par leur numéro. Rien n'est gardé et personne n'est prévenu.
+        NSContactsUsageDescription: Esprit Festivalier compare une seule fois les numéros de tes contacts avec ceux des festivaliers qui veulent être trouvés par leur numéro. Rien n'est gardé et personne n'est prévenu.
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [fr.espritfestivalier.app.articles]
     entitlements:
