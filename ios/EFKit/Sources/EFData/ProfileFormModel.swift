@@ -48,7 +48,8 @@ public final class ProfileFormModel {
         displayNameError = name.count > 30 ? "30 caractères au plus" : nil
         guard let pseudo, displayNameError == nil else { return }
         do {
-            savedProfile = try await service.saveProfile(pseudo: pseudo, displayName: name.isEmpty ? pseudo.value : name)
+            let shown = name.isEmpty ? pseudo.value : name
+            savedProfile = try await service.saveProfile(pseudo: pseudo, displayName: shown)
         } catch SocialError.pseudoTaken {
             pseudoError = "Ce pseudo est déjà pris"
         } catch SocialError.invalidPseudo {

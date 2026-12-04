@@ -29,6 +29,10 @@ struct AppEnvironment: Sendable {
     let reads: ReadCounter
     /// "J'y vais" and the favorite rule (STORY-071), on the device until the server.
     let social: SocialModel
+    /// The service behind `social`, for the friends screens (STORY-072).
+    let socialService: any SocialService
+    /// E18, which E12 also reads for the requests waiting (STORY-072).
+    let friends: FriendsModel
     /// The account and the data export (STORY-022, STORY-032).
     let account: AccountModel
     /// Lineups and artists are demo data: the screens say so.
@@ -84,6 +88,8 @@ struct AppEnvironment: Sendable {
         let socialService = MockSocialService(directory: directory, auth: auth, festivals: catalog, now: { appNow() })
         social = SocialModel(service: socialService, favorites: favorites, now: { appNow() })
         favorites.social = social
+        self.socialService = socialService
+        friends = FriendsModel(service: socialService, isDemo: isDemo)
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
             reactions: reactions, reads: reads, social: social, socialService: socialService

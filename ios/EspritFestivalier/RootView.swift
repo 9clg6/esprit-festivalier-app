@@ -61,6 +61,7 @@ struct RootView: View {
         // One light haptic per favorite added, from the heart, a swipe or the VoiceOver action.
         .sensoryFeedback(.impact(weight: .light), trigger: environment.favorites.additions)
         .environment(environment.social)
+        .environment(environment.friends)
         .environment(environment.picks)
         .environment(environment.account)
         .environment(environment.notifications)
@@ -177,7 +178,7 @@ struct RootView: View {
         case .mine:
             MyFestivalsView(environment: environment, opened: $openedFestival) { self.tab = .festivals }
         case .profile:
-            ProfileView()
+            ProfileView(environment: environment)
         }
     }
 }
