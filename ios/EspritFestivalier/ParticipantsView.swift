@@ -78,9 +78,7 @@ struct ParticipantsView: View {
     private var list: some View {
         List {
             Section {
-                summary
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0))
+                summary.listRowBackground(Color.clear)
             }
             if let message = model.emptyMessage { Section { emptyRow(message) } }
             if let title = model.friendsTitle {
@@ -90,12 +88,15 @@ struct ParticipantsView: View {
                     SectionHeader(title.uppercased()).textCase(nil)
                 }
             }
-            if let others = model.othersText {
-                Section { Text(others.uppercased()).efText(.sectionHeader).foregroundStyle(EFTextColor.muted.color) }
-                    .listRowBackground(Color.clear)
-            }
-            if let caption = model.demoCaption {
-                Section { DemoCaption(text: caption) }.listRowBackground(Color.clear)
+            if model.othersText != nil || model.demoCaption != nil {
+                Section {
+                    if let others = model.othersText {
+                        Text(others.uppercased()).efText(.sectionHeader).foregroundStyle(EFTextColor.muted.color)
+                    }
+                    if let caption = model.demoCaption { DemoCaption(text: caption) }
+                }
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
         }
         .scrollContentBackground(.hidden)
