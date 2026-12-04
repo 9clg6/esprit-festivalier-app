@@ -54,12 +54,23 @@ struct AppEnvironment: Sendable {
         return SystemContacts()
     }
 
+    /// Debug builds only: `-resetDemoState YES` erases the app's whole data folder (social, going, favorites,
+    /// picks, reactions, reads, account) before any store reads it, so a UI test starts from the scenario.
+    private static func resetDemoState(_ directory: URL) {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "resetDemoState") {
+            try? FileManager.default.removeItem(at: directory)
+        }
+        #endif
+    }
+
     @MainActor init(kind: DataSourceKind) {
         // Articles always come from the live site feed, whatever the data source.
         let feed = SiteFeed()
         articleFeed = feed
         articles = RSSArticleSource(load: { try await feed.data() })
         let directory = URL.applicationSupportDirectory.appending(path: "EspritFestivalier")
+        Self.resetDemoState(directory)
         let offline = OfflineCache(directory: directory.appending(path: "Offline"), fetchImage: OfflineImage.fetch)
         self.offline = offline
         // Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
