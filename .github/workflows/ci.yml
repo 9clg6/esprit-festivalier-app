@@ -26,7 +26,7 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild build -scheme EspritFestivalier -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
-      - name: UI tests (Festivals map flow)
+      - name: UI tests (map and friends flows)
         timeout-minutes: 20
         working-directory: ios
         run: |
