@@ -26,6 +26,13 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild build -scheme EspritFestivalier -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+      - name: UI tests (Festivals map flow)
+        working-directory: ios
+        run: |
+          # An iPhone 16 Pro if the runner image has one, otherwise the first available iPhone.
+          sim=$(xcrun simctl list devices available | grep -E 'iPhone 16 Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}' || true)
+          [ -n "$sim" ] || sim=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -scheme EspritFestivalier -destination "id=$sim" CODE_SIGNING_ALLOWED=NO
 
   secrets:
     runs-on: ubuntu-latest

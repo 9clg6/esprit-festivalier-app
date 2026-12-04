@@ -149,7 +149,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 - Rafraîchir en tirant vers le bas.
 - « Ce week-end » sans festival proche → remplacé par « Ce mois-ci ».
 
-### E2 : Festivals (liste)
+### E2 : Festivals (liste et carte)
 
 ```
 ┌───────────────────────────────┐
@@ -157,7 +157,9 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ [🔍 Rechercher un festival  ] │
 │ [Filtres · 2] [Ce week-end]   │  pastilles rapides
 │ [Autour de moi] [Électro] …   │
-│        [ Liste | Carte ]      │  sélecteur
+│ ┌───────────────────────────┐ │
+│ │  petite carte (≈ 180 pt)  │ │  aperçu : un seul bouton
+│ └───────────────────────────┘ │
 ├───────────────────────────────┤
 │ JUIN 2027                     │  en-tête de mois (Raleway, majuscules)
 │ ┌───────────────────────────┐ │
@@ -177,6 +179,9 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 - Groupé par mois, comme le site.
 - Partenaire mis en avant : en tête de son mois, avec le badge « Mis en avant ».
 - Glisser une ligne vers la gauche → favori (même effet que ♥).
+- La petite carte montre les mêmes festivals que la liste (recherche, pastilles, feuille E3). Elle défile avec la liste et n'a aucun geste propre : la faire glisser fait défiler la liste. La toucher ouvre E4.
+- VoiceOver : un seul bouton « Carte des festivals, N festivals », indice « Ouvre la carte en grand ». Hauteur fixe : les grandes tailles de texte ne la déforment pas.
+- Sans résultat ou en erreur : pas de carte, seulement l'état vide.
 
 ### E3 : Filtres (feuille)
 
@@ -202,10 +207,11 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 
 ### E4 : Festivals (carte)
 
+Écran poussé depuis la petite carte de E2. « ‹ » revient à la liste, au même endroit. Il montre les festivals filtrés dans E2 ; les filtres se changent dans E2.
+
 ```
 ┌───────────────────────────────┐
-│ [🔍 …] [Filtres · 2]          │
-│        [ Liste | Carte ]      │
+│ ‹            Carte            │
 │   ·  (12)       ·             │  points regroupés
 │        ●   ·                  │
 │   (5)        ●                │
