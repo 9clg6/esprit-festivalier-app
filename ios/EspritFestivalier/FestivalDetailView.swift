@@ -47,6 +47,7 @@ final class FestivalDetailModel {
 /// E5: festival detail, loaded through the `FestivalSource`.
 struct FestivalDetailView: View {
     @Environment(FavoritesModel.self) private var favorites
+    @Environment(SocialModel.self) private var social
     @State private var model: FestivalDetailModel
     /// The offline copy of a favorite's image, shown instead of the network one.
     @State private var storedImage: UIImage?
@@ -76,7 +77,9 @@ struct FestivalDetailView: View {
             case .loaded(let detail, let lineup):
                 FestivalDetailContent(
                     detail: detail, lineup: lineup, isDemo: isDemo, storedImage: storedImage,
-                    isAvailableOffline: favorites.offlineIDs.contains(id)
+                    isAvailableOffline: favorites.offlineIDs.contains(id),
+                    goingBlock: social.block(for: detail.festival),
+                    toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } }
                 )
             }
         }
@@ -87,6 +90,7 @@ struct FestivalDetailView: View {
             }
         }
         .task { await model.load() }
+        .task { await social.loadParticipants(of: id) }
         .task(id: favorites.offlineIDs.contains(id)) {
             storedImage = await favorites.offlineImage(id).flatMap(UIImage.init(data:))
         }
@@ -119,6 +123,8 @@ private struct FestivalDetailContent: View {
     let isDemo: Bool
     let storedImage: UIImage?
     let isAvailableOffline: Bool
+    let goingBlock: GoingBlock?
+    let toggleGoing: () -> Void
 
     private var festival: Festival { detail.festival }
 
@@ -129,6 +135,7 @@ private struct FestivalDetailContent: View {
                 VStack(alignment: .leading, spacing: 24) {
                     header
                     actions
+                    if let goingBlock { goingSection(goingBlock) }
                     if !detail.performances.isEmpty {
                         NavigationLink(value: Route.timetable(festival.id)) {
                             Text("Timetable")
@@ -255,6 +262,15 @@ private struct FestivalDetailContent: View {
         }
     }
 
+    private func goingSection(_ block: GoingBlock) -> some View {
+        section("Qui y va") {
+            GoingButton(isGoing: block.isGoing, action: toggleGoing)
+            if let text = block.totalText {
+                Text(text).efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color)
+            }
+        }
+    }
+
     private func artistRow(_ artist: Artist) -> some View {
         HStack {
             Text(artist.name).efText(.body).foregroundStyle(EFTextColor.ink.color)
@@ -292,10 +308,13 @@ struct SafariView: UIViewControllerRepresentable {
 #Preview("AX3") { FestivalDetailPreview().dynamicTypeSize(.accessibility3) }
 
 private struct FestivalDetailPreview: View {
+    private let environment = AppEnvironment(kind: .mock)
+
     var body: some View {
         NavigationStack {
-            FestivalDetailView(id: "eurockeennes", environment: AppEnvironment(kind: .mock))
+            FestivalDetailView(id: "eurockeennes", environment: environment)
         }
-        .environment(AppEnvironment(kind: .mock).favorites)
+        .environment(environment.favorites)
+        .environment(environment.social)
     }
 }

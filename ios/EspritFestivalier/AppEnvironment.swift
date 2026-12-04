@@ -27,6 +27,8 @@ struct AppEnvironment: Sendable {
     let reactions: LocalReactionService
     /// Anonymous article reads, queued until STORY-030 sends them (STORY-066).
     let reads: ReadCounter
+    /// "J'y vais" and the favorite rule (STORY-071), on the device until the server.
+    let social: SocialModel
     /// The account and the data export (STORY-022, STORY-032).
     let account: AccountModel
     /// Lineups and artists are demo data: the screens say so.
@@ -78,9 +80,13 @@ struct AppEnvironment: Sendable {
         // Demo counts only with the demo data; the account deletion erases both files with the folder.
         reactions = LocalReactionService(directory: directory, demoCounts: kind == .mock)
         reads = ReadCounter(directory: directory)
+        // Like the reactions: `going.json` sits in the folder the account deletion erases.
+        let socialService = MockSocialService(directory: directory, auth: auth, festivals: catalog, now: { appNow() })
+        social = SocialModel(service: socialService, favorites: favorites, now: { appNow() })
+        favorites.social = social
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
-            reactions: reactions, reads: reads
+            reactions: reactions, reads: reads, social: social, socialService: socialService
         )
     }
 
