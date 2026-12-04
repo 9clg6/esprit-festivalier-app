@@ -16,6 +16,7 @@ struct FriendLinkSheet: View {
             .environment(environment.social)
             .environment(environment.account)
             .environment(environment.invitations)
+            .tint(EFColorToken.accentFill.color)
     }
 
     @ViewBuilder private var content: some View {
