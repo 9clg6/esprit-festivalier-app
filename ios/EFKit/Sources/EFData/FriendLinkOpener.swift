@@ -19,7 +19,7 @@ public final class FriendLinkOpener {
         self.isDemo = isDemo
     }
 
-    /// False: not a friend link, nothing is shown. A friend link that does not work answers true (the message is shown).
+    /// False: not a friend link, nothing is shown. A dead friend link answers true: the message is shown.
     @discardableResult
     public func open(_ url: URL) async -> Bool {
         guard url.scheme?.lowercased() == "espritfestivalier", url.host == "ami" else { return false }
