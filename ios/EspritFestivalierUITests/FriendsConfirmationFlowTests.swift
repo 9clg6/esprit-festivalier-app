@@ -3,7 +3,8 @@ import XCTest
 /// STORY-072: blocking and removing a friend ask first (UX E18, E20); nothing changes before the confirm button.
 /// The mock keeps its state on disk for the whole run: a confirmed block or removal outlives the launch.
 /// So the two confirmed flows use Léa and Tom, and the two cancelled flows use Noah, who stays a friend.
-/// Launch arguments (DEBUG): `-seedSession apple -seedProfile clem` sign in with a profile, `-openFriends YES` opens E18.
+/// Launch arguments (DEBUG): `-seedSession apple -seedProfile clem` sign in with a profile,
+/// `-openFriends YES` opens E18.
 @MainActor
 final class FriendsConfirmationFlowTests: XCTestCase {
     private var app: XCUIApplication!
