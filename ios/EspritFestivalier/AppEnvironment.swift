@@ -37,6 +37,8 @@ struct AppEnvironment: Sendable {
     let contacts: any ContactsSource
     /// « On peut me trouver par mon pseudo / numéro », shared by E12 and E19 (STORY-073).
     let findability: FindabilityModel
+    /// A friend link that was opened: E20 or the reason there is none (STORY-074).
+    let linkOpener: FriendLinkOpener
     /// The invitations I received: the cards of E9 and the banner of E5 (STORY-076).
     let invitations: InvitationsModel
     /// The account and the data export (STORY-022, STORY-032).
@@ -108,6 +110,7 @@ struct AppEnvironment: Sendable {
         invitations = InvitationsModel(service: socialService, social: social, festivals: catalog, now: { appNow() })
         friends = FriendsModel(service: socialService, isDemo: isDemo)
         findability = FindabilityModel(service: socialService)
+        linkOpener = FriendLinkOpener(service: socialService, isDemo: isDemo)
         contacts = Self.addressBook()
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
