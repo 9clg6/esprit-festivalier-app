@@ -3,9 +3,9 @@
 **Date :** 2026-11-25
 **Scrum master :** clement
 **Niveau de projet :** 3
-**Stories MVP :** 44 (179 points) · **Phase 2 et 3 :** 19 stories (96 points), non planifiées · **Plus tard :** 3 stories (6 points)
-**Sprints planifiés :** 10 (du 2026-11-30 au 2027-04-18)
-**Mise à jour :** 2026-11-25, application complète (STORY-053 à STORY-066, ADR-007, décisions de Clément du même jour)
+**Stories MVP :** 56 (220 points), dont 12 du social (41 points) · **Phase 2 et 3 :** 19 stories (96 points), non planifiées · **Après le serveur :** 5 stories du social (28 points) · **Plus tard :** 3 stories (6 points)
+**Sprints planifiés :** 12 (du 2026-11-30 au 2027-05-16)
+**Mise à jour :** 2026-12-03, social (STORY-067 à STORY-083, ADR-008, décisions de Clément du même jour) ; 2026-11-25, application complète (STORY-053 à STORY-066, ADR-007)
 
 ---
 
@@ -15,7 +15,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Chiffres clés :**
 - Capacité : **24 points par sprint** (hypothèse : 1 développeur bénévole aidé par des agents ; 1 point ≈ 1 à 2 h). On vise environ 20 points, et 14 pendant les fêtes.
-- MVP : 179 points (143 + 36 pour l'application complète).
+- MVP : 220 points (143 + 36 pour l'application complète + 41 pour le social en démonstration).
 - Fin prévue : bêta le 22 mars 2027, App Store mi-avril 2027.
 - La capacité sera recalée après le sprint 1 avec la vitesse réelle.
 
@@ -471,6 +471,158 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-055
 
+### EPIC-008 : social (ADR-008)
+
+« Mock first » : le domaine et le service simulé d'abord (STORY-067 à 070), puis les écrans (STORY-071 à 078). Rien n'est envoyé à un serveur ; chaque story tient dans une PR. Le vrai service suit le serveur (STORY-079 à 083).
+
+#### STORY-067 : Domaine du social et interface
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-037 à FR-046) · **Points :** 3
+
+**En tant que** développeur, **je veux** les types et les règles du social sans stockage, **afin que** le service simulé et le futur Worker suivent les mêmes.
+
+**Critères :**
+- [ ] `EFDomain` : types de l'ADR-008 (partie 2) et `SocialService`.
+- [ ] `Pseudo` et `PhoneNumber` : tests des cas limites (casse, accents, longueur, `06…` → `+33…`, numéro trop court).
+- [ ] `FriendLink` : lit `espritfestivalier://ami/<code>` ; refuse le reste.
+- [ ] `SocialRules` : les invariants 1 à 7 et 9 à 11 en fonctions pures, un test par règle.
+
+**Dépendances :** aucune
+
+#### STORY-068 : Service simulé : « J'y vais ! » et participants
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-037, FR-043) · **Points :** 3
+
+**Critères :**
+- [ ] `MockSocialService` : `going`, `setGoing` (idempotent, `going.json`, sans compte), `participants`.
+- [ ] `social-demo.json` : 12 personnes simulées, numéros de la plage réservée à la fiction.
+- [ ] `total` stable d'un lancement à l'autre ; `isDemo` vrai ; sans profil, aucun nom rendu.
+- [ ] `reset` et `reload` pour la suppression du compte ; fichier illisible → état vide, comme `FavoritesStore`.
+
+**Dépendances :** STORY-067
+
+#### STORY-069 : Service simulé : profil, amis, blocage
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-038 à FR-042, FR-046) · **Points :** 5
+
+**Critères :**
+- [ ] Profil : création, pseudo pris ou réservé, réglage « trouvable par pseudo », code d'ami et sa réinitialisation, numéro avec le code `000000`.
+- [ ] Demandes par code, pseudo et numéro ; réponse identique pour un numéro inconnu ; demandes croisées ; refus silencieux ; annulation.
+- [ ] Scénario à la création du profil (3 amis, 1 demande reçue) ; réponses simulées selon l'horloge injectée.
+- [ ] Retirer un ami, bloquer, débloquer, signaler (rangé, jamais envoyé) ; un bloqué ne sort d'aucune recherche.
+- [ ] Sans session : `signedOut` ; un autre compte repart du scénario.
+
+**Dépendances :** STORY-068
+
+#### STORY-070 : Service simulé : invitations et événements
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-044, FR-045) · **Points :** 3
+
+**Critères :**
+- [ ] `invite`, `invitations`, `answer(invitation:)` selon les invariants 6, 7 et 9 ; une erreur typée par refus.
+- [ ] Scénario : 1 invitation reçue à la création du profil ; les amis simulés répondent selon `acceptsInvitations`.
+- [ ] `events` rend chaque événement une seule fois ; jamais un refus, un retrait ni un blocage.
+
+**Dépendances :** STORY-069
+
+#### STORY-071 : « J'y vais ! » sur la fiche et dans Mes festivals
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-037) · **Points :** 3
+
+**En tant que** festivalier, **je veux** dire que je vais à un festival, **afin de** le retrouver et, plus tard, de le montrer à mes amis.
+
+**Critères :**
+- [ ] `SocialModel` et `AppEnvironment.social` ; `GoingButton` dans `EFDesign`.
+- [ ] E5 : bloc « Qui y va » réduit au bouton et au total ; masqué sur un festival terminé.
+- [ ] « J'y vais ! » ajoute le favori ; retirer le favori d'un festival où je vais demande confirmation et retire les deux.
+- [ ] E9 : mention « J'y vais » sur les lignes concernées.
+- [ ] Marche sans compte ; aperçus clair, sombre et AX3.
+
+**Dépendances :** STORY-068
+
+#### STORY-072 : Profil social et écran Amis
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-038, FR-039, FR-046) · **Points :** 5
+
+**Critères :**
+- [ ] E22 : pseudo et nom affiché, erreurs sous le champ, texte sur ce que voient les amis.
+- [ ] E18 : demandes (accepter, refuser), amis (retirer), envoyées (annuler), personnes bloquées ; états vides sans compte, sans profil, sans ami.
+- [ ] E20 : fiche d'une personne selon la relation ; bloquer et signaler avec leurs confirmations.
+- [ ] E12 : ligne « Amis » avec le nombre de demandes en attente.
+- [ ] `PersonRow` ; `DemoCaption` sur E18 et E20.
+
+**Dépendances :** STORY-069, STORY-071
+
+#### STORY-073 : Ajouter un ami par pseudo et par numéro
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-041, FR-042) · **Points :** 3
+
+**Critères :**
+- [ ] E19, « Pseudo » : recherche à 3 caractères, état de chaque ligne, aucun résultat.
+- [ ] E19, « Numéro » : saisie ou sélecteur de contact d'iOS, sans autorisation contacts ; réponse unique.
+- [ ] « On peut me trouver par mon pseudo » et « par mon numéro » (code de démonstration) dans E12 et E19.
+
+**Dépendances :** STORY-072
+
+#### STORY-074 : Ajouter un ami par lien et QR code
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-040) · **Points :** 3
+
+**Critères :**
+- [ ] E19, « Mon QR » : `FriendQRCode`, « Partager mon lien », « Réinitialiser mon lien ».
+- [ ] Schéma `espritfestivalier` dans `Info.plist` ; `onOpenURL` ouvre E20 dans l'onglet Profil ; lien invalide ou le mien.
+- [ ] D'abord : vérifier sur un iPhone que l'appareil photo ouvre le lien du QR code ; sinon, le dire avant d'écrire un lecteur.
+
+**Dépendances :** STORY-072
+
+#### STORY-075 : Amis qui y vont et participants
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-043) · **Points :** 3
+
+**Critères :**
+- [ ] E5 : `AvatarStack`, noms de deux amis au plus, total, formes « 1 personne y va », « Tu y vas », « 1,2 k ».
+- [ ] E17 : amis par leur nom, « et 125 autres festivaliers » sans nom ; états vides.
+- [ ] E9 : « J'y vais · 2 amis y vont ». `DemoCaption` sur E5 et E17.
+- [ ] Un seul élément VoiceOver pour la ligne des amis et le total.
+
+**Dépendances :** STORY-072
+
+#### STORY-076 : Invitations
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-044) · **Points :** 5
+
+**Critères :**
+- [ ] E21 : choix des amis, amis grisés (« y va », « invité »), états vides.
+- [ ] `InvitationCard` en haut de E9, une par festival ; bandeau sur E5.
+- [ ] « J'y vais ! » accepte et ajoute le favori ; « Pas cette fois » retire la carte.
+- [ ] « Inviter » sur E5 et E17 seulement si j'y vais ; « Inviter à un festival » sur E20.
+
+**Dépendances :** STORY-070, STORY-075
+
+#### STORY-077 : Notifications du social (locales)
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
+
+**Critères :**
+- [ ] Les quatre cas de `SocialEvent` deviennent des notifications locales, une seule fois chacun.
+- [ ] Réglages « Invitations » et « Amis » dans E12, compris dans l'export.
+- [ ] La notification ouvre la fiche du festival ou E18.
+- [ ] Feuille « Ne rate rien » après la création du profil si elle n'a jamais été proposée.
+
+**Dépendances :** STORY-076
+
+#### STORY-078 : Social : export, suppression, confidentialité
+
+**Epic :** EPIC-008 · **Priorité :** Must (FR-047) · **Points :** 2
+
+**Critères :**
+- [ ] `LocalDataExport` : partie `social` (profil, « J'y vais ! », amis, demandes, invitations, blocages).
+- [ ] « Supprimer mon compte » efface `going.json` et `social.json` ; le texte de confirmation le dit ; test sur le dossier.
+- [ ] Se déconnecter garde « J'y vais ! » et masque amis et invitations.
+- [ ] Relecture : aucun appel réseau dans le social ; `PrivacyInfo.xcprivacy` inchangé tant que rien ne part.
+
+**Dépendances :** STORY-077
+
 ### Transverse
 
 #### STORY-030 : Mesure d'audience anonyme
@@ -630,6 +782,30 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Risque :** la soumission recule de deux semaines ; il reste moins de deux semaines avant le 1er mai (O2). Le code est déjà en avance sur ce plan (timetable, rappels, favoris hors ligne et compte de démo livrés) : le recalage après le sprint 1 peut rendre ces deux semaines.
 
+### Sprint 11 (19 avril → 2 mai) : 22 / 24 points
+
+**Objectif :** le social en démonstration, du domaine à l'écran Amis.
+
+- STORY-067 Domaine du social et interface (3)
+- STORY-068 Service simulé : « J'y vais ! » et participants (3)
+- STORY-069 Service simulé : profil, amis, blocage (5)
+- STORY-070 Service simulé : invitations et événements (3)
+- STORY-071 « J'y vais ! » sur la fiche et dans Mes festivals (3)
+- STORY-072 Profil social et écran Amis (5)
+
+### Sprint 12 (3 → 16 mai) : 19 / 24 points
+
+**Objectif :** ajouter un ami des trois façons, voir qui y va, inviter.
+
+- STORY-073 Ajouter un ami par pseudo et par numéro (3)
+- STORY-074 Ajouter un ami par lien et QR code (3)
+- STORY-075 Amis qui y vont et participants (3)
+- STORY-076 Invitations (5)
+- STORY-077 Notifications du social (3)
+- STORY-078 Export, suppression, confidentialité (2)
+
+**Note :** dates nominales. Clément a demandé le social le 2026-12-03 : la série commence tout de suite, en avance sur ce calendrier comme le reste du code. La version App Store (STORY-034) ne montre pas d'amis simulés (ADR-008, question 1).
+
 ---
 
 ## Phase 2 et 3 (après la sortie, non planifiées)
@@ -655,8 +831,13 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-051 Photos par QR code | EPIC-007 | 8 | FR-024 |
 | STORY-052 Passeport et badges | EPIC-007 | 5 | FR-025 |
 | STORY-061 Réactions sur le serveur : routes du Worker, table D1, limitation de débit, synchronisation | EPIC-004 | 5 | FR-030 |
+| STORY-079 Social sur le serveur : profil, « J'y vais ! », participants (routes, tables D1, `RemoteSocialService`) | EPIC-008 | 8 | FR-037, FR-038, FR-043 |
+| STORY-080 Social sur le serveur : amis, demandes, blocage, signalement et modération | EPIC-008 | 8 | FR-039 à FR-041, FR-046 |
+| STORY-081 Social sur le serveur : invitations et push APNs | EPIC-008 | 5 | FR-044, FR-045 |
+| STORY-082 Numéro de téléphone : SMS de confirmation, empreinte à clé, limites | EPIC-008 | 5 | FR-042 |
+| STORY-083 Lien d'ami en https (avec STORY-064) | EPIC-008 | 2 | FR-040 |
 
-**Après le serveur :** STORY-061 suppose STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
+**Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 
 ### Plus tard (décision du 2026-11-25, non planifiées)
 
@@ -684,6 +865,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | EPIC-005 Premium et artistes | 035-042 | 40 | Phase 2 |
 | EPIC-006 Partenaires | 043-048 | 27 | Phase 2 |
 | EPIC-007 Photos et passeport | 050-052 | 21 | Phase 3 |
+| EPIC-008 Social | 067-078 ; 079-083 | 41 ; 28 | 11-12 ; après le serveur |
 
 ### Exigences
 
@@ -710,6 +892,17 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | FR-032 Pages liste | 059 | 9 |
 | FR-033 à FR-035 (plus tard) | 063-065 | Non planifiées |
 | FR-036 Lectures comptées | 066, 030 | 9, 7 |
+| FR-037 « J'y vais ! » | 067, 068, 071 ; 079 | 11 ; après le serveur |
+| FR-038 Profil social | 069, 072 ; 079 | 11 ; après le serveur |
+| FR-039 Amis | 069, 072 ; 080 | 11 ; après le serveur |
+| FR-040 Lien ou QR code | 074 ; 083 | 12 ; après le serveur |
+| FR-041 Pseudo | 073 ; 080 | 12 ; après le serveur |
+| FR-042 Numéro | 073 ; 082 | 12 ; après le serveur |
+| FR-043 Participants | 068, 075 ; 079 | 11, 12 ; après le serveur |
+| FR-044 Invitations | 070, 076 ; 081 | 11, 12 ; après le serveur |
+| FR-045 Notifications du social | 070, 077 ; 081 | 11, 12 ; après le serveur |
+| FR-046 Bloquer et signaler | 069, 072 ; 080 | 11 ; après le serveur |
+| FR-047 Export et suppression | 078 ; 079 | 12 ; après le serveur |
 | FR-014 à FR-025 | 035-052 | Phases 2-3 |
 | FR-026 Mesure | 030, 048 | 7, phase 2 |
 
@@ -728,6 +921,7 @@ Toutes les NFR « Must » sont couvertes par EPIC-001, STORY-031 et STORY-032.
 - Deux stories à 8 points au sprint 6 → STORY-023 peut glisser au sprint 7.
 - Validation Apple (connexion, suppression du compte, confidentialité) → STORY-032 et STORY-034 suivent les règles d'Apple.
 - Gabarit du site modifié sans prévenir → repères dans `SiteTemplate`, garde-fou nocturne (STORY-060), repli sur l'extrait.
+- Social simulé pris pour du vrai, ou refusé par Apple → « Données de démonstration » partout ; masqué en version App Store avant le serveur (ADR-008, question 1).
 
 **Faibles**
 - Limites de MusicBrainz → appels dans le pipeline seulement.

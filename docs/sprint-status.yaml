@@ -315,6 +315,84 @@ sprints:
         points: 3
         status: "not_started"
         assigned_to: null
+  - sprint_number: 11
+    start_date: "2027-04-19"
+    end_date: "2027-05-02"
+    capacity_points: 24
+    committed_points: 22
+    completed_points: 0
+    status: "not_started"
+    goal: "Social en démonstration (ADR-008) : domaine, service simulé, J'y vais, écran Amis"
+    stories:
+      - story_id: "STORY-067"
+        title: "Domaine du social et interface"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-068"
+        title: "Service simulé : J'y vais et participants"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-069"
+        title: "Service simulé : profil, amis, blocage"
+        points: 5
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-070"
+        title: "Service simulé : invitations et événements"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-071"
+        title: "J'y vais sur la fiche et dans Mes festivals"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-072"
+        title: "Profil social et écran Amis"
+        points: 5
+        status: "not_started"
+        assigned_to: null
+  - sprint_number: 12
+    start_date: "2027-05-03"
+    end_date: "2027-05-16"
+    capacity_points: 24
+    committed_points: 19
+    completed_points: 0
+    status: "not_started"
+    goal: "Social en démonstration (ADR-008) : ajouter un ami, participants, invitations, notifications"
+    stories:
+      - story_id: "STORY-073"
+        title: "Ajouter un ami par pseudo et par numéro"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-074"
+        title: "Ajouter un ami par lien et QR code"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-075"
+        title: "Amis qui y vont et participants"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-076"
+        title: "Invitations"
+        points: 5
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-077"
+        title: "Notifications du social (locales)"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-078"
+        title: "Social : export, suppression, confidentialité"
+        points: 2
+        status: "not_started"
+        assigned_to: null
 
 velocity:
   sprint_1: null
@@ -327,6 +405,8 @@ velocity:
   sprint_8: null
   sprint_9: null
   sprint_10: null
+  sprint_11: null
+  sprint_12: null
   rolling_average: null
 
 team:

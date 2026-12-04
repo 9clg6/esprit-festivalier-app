@@ -1,0 +1,156 @@
+[
+  {
+    "id": "demo-user-01",
+    "pseudo": "lea_rock",
+    "displayName": "Léa",
+    "friendCode": "DEMO0001",
+    "phone": "+33639981000",
+    "festivals": [
+      "hellfest",
+      "vieilles-charrues"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-02",
+    "pseudo": "tom.metal",
+    "displayName": "Tom",
+    "friendCode": "DEMO0002",
+    "phone": "+33639981001",
+    "festivals": [
+      "vieilles-charrues",
+      "francofolies"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-03",
+    "pseudo": "camille_fest",
+    "displayName": "Camille",
+    "friendCode": "DEMO0003",
+    "phone": "+33639981002",
+    "festivals": [
+      "eurockeennes",
+      "hellfest"
+    ],
+    "acceptsRequests": false,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-04",
+    "pseudo": "noah.beats",
+    "displayName": "Noah",
+    "friendCode": "DEMO0004",
+    "phone": "+33639981003",
+    "festivals": [
+      "francofolies",
+      "eurockeennes"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": false
+  },
+  {
+    "id": "demo-user-05",
+    "pseudo": "manon_live",
+    "displayName": "Manon",
+    "friendCode": "DEMO0005",
+    "phone": "+33639981004",
+    "festivals": [
+      "trans-musicales"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-06",
+    "pseudo": "hugo.mosh",
+    "displayName": "Hugo",
+    "friendCode": "DEMO0006",
+    "phone": "+33639981005",
+    "festivals": [
+      "hellfest",
+      "vieilles-charrues"
+    ],
+    "acceptsRequests": false,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-07",
+    "pseudo": "jade_sound",
+    "displayName": "Jade",
+    "friendCode": "DEMO0007",
+    "phone": "+33639981006",
+    "festivals": [
+      "vieilles-charrues",
+      "francofolies"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-08",
+    "pseudo": "lucas.amp",
+    "displayName": "Lucas",
+    "friendCode": "DEMO0008",
+    "phone": "+33639981007",
+    "festivals": [
+      "eurockeennes",
+      "hellfest"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": false
+  },
+  {
+    "id": "demo-user-09",
+    "pseudo": "sarah_stage",
+    "displayName": "Sarah",
+    "friendCode": "DEMO0009",
+    "phone": "+33639981008",
+    "festivals": [
+      "francofolies",
+      "eurockeennes"
+    ],
+    "acceptsRequests": false,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-10",
+    "pseudo": "paul.pit",
+    "displayName": "Paul",
+    "friendCode": "DEMO0010",
+    "phone": "+33639981009",
+    "festivals": [
+      "trans-musicales"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-11",
+    "pseudo": "ines_vibes",
+    "displayName": "Inès",
+    "friendCode": "DEMO0011",
+    "phone": "+33639981010",
+    "festivals": [
+      "hellfest",
+      "vieilles-charrues"
+    ],
+    "acceptsRequests": true,
+    "acceptsInvitations": true
+  },
+  {
+    "id": "demo-user-12",
+    "pseudo": "theo.riff",
+    "displayName": "Théo",
+    "friendCode": "DEMO0012",
+    "phone": "+33639981011",
+    "festivals": [
+      "vieilles-charrues",
+      "francofolies"
+    ],
+    "acceptsRequests": false,
+    "acceptsInvitations": false
+  }
+]
