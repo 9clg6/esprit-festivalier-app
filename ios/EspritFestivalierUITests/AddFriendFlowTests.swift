@@ -1,7 +1,8 @@
 import XCTest
 
 /// STORY-073, E19 « Ajouter un ami » (written, not run: e2e run nightly; the screen does not exist yet).
-/// Path: `-openFriends YES` opens E18; « Ajouter un ami » (the « ＋ » of E18) opens E19; segment « Pseudo »; typing 3
+/// Path: `-initialTab friends` (the « Amis » tab of PR #37: runs after the rebase on it); « Ajouter un ami »
+/// (the « ＋ ») opens E19; segment « Pseudo »; typing 3
 /// characters lists the people whose pseudo starts that way, each row with its state. Léa (`lea_rock`) is a friend of
 /// the demo scenario, so her row says « Amis »; « Retrouver mes contacts » is a button, never started on its own.
 @MainActor
@@ -13,8 +14,7 @@ final class AddFriendFlowTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
-            "-hasSeenWelcome", "YES", "-initialTab", "profile", "-seedSession", "apple", "-seedProfile", "clem",
-            "-openFriends", "YES"
+            "-hasSeenWelcome", "YES", "-initialTab", "friends", "-seedSession", "apple", "-seedProfile", "clem"
         ]
         app.launch()
     }

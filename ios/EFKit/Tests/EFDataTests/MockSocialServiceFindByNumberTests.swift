@@ -4,58 +4,47 @@ import EFDomain
 import EFData
 
 // STORY-073, service level. Need: FR-041 (search at 3 characters, 20 results, blocked never shown, « On peut me
-// trouver par mon pseudo »), FR-042 (one answer per number, only if the person chose to be found by number),
+// trouver par mon pseudo »), FR-042 (a number reaches only someone who chose to be found by number; the app never
+// says whether a number is registered),
 // « Retrouver mes contacts » (compare a list of numbers with people findable by number; nothing kept; nobody asked).
 // Assumed API and data: see AddFriendSupport.swift.
 
 @Suite struct MockSocialServiceFindByNumberTests {
-    // MARK: One number
+    // MARK: One number (FR-042: the request leaves, the answer never tells who is registered)
 
-    @Test func aNumberOfSomeoneFindableGivesThatPerson() async throws {
+    @Test func aNumberOfSomeoneFindableSendsThemTheRequest() async throws {
         let (device, _) = try await deviceWithProfile()
         let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
 
-        let found = try await device.service.person(phone: other.number)
+        try await device.service.requestFriend(.phone(other.number))
 
-        #expect(found?.profile.id == other.id)
-        #expect(found?.relation == Relation.none)
+        #expect(try await isRequested(other.id, on: device))
     }
 
-    @Test func aNumberNobodyHasGivesNobody() async throws {
+    @Test func aNumberNobodyHasAnswersWithoutErrorAndSendsNothing() async throws {
         let (device, _) = try await deviceWithProfile()
         let unknown = try #require(PhoneNumber("06 39 98 99 99"))
 
-        #expect(try await device.service.person(phone: unknown) == nil)
+        try await device.service.requestFriend(.phone(unknown))
+
+        #expect(try await device.service.requests().sent.isEmpty)
     }
 
-    @Test func someoneWhoCannotBeFoundByNumberGivesTheSameAnswerAsAnUnknownNumber() async throws {
+    @Test func someoneWhoCannotBeFoundByNumberAnswersLikeAnUnknownNumber() async throws {
         let (device, _) = try await deviceWithProfile()
         let hidden = try #require(try await unknownPeople(of: device).first { !$0.byPhone })
 
-        #expect(try await device.service.person(phone: hidden.number) == nil)
+        try await device.service.requestFriend(.phone(hidden.number))
+
+        #expect(try await isRequested(hidden.id, on: device) == false)
     }
 
-    @Test func aBlockedPersonIsNotFoundByNumber() async throws {
+    @Test func aBlockedPersonIsNotAskedByNumber() async throws {
         let (device, _) = try await deviceWithProfile()
         let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
         try await device.service.setBlocked(true, other.id)
 
-        #expect(try await device.service.person(phone: other.number) == nil)
-    }
-
-    @Test func aFriendFoundByNumberShowsAsFriend() async throws {
-        let (device, _) = try await deviceWithProfile()
-        let friendID = try #require(try await device.service.friends().first).profile.id
-        let friend = try #require(try demoFindability().first { $0.id == friendID && $0.byPhone })
-
-        #expect(try await device.service.person(phone: friend.number)?.relation == .friend)
-    }
-
-    @Test func lookingAtANumberSendsNoRequest() async throws {
-        let (device, _) = try await deviceWithProfile()
-        let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
-
-        _ = try await device.service.person(phone: other.number)
+        try await device.service.requestFriend(.phone(other.number))
 
         #expect(try await isRequested(other.id, on: device) == false)
     }
@@ -64,7 +53,7 @@ import EFData
         let device = signedOutDevice()
         let number = try #require(PhoneNumber("06 39 98 10 00"))
 
-        #expect(await socialError { try await device.service.person(phone: number) } == .signedOut)
+        #expect(await socialError { try await device.service.requestFriend(.phone(number)) } == .signedOut)
     }
 
     // MARK: Many numbers (« Retrouver mes contacts »)
@@ -113,7 +102,7 @@ import EFData
         let people = try await unknownPeople(of: device).filter(\.byPhone)
         let unknown = try #require(PhoneNumber("06 39 98 99 99"))
         _ = try await device.service.matchNumbers(people.map(\.number) + [unknown])
-        _ = try await device.service.person(phone: unknown)
+        try await device.service.requestFriend(.phone(unknown))
 
         let kept = everythingKept(in: device)
         #expect(!kept.contains("99 99") && !kept.contains("+33639989999"))
@@ -141,7 +130,9 @@ import EFData
         let (device, _) = try await deviceWithProfile()
         let person = try #require(try await unknownPeople(of: device).first { !$0.byPseudo && $0.byPhone })
 
-        #expect(try await device.service.person(phone: person.number)?.profile.id == person.id)
+        try await device.service.requestFriend(.phone(person.number))
+
+        #expect(try await isRequested(person.id, on: device))
     }
 
     @Test func notBeingFoundByNumberDoesNotHideFromThePseudo() async throws {

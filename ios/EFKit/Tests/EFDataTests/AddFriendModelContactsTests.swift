@@ -5,7 +5,7 @@ import EFData
 
 // STORY-073, « Retrouver mes contacts » (decision of Clément, 2026-12-04; Apple 5.1.2).
 // Need: with the user's Contacts permission (opt-in, an explicit button, never on launch) the app compares the numbers
-// of the address book with people who allow being found by number, and lists the matches with « Ajouter ».
+// of the address book with people who allow being found by number, and lists the matches with « Demander ».
 // No contact base is kept (only numbers go to the matching call, nothing stored), nobody is messaged automatically,
 // no « tout ajouter ». Permission states: not asked, denied (explain + Réglages), limited (iOS 18), no match.
 // Assumed API (AddFriendModel, with ContactsSource and ContactsAccess of AddFriendSupport.swift):
@@ -19,7 +19,8 @@ import EFData
 //   public func findContacts() async                      // « Retrouver mes contacts »: asks only if .notDetermined,
 //                                                         // then reads the numbers, drops the invalid and the doubles,
 //                                                         // sends the E.164 numbers once to `matchNumbers`
-// `add(_:)` is the one of the pseudo segment and also updates the rows listed here. There is no add-all method.
+//   public func addContact(_ person: Person) async       // sends `.contact(id)`, the row shows « Demande envoyée »
+// There is no add-all method.
 
 @MainActor
 @Suite struct AddFriendModelContactsTests {
@@ -199,6 +200,14 @@ import EFData
         #expect(try await device.service.friends().map(\.profile.id) == friendsBefore)
     }
 
+    @Test func aContactRequestIsRefusedForSomeoneWhoCannotBeFoundByNumber() async throws {
+        let (device, _) = try await deviceWithProfile()
+        let hidden = try #require(try await unknownPeople(of: device).first { !$0.byPhone })
+
+        #expect(await socialError { try await device.service.requestFriend(.contact(hidden.id)) } == .unknownCode)
+        #expect(try await device.service.requests().sent.isEmpty)
+    }
+
     @Test func addingOneMatchRequestsThatPersonOnly() async throws {
         let (device, _) = try await deviceWithProfile()
         let people = try await unknownPeople(of: device).filter(\.byPhone)
@@ -208,7 +217,7 @@ import EFData
         await model.findContacts()
         let chosen = try #require(rows(model).first).person
 
-        await model.add(chosen)
+        await model.addContact(chosen)
 
         #expect(try await device.service.requests().sent.map(\.profile.id) == [chosen.profile.id])
         #expect(rows(model).first?.state == .requestSent)

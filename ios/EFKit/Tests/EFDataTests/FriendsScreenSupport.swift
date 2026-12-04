@@ -68,10 +68,6 @@ struct SwitchableService: SocialService {
     }
     func person(code: String) async throws -> Person { try network.check(); return try await base.person(code: code) }
     // STORY-073
-    func person(phone: PhoneNumber) async throws -> Person? {
-        try network.check()
-        return try await base.person(phone: phone)
-    }
     func matchNumbers(_ numbers: [PhoneNumber]) async throws -> [Person] {
         try network.check()
         network.recordMatching(numbers)

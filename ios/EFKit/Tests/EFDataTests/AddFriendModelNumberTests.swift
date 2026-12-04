@@ -4,91 +4,80 @@ import EFDomain
 import EFData
 
 // STORY-073, E19 segment « Numéro » (PRD FR-042; UX E19). Need: I type a number, or the iOS contact picker hands me
-// one (CNContactPicker: the app gets that number only, no contacts permission); one answer: the matching person if
-// they chose to be found by number, else « Personne avec ce numéro »; French (`06…`, spaces, dots) and international
-// numbers are normalised first; offline: « Pas de réseau. Réessaie plus tard. ».
-// The picker is UI: it calls the same `lookUp(number:)` with the string it picked, and never touches `ContactsSource`.
-// Assumed API (AddFriendModel, see AddFriendModelPseudoTests.swift for RowState, Row, add, message):
-//   public enum NumberSearch: Equatable { case idle, invalid, found(Row), nobody, offline, failed }
-//   public private(set) var numberSearch: NumberSearch
-//   public static let nobodyWithThisNumber = "Personne avec ce numéro"   // what the screen says for .nobody
-//   public func lookUp(number text: String) async   // text not a number: .invalid, nothing is asked of the service
+// one (CNContactPicker: the app gets that number only, no contacts permission); « Demander en ami » sends the
+// request to that number, and the answer is ALWAYS « Si ce numéro a un compte, ta demande est partie. » : the app
+// never says whether a number is registered, findable or blocked, and shows no person. French (`06…`, spaces, dots,
+// dashes) and international numbers are normalised first; invalid input asks nothing; offline is refused.
+// The picker is UI: it calls the same method with the string it picked, and never touches `ContactsSource`.
+// Assumed API (AddFriendModel, see AddFriendModelPseudoTests.swift for `message`):
+//   public enum NumberRequest: Equatable { case idle, invalid, sent, offline, failed }
+//   public private(set) var numberRequest: NumberRequest
+//   public static let numberSentText = "Si ce numéro a un compte, ta demande est partie."
+//   public func requestFriend(number text: String) async   // `requestFriend(.phone(normalised))`
 
 @MainActor
 @Suite struct AddFriendModelNumberTests {
-    private func person(_ model: AddFriendModel) -> AddFriendModel.Row? {
-        if case .found(let row) = model.numberSearch { row } else { nil }
-    }
-
-    @Test func aTypedNumberOfSomeoneFindableAnswersWithThatPerson() async throws {
+    @Test func aTypedNumberSendsTheRequestAndGivesTheFixedAnswer() async throws {
         let (device, _) = try await deviceWithProfile()
         let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
         let (model, _, _) = addFriendModel(device)
 
-        await model.lookUp(number: other.localWriting)
+        await model.requestFriend(number: other.localWriting)
 
-        #expect(person(model)?.person.profile.id == other.id)
-        #expect(person(model)?.state == .add)
+        #expect(model.numberRequest == .sent)
+        #expect(AddFriendModel.numberSentText == "Si ce numéro a un compte, ta demande est partie.")
+        #expect(try await isRequested(other.id, on: device))
     }
 
-    @Test func theNumberIsNormalisedBeforeTheLookup() async throws {
+    @Test func theNumberIsNormalisedBeforeTheRequest() async throws {
         let (device, _) = try await deviceWithProfile()
         let target = try #require(try await unknownPeople(of: device).first { $0.byPhone })
         let local = target.localWriting
         let variants = [
-            "+33 " + local.dropFirst(),
-            local.replacingOccurrences(of: " ", with: "."), local.replacingOccurrences(of: " ", with: "-"),
-            " " + local.replacingOccurrences(of: " ", with: "") + " "
+            "+33 " + local.dropFirst(), local.replacingOccurrences(of: " ", with: "."),
+            local.replacingOccurrences(of: " ", with: "-"), " " + local.replacingOccurrences(of: " ", with: "") + " "
         ]
         for text in variants {
+            try await device.service.cancelRequest(to: target.id)
             let (model, _, _) = addFriendModel(device)
 
-            await model.lookUp(number: text)
+            await model.requestFriend(number: text)
 
-            #expect(person(model)?.person.profile.id == target.id, "\(text)")
+            #expect(try await isRequested(target.id, on: device), "\(text)")
         }
     }
 
-    @Test func aNumberNobodyHasAnswersNobody() async throws {
+    @Test func anUnknownNumberGivesTheSameAnswerAndSendsNothing() async throws {
         let (device, _) = try await deviceWithProfile()
         let (model, _, _) = addFriendModel(device)
 
-        await model.lookUp(number: "06 39 98 99 99")
+        await model.requestFriend(number: "06 39 98 99 99")
 
-        #expect(model.numberSearch == .nobody)
-        #expect(AddFriendModel.nobodyWithThisNumber == "Personne avec ce numéro")
+        #expect(model.numberRequest == .sent)
+        #expect(try await device.service.requests().sent.isEmpty)
     }
 
-    @Test func someoneWhoChoseNotToBeFoundAnswersLikeNobody() async throws {
+    @Test func someoneWhoChoseNotToBeFoundGivesTheSameAnswerAndIsNotAsked() async throws {
         let (device, _) = try await deviceWithProfile()
         let hidden = try #require(try await unknownPeople(of: device).first { !$0.byPhone })
         let (model, _, _) = addFriendModel(device)
 
-        await model.lookUp(number: hidden.localWriting)
+        await model.requestFriend(number: hidden.localWriting)
 
-        #expect(model.numberSearch == .nobody)
+        #expect(model.numberRequest == .sent)
+        #expect(try await isRequested(hidden.id, on: device) == false)
     }
 
-    @Test func aBlockedPersonAnswersLikeNobody() async throws {
+    @Test func aBlockedPersonGivesTheSameAnswerAndIsNotAsked() async throws {
         let (device, _) = try await deviceWithProfile()
         let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
         try await device.service.setBlocked(true, other.id)
         let (model, _, _) = addFriendModel(device)
 
-        await model.lookUp(number: other.localWriting)
+        await model.requestFriend(number: other.localWriting)
 
-        #expect(model.numberSearch == .nobody)
-    }
-
-    @Test func aFriendFoundByNumberShowsAsFriend() async throws {
-        let (device, _) = try await deviceWithProfile()
-        let friendID = try #require(try await device.service.friends().first).profile.id
-        let friend = try #require(try demoFindability().first { $0.id == friendID && $0.byPhone })
-        let (model, _, _) = addFriendModel(device)
-
-        await model.lookUp(number: friend.localWriting)
-
-        #expect(person(model)?.state == .friend)
+        #expect(model.numberRequest == .sent)
+        #expect(try await isRequested(other.id, on: device) == false)
     }
 
     @Test(arguments: ["", "abc", "06 12", "612345678"])
@@ -97,51 +86,29 @@ import EFData
         let (model, network, _) = addFriendModel(device)
         network.isOffline = true   // would answer .offline if the service were asked
 
-        await model.lookUp(number: text)
+        await model.requestFriend(number: text)
 
-        #expect(model.numberSearch == .invalid)
+        #expect(model.numberRequest == .invalid)
     }
 
-    @Test func offlineTheAnswerIsTheNetworkMessage() async throws {
+    @Test func offlineTheRequestIsRefusedWithTheNetworkMessage() async throws {
         let (device, _) = try await deviceWithProfile()
+        let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
         let (model, network, _) = addFriendModel(device)
         network.isOffline = true
 
-        await model.lookUp(number: "06 39 98 10 00")
+        await model.requestFriend(number: other.localWriting)
 
-        #expect(model.numberSearch == .offline)
+        #expect(model.numberRequest == .offline)
         #expect(model.message == offlineText)
-    }
-
-    @Test func aNewLookupReplacesTheLastAnswer() async throws {
-        let (device, _) = try await deviceWithProfile()
-        let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
-        let (model, _, _) = addFriendModel(device)
-        await model.lookUp(number: other.localWriting)
-
-        await model.lookUp(number: "06 39 98 99 99")
-
-        #expect(model.numberSearch == .nobody)
-    }
-
-    @Test func addingThePersonFoundSendsTheRequestOnlyToThem() async throws {
-        let (device, _) = try await deviceWithProfile()
-        let other = try #require(try await unknownPeople(of: device).first { $0.byPhone })
-        let (model, _, _) = addFriendModel(device)
-        await model.lookUp(number: other.localWriting)
-        let found = try #require(person(model)).person
-
-        await model.add(found)
-
-        #expect(person(model)?.state == .requestSent)
-        #expect(try await device.service.requests().sent.map(\.profile.id) == [other.id])
+        #expect(try await isRequested(other.id, on: device) == false)
     }
 
     @Test func theContactPickerNeverReadsTheAddressBook() async throws {
         let (device, _) = try await deviceWithProfile()
         let (model, _, contacts) = addFriendModel(device, contacts: FakeContacts(status: .notDetermined))
 
-        await model.lookUp(number: "06 39 98 10 00")
+        await model.requestFriend(number: "06 39 98 10 00")
 
         #expect(contacts.requestCount == 0 && contacts.readCount == 0)
     }

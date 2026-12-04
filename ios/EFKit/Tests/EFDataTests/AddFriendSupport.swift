@@ -9,10 +9,13 @@ import EFData
 // messaged, no « tout ajouter »).
 //
 // Assumed API, EFDomain:
-//   SocialService gains two methods (the mock first, STORY-068 style):
-//     func person(phone: PhoneNumber) async throws -> Person?          // nil: nobody who can be found by number
+//   SocialService gains one method (the mock first, STORY-068 style):
 //     func matchNumbers(_ numbers: [PhoneNumber]) async throws -> [Person]   // people findable by number, file order
-//   Both: signed out -> .signedOut, offline -> .offline; neither stores anything nor sends a request.
+//     signed out -> .signedOut, offline -> .offline; stores nothing, sends no request.
+//   FriendTarget gains `case contact(SocialProfile.ID)`: a request from « Retrouver mes contacts ». The mock refuses
+//     (.unknownCode) anybody who is not findable by number or is hidden by a block.
+//   `requestFriend(.phone)` of the mock now sends the request only to someone findable by number and not blocked;
+//     for everybody else it still returns silently, like for an unknown number (ADR-008 rule 13).
 // Assumed API, EFData:
 //   public enum ContactsAccess: Sendable, Equatable { case notDetermined, denied, restricted, limited, authorized }
 //   public protocol ContactsSource: Sendable {

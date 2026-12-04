@@ -5,19 +5,19 @@ import EFData
 
 // STORY-073, E19 segment « Pseudo » (PRD FR-041; UX E19; Clément's wording of 2026-12-04).
 // Need: the search starts at 3 characters; each row shows its state: « Amis », « Demande envoyée », « T'a demandé »,
-// « Ajouter »; a blocked person and I never show; no result: « Aucun résultat »; offline: « Pas de réseau. Réessaie
-// plus tard. » (UX E19 says « Demander » where Clément says « Ajouter »: the label follows Clément, see report).
+// « Demander »; a blocked person and I never show; no result: « Aucun résultat »; offline: « Pas de réseau. Réessaie
+// plus tard. » (UX E19 says « Demander » where Clément says « Demander »: the label follows Clément, see report).
 // Assumed API (EFData; helpers in AddFriendSupport.swift):
 //   @MainActor @Observable public final class AddFriendModel {
 //     public init(service: any SocialService, contacts: any ContactsSource, isDemo: Bool)
 //     public enum RowState: Equatable { case add, requestSent, friend, requestedYou
-//         public var label: String }               // « Ajouter », « Demande envoyée », « Amis », « T'a demandé »
+//         public var label: String }               // « Demander », « Demande envoyée », « Amis », « T'a demandé »
 //     public struct Row: Equatable { public let person: Person; public let state: RowState }
 //     public enum PseudoSearch: Equatable { case idle, results([Row]), empty(query: String), offline, failed }
 //     public private(set) var pseudoSearch: PseudoSearch
 //     public private(set) var message: String?     // offline text, or the failure of an action
 //     public func search(pseudo text: String) async // trims, drops a leading « @ », folds case; < 3 characters: .idle
-//     public func add(_ person: Person) async       // « Ajouter »: sends the request, the row shows « Demande envoyée »
+//     public func add(_ person: Person) async       // « Demander »: sends the request, the row shows « Demande envoyée »
 //   }
 
 @MainActor
@@ -73,7 +73,7 @@ import EFData
 
         let row = try #require(rows(model).first { $0.person.profile.id == other.id })
         #expect(row.state == .add)
-        #expect(row.state.label == "Ajouter")
+        #expect(row.state.label == "Demander")
     }
 
     @Test func aFriendShowsAsFriend() async throws {
@@ -176,7 +176,7 @@ import EFData
         #expect(model.message == nil)
     }
 
-    // MARK: « Ajouter »
+    // MARK: « Demander »
 
     @Test func addingSendsTheRequestAndTheRowShowsRequestSent() async throws {
         let (device, _) = try await deviceWithProfile()
