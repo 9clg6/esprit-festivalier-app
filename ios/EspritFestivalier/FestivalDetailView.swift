@@ -100,7 +100,16 @@ struct FestivalDetailView: View {
                 FavoriteButton(isFavorite: favorites.contains(id)) { favorites.toggle(id) }
             }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            #if DEBUG
+            // Debug builds only: `-openInvite YES` opens E21 on this festival (screenshots).
+            if UserDefaults.standard.bool(forKey: "openInvite"), case .loaded(let detail, _) = model.state {
+                await social.load()
+                if social.canInvite(to: detail.festival) { inviting = InviteTarget(festival: detail.festival) }
+            }
+            #endif
+        }
         // Again once the account is known: the friends who go come with it.
         .task(id: account.session?.userId) {
             await social.load()

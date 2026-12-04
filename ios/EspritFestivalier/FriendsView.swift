@@ -57,7 +57,7 @@ struct FriendsView: View {
     }
 
     #if DEBUG
-    /// Debug builds only: `-openProfileForm YES`, `-openPerson friend|request|stranger` (screenshots).
+    /// Debug builds only: `-openProfileForm YES`, `-openPerson friend|request|stranger` (`-openPersonId`), screenshots.
     private func openDebugSheets() {
         guard !openedDebugSheets else { return }
         openedDebugSheets = true
@@ -65,7 +65,9 @@ struct FriendsView: View {
         if defaults.bool(forKey: "openProfileForm") { showsProfileForm = true }
         switch defaults.string(forKey: "openPerson") {
         case "friend":
-            opened = model.friends.first.map { OpenedPerson(person: Person(profile: $0.profile, relation: .friend)) }
+            let wanted = defaults.string(forKey: "openPersonId")
+            let friend = model.friends.first { $0.profile.id == wanted } ?? model.friends.first
+            opened = friend.map { OpenedPerson(person: Person(profile: $0.profile, relation: .friend)) }
         case "request":
             opened = model.requests.first.map {
                 OpenedPerson(person: Person(profile: $0.from, relation: .requestReceived))
