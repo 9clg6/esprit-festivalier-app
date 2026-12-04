@@ -59,9 +59,10 @@ final class FestivalsMapFlowTests: XCTestCase {
             format: "(label MATCHES '.+, .*[0-9].*' AND NOT label BEGINSWITH 'Carte') OR label CONTAINS %@", zoom
         ))
         for _ in 0..<5 {
-            // A marker also exposes its glyph (30 x 30, label repeated): only the marker itself (35 high) or a cluster.
+            // MapKit labels (VKPointFeature) repeat the pins; each marker is also exposed twice, same label.
+            var seen = Set<String>()
             let all = marks.allElementsBoundByIndex.filter {
-                $0.isHittable && ($0.label.contains(zoom) || ($0.frame.height > 32 && $0.frame.width < 90))
+                $0.isHittable && $0.identifier != "VKPointFeature" && seen.insert($0.label).inserted
             }
             let alone = all.first { pin in
                 !pin.label.contains(zoom)

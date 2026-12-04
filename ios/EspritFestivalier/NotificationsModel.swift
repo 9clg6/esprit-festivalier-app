@@ -158,7 +158,7 @@ final class NotificationsModel {
     static func status() async -> UNAuthorizationStatus {
         // Only the status crosses the callback: older SDKs do not mark the settings Sendable.
         await withCheckedContinuation { done in
-            UNUserNotificationCenter.current().getNotificationSettings {
+            UNUserNotificationCenter.current().getNotificationSettings { @Sendable in
                 done.resume(returning: $0.authorizationStatus)
             }
         }

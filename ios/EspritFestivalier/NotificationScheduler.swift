@@ -23,7 +23,7 @@ struct NotificationScheduler {
         let favoritePrefix = FestivalReminders.identifierPrefix
         // Only the identifiers cross the callback: older SDKs do not mark the requests Sendable.
         let pending = await withCheckedContinuation { done in
-            center.getPendingNotificationRequests { done.resume(returning: $0.map(\.identifier)) }
+            center.getPendingNotificationRequests { @Sendable in done.resume(returning: $0.map(\.identifier)) }
         }.filter { $0.hasPrefix(concertPrefix) || $0.hasPrefix(favoritePrefix) }
         let kept = Set(pending.filter { id in
             if id.hasPrefix(concertPrefix) {
