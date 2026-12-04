@@ -683,7 +683,7 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Priorité :** Must (démonstration) ; service réel avec le serveur
 
-**Description :** depuis un festival où il va, l'utilisateur invite un ou plusieurs amis. L'ami lit « Léa t'invite au Hellfest » et peut répondre « J'y vais ! ».
+**Description :** depuis un festival où il va, l'utilisateur invite un ou plusieurs amis. L'ami lit « Léa t'invite : Hellfest » et peut répondre « J'y vais ! ».
 
 **Critères d'acceptation :**
 - [ ] On n'invite que ses amis, et seulement à un festival où l'on va soi-même et qui n'est pas terminé.
@@ -1032,7 +1032,7 @@ Les stories détaillées viendront au sprint planning. Exemples par epic :
 1. **Choisir un festival :** Accueil → Festivals (filtre « ce week-end », « 100 km », « électro ») → Carte → Fiche → Favori → Billets (billetterie externe).
 2. **Vivre le jour J :** Notification J-1 → Fiche favorite (hors ligne) → Timetable → cocher 5 concerts → conflit signalé → rappel 15 min avant chaque concert.
 3. **Suivre l'actu :** Notification « Nouvelle programmation » → Programmation → Artiste → Festivals de l'artiste → Favori.
-4. **Y aller entre amis :** Fiche → « J'y vais ! » → « Léa et Karim y vont · 128 y vont » → « Inviter des amis » → l'ami reçoit « Clément t'invite au Hellfest » → « J'y vais ! ».
+4. **Y aller entre amis :** Fiche → « J'y vais ! » → « Léa et Karim y vont · 128 y vont » → « Inviter des amis » → l'ami reçoit « Clément t'invite : Hellfest » → « J'y vais ! ».
 
 ---
 

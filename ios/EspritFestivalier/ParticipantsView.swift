@@ -18,9 +18,14 @@ struct ParticipantsView: View {
     @State private var showsSignIn = false
     @State private var showsProfileForm = false
     @State private var loadedAt: Date?
+    @State private var festival: Festival?
+    @State private var inviting: InviteTarget?
+
+    private let festivalID: Festival.ID
 
     init(festival: Festival.ID, environment: AppEnvironment) {
         self.environment = environment
+        festivalID = festival
         _model = State(initialValue: ParticipantsModel(
             service: environment.socialService, festival: festival, isDemo: environment.isDemo))
     }
@@ -34,6 +39,8 @@ struct ParticipantsView: View {
                 if model.isOffline, let loadedAt { OfflineBanner(cachedAt: loadedAt) }
             }
             .task(id: "\(scenePhase)\(account.session?.userId ?? "")") { await refresh() }
+            .task { festival = try? await environment.festivals.festival(id: festivalID).festival }
+            .inviteSheet($inviting, environment: environment)
             .sheet(item: $opened) { item in
                 PersonSheetView(person: Person(profile: item.profile, relation: .friend), environment: environment)
             }
@@ -79,6 +86,12 @@ struct ParticipantsView: View {
         List {
             Section {
                 summary.listRowBackground(Color.clear)
+            }
+            if model.canInvite, let festival, festival.endDate >= appNow() {
+                Section {
+                    SecondaryButton("Inviter des amis") { inviting = InviteTarget(festival: festival) }
+                        .listRowBackground(Color.clear)
+                }
             }
             if let message = model.emptyMessage { Section { emptyRow(message) } }
             if let title = model.friendsTitle {

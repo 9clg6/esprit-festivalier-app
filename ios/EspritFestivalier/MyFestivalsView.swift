@@ -12,6 +12,8 @@ struct MyFestivalsView: View {
 
     @Environment(FavoritesModel.self) private var favorites
     @Environment(SocialModel.self) private var social
+    @Environment(InvitationsModel.self) private var invitations
+    @State private var invitationsLoadedAt: Date?
     @State private var load = Load.loading
     @State private var path = Self.initialPath
     private let environment: AppEnvironment
@@ -58,6 +60,8 @@ struct MyFestivalsView: View {
     }
 
     private func refresh() async {
+        await invitations.load()
+        if !invitations.isOffline { invitationsLoadedAt = appNow() }
         do {
             let festivals = try await environment.myFestivals()
             load = .loaded(festivals)
@@ -72,7 +76,29 @@ struct MyFestivalsView: View {
         }
     }
 
+    /// The invitations I received, one card per festival, even without any favorite (FR-044).
+    @ViewBuilder private var invitationCards: some View {
+        if invitations.isOffline, !invitations.cards.isEmpty, let invitationsLoadedAt {
+            OfflineBanner(cachedAt: invitationsLoadedAt).clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+        ForEach(invitations.cards) { card in
+            InvitationCard(
+                names: card.inviters.map(\.displayName), festival: card.festival.name,
+                dates: FestivalDates.text(from: card.festival.startDate, to: card.festival.endDate),
+                open: { path.append(.festival(card.festival.id)) },
+                accept: { Task { await invitations.accept(card) } },
+                decline: { Task { await invitations.decline(card) } })
+        }
+        if let message = invitations.message {
+            Text(message)
+                .efText(.bodySecondary)
+                .foregroundStyle(EFTextColor.ink.color)
+                .onAppear { AccessibilityNotification.Announcement(message).post() }
+        }
+    }
+
     @ViewBuilder private func content(now: Date) -> some View {
+        invitationCards
         switch load {
         case .loading:
             ForEach(0..<3, id: \.self) { _ in SkeletonBlock(cornerRadius: 16).frame(height: 88) }

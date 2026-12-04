@@ -18,6 +18,7 @@ public final class SocialModel {
     private let favorites: any FavoriteSetting
     private let now: () -> Date
     private var going: Set<Festival.ID> = []
+    private var hasProfile = false
     private var participants: [Festival.ID: Participants] = [:]
 
     public init(service: any SocialService, favorites: any FavoriteSetting, now: @escaping () -> Date) {
@@ -29,6 +30,31 @@ public final class SocialModel {
     /// Keeps the last good state on error.
     public func load() async {
         if let entries = try? await service.going() { going = Set(entries.filter { !$0.deleted }.map(\.festivalId)) }
+        do {
+            hasProfile = try await service.me() != nil
+        } catch SocialError.signedOut {
+            hasProfile = false
+        } catch {
+            // Offline: the last known answer stands.
+        }
+    }
+
+    /// « Inviter » (E5): I go, I have a profile and the festival is not over.
+    public func canInvite(to festival: Festival) -> Bool {
+        hasProfile && isGoing(festival.id) && festival.endDate >= now()
+    }
+
+    /// E20: the festivals of `festivals` I can invite that friend to, by start date; [] when she is not my friend
+    /// or the service fails.
+    public func festivalsToInvite(_ friend: SocialProfile.ID, among festivals: [Festival]) async -> [Festival] {
+        guard hasProfile, let friends = try? await service.friends(),
+              friends.contains(where: { $0.profile.id == friend }),
+              let hers = try? await service.festivals(of: friend), let sent = try? await service.invitations().sent
+        else { return [] }
+        let invited = Set(sent.filter { $0.to.id == friend }.map(\.festivalId))
+        return festivals
+            .filter { isGoing($0.id) && $0.endDate >= now() && !hers.contains($0.id) && !invited.contains($0.id) }
+            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
     }
 
     public func isGoing(_ id: Festival.ID) -> Bool { going.contains(id) }

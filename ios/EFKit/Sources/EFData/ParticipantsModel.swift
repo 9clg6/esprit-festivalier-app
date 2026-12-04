@@ -25,6 +25,8 @@ public final class ParticipantsModel {
 
     /// The same words as the E5 block.
     public var totalText: String? { GoingBlock.text(total: total, isGoing: isGoing) }
+    /// « Inviter »: I go and have a profile.
+    public var canInvite: Bool { isGoing && (screen == .list || screen == .noFriends) }
     public var goingLine: String? { isGoing ? "Tu y vas ✓" : nil }
     public var friendsTitle: String? { friends.isEmpty ? nil : "Tes amis (\(friends.count))" }
 

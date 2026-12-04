@@ -49,15 +49,19 @@ struct FestivalDetailView: View {
     @Environment(FavoritesModel.self) private var favorites
     @Environment(SocialModel.self) private var social
     @Environment(AccountModel.self) private var account
+    @Environment(InvitationsModel.self) private var invitations
     @State private var model: FestivalDetailModel
+    @State private var inviting: InviteTarget?
     /// The offline copy of a favorite's image, shown instead of the network one.
     @State private var storedImage: UIImage?
 
     private let id: Festival.ID
     private let isDemo: Bool
+    private let environment: AppEnvironment
 
     init(id: Festival.ID, environment: AppEnvironment) {
         self.id = id
+        self.environment = environment
         isDemo = environment.isDemo
         _model = State(initialValue: FestivalDetailModel(
             id: id, festivals: environment.festivals, artists: environment.artists
@@ -80,7 +84,13 @@ struct FestivalDetailView: View {
                     detail: detail, lineup: lineup, isDemo: isDemo, storedImage: storedImage,
                     isAvailableOffline: favorites.offlineIDs.contains(id),
                     goingBlock: social.block(for: detail.festival),
-                    toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } }
+                    toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } },
+                    invitation: invitations.banner(for: id),
+                    answer: { [invitations] card, accepts in
+                        Task { if accepts { await invitations.accept(card) } else { await invitations.decline(card) } }
+                    },
+                    invite: social.canInvite(to: detail.festival)
+                        ? { inviting = InviteTarget(festival: detail.festival) } : nil
                 )
             }
         }
@@ -90,9 +100,26 @@ struct FestivalDetailView: View {
                 FavoriteButton(isFavorite: favorites.contains(id)) { favorites.toggle(id) }
             }
         }
-        .task { await model.load() }
+        .task {
+            await model.load()
+            #if DEBUG
+            // Debug builds only: `-openInvite YES` opens E21 on this festival (screenshots).
+            if UserDefaults.standard.bool(forKey: "openInvite"), case .loaded(let detail, _) = model.state {
+                // `-seedGoing` may still be running: ask again for a few seconds.
+                for _ in 0..<10 where inviting == nil {
+                    await social.load()
+                    if social.canInvite(to: detail.festival) { inviting = InviteTarget(festival: detail.festival) }
+                    try? await Task.sleep(for: .milliseconds(500))
+                }
+            }
+            #endif
+        }
         // Again once the account is known: the friends who go come with it.
-        .task(id: account.session?.userId) { await social.loadParticipants(of: id) }
+        .task(id: account.session?.userId) {
+            await social.load()
+            await social.loadParticipants(of: id)
+        }
+        .inviteSheet($inviting, environment: environment)
         .task(id: favorites.offlineIDs.contains(id)) {
             storedImage = await favorites.offlineImage(id).flatMap(UIImage.init(data:))
         }
@@ -127,6 +154,11 @@ private struct FestivalDetailContent: View {
     let isAvailableOffline: Bool
     let goingBlock: GoingBlock?
     let toggleGoing: () -> Void
+    /// Someone invites me here (FR-044): the banner above the block, `answer(card, true)` for « J'y vais ! ».
+    let invitation: InvitationCardContent?
+    let answer: (InvitationCardContent, Bool) -> Void
+    /// « Inviter des amis »: nil unless I go and have a profile.
+    let invite: (() -> Void)?
 
     private var festival: Festival { detail.festival }
 
@@ -137,6 +169,7 @@ private struct FestivalDetailContent: View {
                 VStack(alignment: .leading, spacing: 24) {
                     header
                     actions
+                    if let invitation { banner(invitation) }
                     if let goingBlock { goingSection(goingBlock) }
                     if !detail.performances.isEmpty {
                         NavigationLink(value: Route.timetable(festival.id)) {
@@ -267,8 +300,16 @@ private struct FestivalDetailContent: View {
     private func goingSection(_ block: GoingBlock) -> some View {
         section("Qui y va") {
             GoingButton(isGoing: block.isGoing, action: toggleGoing)
+            if let invite { SecondaryButton("Inviter des amis", action: invite) }
             GoingSummaryView(block: block, festival: festival.id)
         }
+    }
+
+    private func banner(_ card: InvitationCardContent) -> some View {
+        InvitationCard(
+            names: card.inviters.map(\.displayName), festival: festival.name,
+            dates: FestivalDates.text(from: festival.startDate, to: festival.endDate),
+            accept: { answer(card, true) }, decline: { answer(card, false) })
     }
 
     private func artistRow(_ artist: Artist) -> some View {
@@ -317,5 +358,6 @@ private struct FestivalDetailPreview: View {
         .environment(environment.favorites)
         .environment(environment.social)
         .environment(environment.account)
+        .environment(environment.invitations)
     }
 }

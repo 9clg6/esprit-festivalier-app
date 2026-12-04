@@ -54,6 +54,13 @@ final class AccountModel {
             // Debug builds only: `-seedProfile clem` gives the signed-in account a profile (screenshots).
             _ = try? await socialService.saveProfile(pseudo: pseudo, displayName: "Clément Guyon")
         }
+        // Debug builds only: `-seedGoing hellfest,x` and `-seedInvite demo-user-02:hellfest` (screenshots).
+        for id in UserDefaults.standard.string(forKey: "seedGoing")?.split(separator: ",") ?? [] {
+            try? await socialService.setGoing(true, festival: String(id))
+        }
+        if let invite = UserDefaults.standard.string(forKey: "seedInvite")?.split(separator: ":"), invite.count == 2 {
+            try? await socialService.invite([String(invite[0])], to: String(invite[1]))
+        }
         #endif
         removeExportFile()
         session = await auth.session
