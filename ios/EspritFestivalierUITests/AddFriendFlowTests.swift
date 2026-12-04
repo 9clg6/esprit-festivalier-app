@@ -1,0 +1,54 @@
+import XCTest
+
+/// STORY-073, E19 « Ajouter un ami » (written, not run: e2e run nightly; the screen does not exist yet).
+/// Path: `-openFriends YES` opens E18; « Ajouter un ami » (the « ＋ » of E18) opens E19; segment « Pseudo »; typing 3
+/// characters lists the people whose pseudo starts that way, each row with its state. Léa (`lea_rock`) is a friend of
+/// the demo scenario, so her row says « Amis »; « Retrouver mes contacts » is a button, never started on its own.
+@MainActor
+final class AddFriendFlowTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    // No setUp override: see FestivalsMapFlowTests (Swift 6.1 isolation).
+    private func launchApp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = [
+            "-hasSeenWelcome", "YES", "-initialTab", "profile", "-seedSession", "apple", "-seedProfile", "clem",
+            "-openFriends", "YES"
+        ]
+        app.launch()
+    }
+
+    private func openAddFriend() {
+        let add = app.buttons["Ajouter un ami"]
+        XCTAssertTrue(add.waitForExistence(timeout: 20), "« Ajouter un ami » on E18")
+        add.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertTrue(app.buttons["Pseudo"].waitForExistence(timeout: 10), "E19 segments")
+    }
+
+    func testThePseudoSearchStartsAtThreeCharactersAndShowsEachRowState() {
+        launchApp()
+        openAddFriend()
+        app.buttons["Pseudo"].tap()
+        let field = app.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "search field")
+
+        field.tap()
+        field.typeText("le")
+        XCTAssertFalse(app.staticTexts["Aucun résultat"].exists, "nothing is searched under 3 characters")
+        field.typeText("a")
+
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Léa'")).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 10), "Léa listed at 3 characters")
+        XCTAssertTrue(row.label.contains("Amis"), "her row shows she is already a friend")
+    }
+
+    func testTheAddressBookIsNotReadUntilTheButtonIsTapped() {
+        launchApp()
+        openAddFriend()
+        app.buttons["Numéro"].tap()
+
+        XCTAssertTrue(app.buttons["Retrouver mes contacts"].waitForExistence(timeout: 5), "explicit button")
+        XCTAssertFalse(app.alerts.firstMatch.exists, "no permission prompt before the tap")
+    }
+}

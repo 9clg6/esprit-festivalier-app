@@ -23,6 +23,11 @@ final class OfflineSwitch: @unchecked Sendable {
     }
 
     func check() throws { if isOffline { throw SocialError.offline } }
+
+    // STORY-073: what `matchNumbers` was called with, one entry per call, to check what leaves the device.
+    private var matchCalls: [[PhoneNumber]] = []
+    var numbersSentForMatching: [[PhoneNumber]] { lock.withLock { matchCalls } }
+    func recordMatching(_ numbers: [PhoneNumber]) { lock.withLock { matchCalls.append(numbers) } }
 }
 
 struct SwitchableService: SocialService {
@@ -62,6 +67,16 @@ struct SwitchableService: SocialService {
         return try await base.search(pseudoPrefix: pseudoPrefix)
     }
     func person(code: String) async throws -> Person { try network.check(); return try await base.person(code: code) }
+    // STORY-073
+    func person(phone: PhoneNumber) async throws -> Person? {
+        try network.check()
+        return try await base.person(phone: phone)
+    }
+    func matchNumbers(_ numbers: [PhoneNumber]) async throws -> [Person] {
+        try network.check()
+        network.recordMatching(numbers)
+        return try await base.matchNumbers(numbers)
+    }
     func requestFriend(_ target: FriendTarget) async throws { try network.check(); try await base.requestFriend(target) }
     func answer(request id: FriendRequest.ID, accept: Bool) async throws {
         try network.check()
