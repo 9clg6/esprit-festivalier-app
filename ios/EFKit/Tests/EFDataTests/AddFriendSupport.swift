@@ -117,10 +117,11 @@ func everythingKept(in device: Device) -> String {
 }
 
 @MainActor
-// swiftlint:disable:next large_tuple
 func addFriendModel(
     _ device: Device, contacts: FakeContacts = FakeContacts(), isDemo: Bool = true
-) -> (model: AddFriendModel, network: OfflineSwitch, contacts: FakeContacts) {
+) -> ( // swiftlint:disable:this large_tuple
+    model: AddFriendModel, network: OfflineSwitch, contacts: FakeContacts
+) {
     let (service, network) = switchable(device)
     return (AddFriendModel(service: service, contacts: contacts, isDemo: isDemo), network, contacts)
 }
