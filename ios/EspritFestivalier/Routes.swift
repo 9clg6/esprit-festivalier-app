@@ -2,7 +2,7 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E17, E18).
+/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E17).
 enum Route: Hashable {
     case festival(Festival.ID)
     case timetable(Festival.ID)
@@ -13,8 +13,6 @@ enum Route: Hashable {
     case author(AuthorRef)
     /// The Festivals tab's full map: it needs the list's model, so that stack supplies it to `routes`.
     case map
-    /// E18, from Profil.
-    case friends
     /// E17, from the « Qui y va » block of E5.
     case participants(Festival.ID)
 }
@@ -33,7 +31,6 @@ extension View {
             // A new identity per article: one ArticleView never shows another article's model.
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
             case .map: map()
-            case .friends: FriendsView(environment: environment)
             case .participants(let id): ParticipantsView(festival: id, environment: environment)
             case .author(let author):
                 AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
@@ -49,6 +46,8 @@ extension EnvironmentValues {
     @Entry var pushRoute: @MainActor @Sendable (Route) -> Void = { _ in }
     /// Opens the Articles tab on a section, back at its root: an article is shown in several tabs. Set by `RootView`.
     @Entry var showCategory: @MainActor @Sendable (Article.Category) -> Void = { _ in }
+    /// Opens the Amis tab (E18). Set by `RootView`; E21's « Ajouter un ami » uses it.
+    @Entry var showFriends: @MainActor @Sendable () -> Void = {}
 }
 
 /// Loads a value once, then shows it: skeletons while loading, "Réessayer" on failure.

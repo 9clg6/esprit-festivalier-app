@@ -49,6 +49,7 @@ struct MyFestivalsView: View {
             .background(EFColorToken.bg.color)
             .navigationTitle("Mes festivals")
             .routes(environment)
+            .profileButton(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
         .onChange(of: opened, initial: true) {

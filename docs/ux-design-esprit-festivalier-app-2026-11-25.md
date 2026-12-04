@@ -40,11 +40,13 @@ Barre d'onglets, 5 onglets :
 | Festivals | `magnifyingglass` | Liste et carte, filtres, recherche |
 | Mes festivals | `heart` | Favoris, prochain festival, ma timetable |
 | Articles | `newspaper` | Rubriques du site |
-| Profil | `person.crop.circle` | Compte, amis, notifications, confidentialité, à propos |
+| Amis | `person.2` | E18 : demandes, amis, demandes envoyées, personnes bloquées. Pastille : nombre de demandes en attente (cachée à 0) |
+
+**Profil n'est pas un onglet** (décision du 2026-12-04, STORY-084) : chaque racine d'onglet a, en haut à droite, un bouton `person.crop.circle` (VoiceOver : « Profil ») qui ouvre E12 en feuille (bouton « OK » pour la fermer). L'Accueil montre donc une barre de navigation en ligne : le logo au centre, le bouton à droite.
 
 Adresses du site routées dans l'app : `/festival/<slug>/` → fiche ; `/<slug>-<numéro>/` → article ; `/author/<slug>/` → auteur. Liens universels : plus tard (FR-034). Une notification ouvre l'écran concerné, avec le bon onglet sélectionné.
 
-Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Profil, fiche de la personne (E20). Le QR code porte ce lien.
+Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Amis, fiche de la personne (E20). Le QR code porte ce lien.
 
 ---
 
@@ -94,14 +96,14 @@ Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Profil, fiche 
 
 ### P5 : Activer les notifications
 
-**Entrée :** premier favori, ou Profil → Notifications.
+**Entrée :** premier favori, ou bouton Profil → Notifications.
 
 1. Feuille « Ne rate rien » : 3 lignes d'exemple (programmation, J-1, rappels de concerts) → « Activer » → demande iOS.
-2. Refus → la feuille ne revient pas d'elle-même ; Profil → Notifications montre « Désactivées dans Réglages » + bouton « Ouvrir Réglages ».
+2. Refus → la feuille ne revient pas d'elle-même ; bouton Profil → Notifications montre « Désactivées dans Réglages » + bouton « Ouvrir Réglages ».
 
 ### P6 : Créer un compte
 
-**Entrée :** Profil → « Se connecter », ou « Synchroniser mes favoris » (bandeau dans Mes festivals après 3 favoris).
+**Entrée :** bouton Profil → « Se connecter », ou « Synchroniser mes favoris » (bandeau dans Mes festivals après 3 favoris).
 
 1. Feuille Connexion → « Continuer avec Apple » → compte créé → favoris locaux envoyés.
 2. Ou « Continuer avec un e-mail » → saisie → code à 6 chiffres → connecté.
@@ -122,7 +124,7 @@ Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Profil, fiche 
 
 ### P8 : Devenir amis
 
-**Entrée :** Profil → Amis (E18), ou « Ajouter des amis » depuis une fiche.
+**Entrée :** onglet Amis (E18), ou « Ajouter des amis » depuis une fiche.
 
 1. Sans compte → Connexion (E13). Sans profil → Mon profil (E22) : pseudo, nom affiché → « Créer mon profil ».
 2. Amis → « ＋ » → Ajouter un ami (E19) : « Mon QR », « Pseudo » ou « Numéro ».
@@ -511,7 +513,7 @@ Placement : à la fin du texte, avant les mots-clés et le bloc auteur ; on réa
 
 ### E12 : Profil
 
-Sections : compte (connexion ou e-mail, « Se déconnecter », « Supprimer mon compte »), amis (ligne « Amis » → E18, avec le nombre de demandes en attente ; v1.2), notifications (par type, délai des rappels ; « Invitations » et « Amis »), confidentialité (position, mesure d'audience, « Exporter mes données » ; avec un profil : « On peut me trouver par mon pseudo », « On peut me trouver par mon numéro »), à propos (le média, rejoindre la rédaction, contact, licence, version).
+Feuille ouverte par le bouton « Profil » de chaque racine d'onglet (titre « Profil », bouton « OK »). Sections : compte (connexion ou e-mail, « Se déconnecter », « Supprimer mon compte »), notifications (par type, délai des rappels ; « Invitations » et « Amis »), confidentialité (position, mesure d'audience, « Exporter mes données » ; avec un profil : « On peut me trouver par mon pseudo », « On peut me trouver par mon numéro »), à propos (le média, rejoindre la rédaction, contact, licence, version).
 
 Le texte de « Supprimer mon compte » cite aussi le profil, les amis et les invitations (FR-047).
 
@@ -557,7 +559,7 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 
 ```
 ┌───────────────────────────────┐
-│ ‹ Profil    Amis            ＋ │  ＋ → E19
+│            Amis             ＋ │  ＋ → E19
 │ DEMANDES (1)                  │
 │ (M) Mano L.  @mano            │
 │     t'a trouvé par ton pseudo │  ou « ton numéro », « ton lien »
@@ -575,7 +577,7 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 └───────────────────────────────┘
 ```
 
-- **Entrée :** Profil → Amis ; notification d'une demande ; « Ajouter des amis » depuis E5.
+- **Racine de l'onglet Amis** (titre « Amis », bouton « Profil » en haut à droite). **Entrée :** onglet Amis ; notification d'une demande ; « Ajouter des amis » depuis E5.
 - Glisser un ami : « Retirer » (confirmation : « Retirer Léa de tes amis ? Cette personne ne sera pas prévenue. »).
 - « Refuser » retire la ligne sans rien dire à l'autre.
 - **Vides :** sans compte → « Retrouve tes amis en festival » + « Se connecter » (E13) ; sans profil → « Choisis un pseudo pour ajouter des amis » + « Créer mon profil » (E22) ; sans ami → « Ajoute tes amis pour voir qui va où » + « Ajouter un ami » (E19).
@@ -653,7 +655,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 
 - **Entrée :** « Inviter des amis » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord un menu de mes festivals à venir où je vais et où l'ami ne va pas ; le choix ouvre E21 avec l'ami déjà coché.
 - **Sortie :** feuille fermée + message court « Invitation envoyée ».
-- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ouvre E18 « Amis » tant que E19 n'existe pas, STORY-073) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ferme la feuille et ouvre l'onglet Amis, E18) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
 - **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
 
 ### E22 : Mon profil (feuille)

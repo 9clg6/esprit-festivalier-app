@@ -3,7 +3,7 @@ import EFDomain
 import SwiftUI
 
 enum AppTab: CaseIterable {
-    case home, festivals, mine, articles, profile
+    case home, festivals, mine, articles, friends
 
     var title: String {
         switch self {
@@ -11,7 +11,7 @@ enum AppTab: CaseIterable {
         case .festivals: "Festivals"
         case .mine: "Mes festivals"
         case .articles: "Articles"
-        case .profile: "Profil"
+        case .friends: "Amis"
         }
     }
 
@@ -21,7 +21,7 @@ enum AppTab: CaseIterable {
         case .festivals: "magnifyingglass"
         case .mine: "heart"
         case .articles: "newspaper"
-        case .profile: "person.crop.circle"
+        case .friends: "person.2"
         }
     }
 }
@@ -32,7 +32,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(PicksModel.leadKey) private var lead = ReminderLead.default.rawValue
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
-    // ponytail: `-initialTab festivals` launch argument lets simulator runs start on any tab.
+    // ponytail: `-initialTab festivals|friends` launch argument lets simulator runs start on any tab.
     @State private var tab = AppTab.allCases.first {
         "\($0)" == UserDefaults.standard.string(forKey: "initialTab")
     } ?? .home
@@ -157,14 +157,18 @@ struct RootView: View {
             ForEach(AppTab.allCases, id: \.self) { tab in
                 content(for: tab)
                     .tabItem { Label(tab.title, systemImage: tab.symbol) }
+                    .badge(tab == .friends ? environment.friends.pendingRequestCount : 0)
                     .tag(tab)
             }
         }
         .tint(EFColorToken.accentFill.color)
+        // The badge of Amis follows the account and the app coming back.
+        .task(id: "\(scenePhase)\(environment.account.session?.userId ?? "")") { await environment.friends.load() }
         .environment(\.showCategory) { category in
             requestedCategory = category
             tab = .articles
         }
+        .environment(\.showFriends) { tab = .friends }
     }
 
     @ViewBuilder private func content(for tab: AppTab) -> some View {
@@ -182,8 +186,8 @@ struct RootView: View {
             ArticlesView(environment: environment, opened: $openedArticle, requestedCategory: $requestedCategory)
         case .mine:
             MyFestivalsView(environment: environment, opened: $openedFestival) { self.tab = .festivals }
-        case .profile:
-            ProfileView(environment: environment)
+        case .friends:
+            NavigationStack { FriendsView(environment: environment).profileButton(environment) }
         }
     }
 }

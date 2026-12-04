@@ -4,7 +4,7 @@ import XCTest
 /// The mock keeps its state on disk for the whole run: a confirmed block or removal outlives the launch.
 /// So the two confirmed flows use Léa and Tom, and the two cancelled flows use Noah, who stays a friend.
 /// Launch arguments (DEBUG): `-seedSession apple -seedProfile clem` sign in with a profile,
-/// `-openFriends YES` opens E18.
+/// `-initialTab friends` opens E18 (the Amis tab).
 @MainActor
 final class FriendsConfirmationFlowTests: XCTestCase {
     private var app: XCUIApplication!
@@ -14,8 +14,7 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
-            "-hasSeenWelcome", "YES", "-initialTab", "profile", "-seedSession", "apple", "-seedProfile", "clem",
-            "-openFriends", "YES"
+            "-hasSeenWelcome", "YES", "-initialTab", "friends", "-seedSession", "apple", "-seedProfile", "clem"
         ]
         app.launch()
     }

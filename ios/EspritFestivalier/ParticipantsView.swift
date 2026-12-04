@@ -101,6 +101,11 @@ struct ParticipantsView: View {
                     SectionHeader(title.uppercased()).textCase(nil)
                 }
             }
+            if let line = model.privacyLine {
+                Section { Text(line).efText(.caption).foregroundStyle(EFTextColor.muted.color) }
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            }
             if model.othersText != nil || model.demoCaption != nil {
                 Section {
                     if let others = model.othersText {
