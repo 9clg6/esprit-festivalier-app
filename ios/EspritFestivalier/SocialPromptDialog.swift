@@ -8,15 +8,11 @@ extension View {
     ) -> some View {
         confirmationDialog(
             prompt?.title ?? "",
-            isPresented: Binding(
-                get: { prompt != nil },
-                // After the button's own task, so that « Bloquer » still finds the prompt it confirms.
-                set: { if !$0 { Task { cancel() } } }
-            ),
+            isPresented: Binding(get: { prompt != nil }, set: { _ in }),
             titleVisibility: .visible, presenting: prompt
         ) { prompt in
             Button(prompt.kind == .block ? "Bloquer" : "Retirer", role: .destructive) { Task { await confirm() } }
-            Button("Annuler", role: .cancel) {}
+            Button("Annuler", role: .cancel) { cancel() }
         } message: { prompt in
             Text(prompt.message)
         }
