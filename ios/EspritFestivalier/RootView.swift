@@ -2,6 +2,7 @@ import EFData
 import EFDesign
 import EFDomain
 import SwiftUI
+import UIKit
 
 enum AppTab: CaseIterable {
     case home, festivals, mine, articles, friends
@@ -43,15 +44,13 @@ struct RootView: View {
     @State private var openedFestival: Festival.ID?
     /// Asked by a section link in an article.
     @State private var requestedCategory: Article.Category?
-    /// Changed by a friend link: the tabs are rebuilt, which closes any sheet open on them (E19, E21, Profil...).
-    @State private var linkGeneration = 0
-    /// Set once the tabs are rebuilt: a sheet cannot be presented over one that is closing.
+    /// The friend link sheet (STORY-074). Any other sheet is closed first, the tabs keep their state.
     @State private var showsLink = false
 
     var body: some View {
         Group {
             if hasSeenWelcome {
-                tabs.id(linkGeneration)
+                tabs
             } else {
                 WelcomeView {
                     tab = .festivals
@@ -143,15 +142,24 @@ struct RootView: View {
     }
 
     private func openFriendLink(_ url: URL) async {
-        if FriendLinkOpener.handles(url) {
-            showsLink = false
-            linkGeneration += 1
-        }
+        let wasShowing = showsLink
         if await environment.linkOpener.open(url) {
             hasSeenWelcome = true
             tab = .friends
-            await Task.yield()
-            showsLink = true
+            // A sheet cannot be presented over another: close the whole chain (E19, E21, Profil...) first.
+            if !wasShowing {
+                await dismissPresentedSheets()
+                showsLink = true
+            }
+        }
+    }
+
+    /// Dismisses what is presented from the root, and returns once it is gone.
+    private func dismissPresentedSheets() async {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard let root = scene?.keyWindow?.rootViewController, root.presentedViewController != nil else { return }
+        await withCheckedContinuation { continuation in
+            root.dismiss(animated: true) { continuation.resume() }
         }
     }
 
