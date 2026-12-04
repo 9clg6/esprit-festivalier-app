@@ -275,7 +275,8 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ │ (L)(K)(M) Léa, Karim et   │ │  bloc « Qui y va » (v1.2) ;
 │ │ 1 autre ami y vont        │ │  toucher les noms → E17
 │ │ 128 y vont                │ │
-│ │ [ J'y vais ! ] [ Inviter ]│ │  pilules claires
+│ │ [ J'y vais ! ] [ Inviter ]│ │  pilules claires ; code (STORY-075) : bouton d'abord,
+│                                  ligne des amis et total dessous, « Inviter » avec STORY-076
 │ └───────────────────────────┘ │
 │ [Infos][Programmation][Timetable][Accès]  onglets ancrés
 │ À PROPOS                      │
@@ -530,11 +531,11 @@ Un seul écran, pas de tunnel : logo, « Le média des festivals, par ceux qui l
 
 Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participants sont simulés tant que le serveur n'existe pas : chaque écran qui en montre porte `DemoCaption` « Données de démonstration ». Aucun écran ne contient de champ de message.
 
-### E17 : Participants (feuille)
+### E17 : Participants (écran poussé)
 
 ```
 ┌───────────────────────────────┐
-│ Qui y va                    ✕ │
+│ ‹ Retour      Qui y va        │
 │ 128 y vont                    │  Titre 2
 │ Tu y vas ✓                    │  si c'est le cas
 │ TES AMIS (2)                  │
@@ -543,15 +544,14 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 │ (K) Karim B.                › │
 │     @karim_b                  │
 │ ET 125 AUTRES FESTIVALIERS    │  aucun nom, aucune liste
-│ Seuls tes amis voient ton nom.│  Corps secondaire, muted
-│ [ Inviter des amis ]          │  si j'y vais
 │ Données de démonstration      │
 └───────────────────────────────┘
 ```
 
-- **Entrée :** toucher la ligne des amis ou le total du bloc « Qui y va » (E5).
-- **États :** squelettes de lignes ; erreur → total gardé + « Réessayer » ; hors ligne → dernière liste connue + bandeau.
-- **Vides :** sans compte → le total, « Connecte-toi pour voir tes amis qui y vont », « Se connecter » ; sans ami qui y va → le total, « Aucun de tes amis n'y va encore », « Inviter des amis ».
+- **Entrée :** toucher le bloc « Qui y va » (E5), un seul élément VoiceOver (avatars, ligne des amis, total) ; l'écran est poussé sur la pile, pas une feuille. « Inviter des amis » viendra avec STORY-076.
+- **Détail :** « Tu y vas ✓ » n'est pas répété quand le total dit déjà « Tu y vas » (je suis seul à y aller).
+- **États :** squelettes de lignes ; erreur → « Réessayer » (le total n'est pas gardé) ; hors ligne → dernière liste connue + bandeau.
+- **Vides :** sans compte → le total, « Connecte-toi pour voir tes amis qui y vont », « Se connecter » ; compte sans profil → le total, « Crée ton profil pour voir tes amis qui y vont. », « Créer mon profil » (E22) ; sans ami qui y va → le total, « Aucun de tes amis n'y va encore ».
 
 ### E18 : Amis
 

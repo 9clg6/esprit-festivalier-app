@@ -376,7 +376,7 @@ sprints:
       - story_id: "STORY-075"
         title: "Amis qui y vont et participants"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-076"
         title: "Invitations"
