@@ -1,20 +1,20 @@
 import SwiftUI
 
 /// « Léa t'invite » to a festival, with « J'y vais ! » and « Pas cette fois » (E9; the banner of E5, FR-044).
-/// The text part reads as one sentence and opens the festival; the two buttons follow. At accessibility sizes the
-/// buttons stack.
+/// The text part reads as one sentence and, when `open` is given (E9), opens the festival; the two buttons follow.
+/// At accessibility sizes the buttons stack.
 public struct InvitationCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let names: [String]
     private let festival: String
     private let dates: String
-    private let open: () -> Void
+    private let open: (() -> Void)?
     private let accept: () -> Void
     private let decline: () -> Void
 
     public init(
         names: [String], festival: String, dates: String,
-        open: @escaping () -> Void, accept: @escaping () -> Void, decline: @escaping () -> Void
+        open: (() -> Void)? = nil, accept: @escaping () -> Void, decline: @escaping () -> Void
     ) {
         self.names = names
         self.festival = festival
@@ -45,10 +45,11 @@ public struct InvitationCard: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Button(action: open) { header }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Self.accessibilityLabel(names: names, festival: festival, dates: dates))
+            Group {
+                if let open { Button(action: open) { header }.buttonStyle(.plain) } else { header }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Self.accessibilityLabel(names: names, festival: festival, dates: dates))
             let layout = dynamicTypeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             layout {
