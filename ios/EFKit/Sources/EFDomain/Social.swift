@@ -47,12 +47,18 @@ public struct Pseudo: Sendable, Codable, Hashable {
 }
 
 /// E.164 (FR-042). `06 12 34 56 78` becomes `+33612345678`; otherwise `+` and 8 to 15 digits.
-/// France and the international format only: no phone library.
+/// France and the international format only: no phone library. Spaces, dots, dashes, brackets, `(0)` after
+/// the country code and `00` for `+` are accepted, as address books write them.
 public struct PhoneNumber: Sendable, Codable, Hashable {
     public let value: String
 
     public init?(_ text: String) {
-        let compact = text.filter { $0 != " " && $0 != "." }
+        // Contact cards write « +33 (0)6 … »: the trunk 0 in brackets goes, then the separators.
+        let start = text.trimmingCharacters(in: .whitespaces)
+        let international = start.hasPrefix("+") || start.hasPrefix("00")
+        let written = international ? text.replacingOccurrences(of: "(0)", with: "") : text
+        var compact = written.filter { !$0.isWhitespace && !".-()".contains($0) }
+        if compact.hasPrefix("00") { compact = "+" + compact.dropFirst(2) }
         let isDigits: (Substring) -> Bool = { !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }
         if compact.hasPrefix("+") {
             let digits = compact.dropFirst()
@@ -178,7 +184,11 @@ public struct FriendRequest: Sendable, Codable, Hashable, Identifiable {
     }
 }
 
-public enum FriendTarget: Sendable, Hashable { case code(String), pseudo(Pseudo), phone(PhoneNumber) }
+public enum FriendTarget: Sendable, Hashable {
+    case code(String), pseudo(Pseudo), phone(PhoneNumber)
+    /// A match of « Retrouver mes contacts ».
+    case contact(SocialProfile.ID)
+}
 
 public struct Invitation: Sendable, Codable, Hashable, Identifiable {
     public enum Status: String, Codable, Sendable { case pending, accepted, declined }
@@ -239,6 +249,8 @@ public protocol SocialService: Sendable {
     func requests() async throws -> (received: [FriendRequest], sent: [Person])
     func search(pseudoPrefix: String) async throws -> [Person]
     func person(code: String) async throws -> Person
+    /// « Retrouver mes contacts »: the people findable by number among `numbers`, in the file's order. Keeps nothing.
+    func matchNumbers(_ numbers: [PhoneNumber]) async throws -> [Person]
     func requestFriend(_ target: FriendTarget) async throws
     func answer(request id: FriendRequest.ID, accept: Bool) async throws
     func cancelRequest(to id: SocialProfile.ID) async throws

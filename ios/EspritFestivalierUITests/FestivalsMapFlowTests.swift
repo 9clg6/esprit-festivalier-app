@@ -92,7 +92,13 @@ final class FestivalsMapFlowTests: XCTestCase {
             // The marker's pin head is its upper part: the centre of its frame is the tip and misses.
             pin.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)).tap()
             let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name + ", ")).firstMatch
-            if card.waitForExistence(timeout: 4) { return (name, card) }
+            if card.waitForExistence(timeout: 15) {
+                // CI log (run 47393860898): the card existed but was tapped while it was still appearing; the
+                // tap did nothing and « Carte » stayed. Hand it back hittable and no longer moving.
+                waitUntil(card, "isHittable == true", timeout: 15)
+                waitUntilStill(card)
+                return (name, card)
+            }
         }
         XCTFail("no preview after selecting the pin of \(name)")
         fatalError()
@@ -137,8 +143,8 @@ final class FestivalsMapFlowTests: XCTestCase {
         openFullMap()
         let (name, card) = selectPin()
         card.tap()
-        waitUntil(carteBar, "exists == false", timeout: 5)
-        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 5), "fiche titled \(name)")
+        waitUntil(carteBar, "exists == false", timeout: 15)
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 15), "fiche titled \(name)")
     }
 
     func testBackGoesToTheMapThenToTheList() {
@@ -146,11 +152,14 @@ final class FestivalsMapFlowTests: XCTestCase {
         openFullMap()
         let (_, card) = selectPin()
         card.tap()
-        XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: 5))
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(carteBar.waitForExistence(timeout: 5), "Back from the fiche returns to « Carte »")
-        app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertTrue(header.waitForExistence(timeout: 5), "Back from « Carte » returns to the list with the header")
-        waitUntil(header, "isHittable == true", timeout: 5)
+        let back = app.navigationBars.buttons.firstMatch
+        XCTAssertTrue(back.waitForExistence(timeout: 15))
+        waitUntil(back, "isHittable == true", timeout: 15)
+        back.tap()
+        XCTAssertTrue(carteBar.waitForExistence(timeout: 15), "Back from the fiche returns to « Carte »")
+        waitUntil(back, "isHittable == true", timeout: 15)
+        back.tap()
+        XCTAssertTrue(header.waitForExistence(timeout: 15), "Back from « Carte » returns to the list with the header")
+        waitUntil(header, "isHittable == true", timeout: 15)
     }
 }

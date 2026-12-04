@@ -17,6 +17,7 @@ struct ParticipantsView: View {
     @State private var opened: OpenedPerson?
     @State private var showsSignIn = false
     @State private var showsProfileForm = false
+    @State private var showsAddFriend = false
     @State private var loadedAt: Date?
     @State private var festival: Festival?
     @State private var inviting: InviteTarget?
@@ -44,6 +45,7 @@ struct ParticipantsView: View {
             .sheet(item: $opened) { item in
                 PersonSheetView(person: Person(profile: item.profile, relation: .friend), environment: environment)
             }
+            .addFriendSheet($showsAddFriend, environment: environment) { await refresh() }
             .sheet(isPresented: $showsSignIn) { SignInSheet() }
             .sheet(isPresented: $showsProfileForm) {
                 ProfileFormView(service: environment.socialService, existing: nil) { _ in
@@ -141,6 +143,7 @@ struct ParticipantsView: View {
             switch model.screen {
             case .signedOut: PrimaryButton("Se connecter") { showsSignIn = true }
             case .noProfile: PrimaryButton("Créer mon profil") { showsProfileForm = true }
+            case .noFriends: SecondaryButton("Ajouter un ami") { showsAddFriend = true }
             default: EmptyView()
             }
         }

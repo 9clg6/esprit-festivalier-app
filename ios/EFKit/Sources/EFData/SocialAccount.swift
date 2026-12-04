@@ -53,7 +53,12 @@ struct DemoPerson: Decodable, Sendable {
     let festivals: [Festival.ID]
     let acceptsRequests: Bool
     let acceptsInvitations: Bool
+    /// Absent means true.
+    let findableByPseudo: Bool?
+    let findableByPhone: Bool?
 
+    var isFindableByPseudo: Bool { findableByPseudo ?? true }
+    var isFindableByPhone: Bool { findableByPhone ?? true }
     var profile: SocialProfile { SocialProfile(id: id, pseudo: pseudo, displayName: displayName) }
 
     static let all: [DemoPerson] = {

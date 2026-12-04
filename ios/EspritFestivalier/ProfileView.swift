@@ -53,6 +53,11 @@ struct ProfileView: View {
             // Back from Réglages: the status may have changed.
             if scenePhase == .active { status = await NotificationsModel.status() }
         }
+        // The number of requests waiting follows the account and the app coming back.
+        .task(id: "\(scenePhase)\(account.session?.userId ?? "")") {
+            await environment.friends.load()
+            await environment.findability.load()
+        }
         #if DEBUG
         // Debug builds only: `-showSignIn YES`, `-confirmDeletion YES` (screenshots).
         .onAppear {
@@ -141,6 +146,10 @@ struct ProfileView: View {
                 Text("Exporter mes données")
             }
             LabeledContent("Synchronisation", value: syncText)
+            // Only with a profile: the screen of the friends says which state it is in.
+            if environment.friends.screen == .list || environment.friends.screen == .noFriends {
+                FindabilityRows(model: environment.findability, isDemo: environment.isDemo)
+            }
         }
     }
 

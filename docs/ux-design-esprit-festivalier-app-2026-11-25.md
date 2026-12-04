@@ -580,7 +580,7 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 - **Racine de l'onglet Amis** (titre « Amis », bouton « Profil » en haut à droite). **Entrée :** onglet Amis ; notification d'une demande ; « Ajouter des amis » depuis E5.
 - Glisser un ami : « Retirer » (confirmation : « Retirer Léa de tes amis ? Cette personne ne sera pas prévenue. »).
 - « Refuser » retire la ligne sans rien dire à l'autre.
-- **Vides :** sans compte → « Retrouve tes amis en festival » + « Se connecter » (E13) ; sans profil → « Choisis un pseudo pour ajouter des amis » + « Créer mon profil » (E22) ; sans ami → « Ajoute tes amis pour voir qui va où » + « Ajouter un ami » (E19).
+- **Vides :** sans compte → « Retrouve tes amis en festival » + « Se connecter » (E13) ; sans profil → « Choisis un pseudo pour ajouter des amis » + « Créer mon profil » (E22) ; sans ami → « Ajoute tes amis pour voir qui va où » + « Ajouter un ami » (E19). Avec un profil, « ＋ » dans la barre ouvre E19.
 - **Hors ligne :** dernière liste connue + bandeau ; « Accepter », « Refuser », « Retirer » répondent « Pas de réseau. Réessaie plus tard. »
 
 ### E19 : Ajouter un ami (feuille)
@@ -603,8 +603,11 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 └───────────────────────────────┘
 ```
 
-- **Pseudo :** champ de recherche (« @pseudo ») ; à 3 caractères, liste de `PersonRow` avec « Demander » ; état de chaque ligne : « Demander », « Demande envoyée », « Amis ». Aucun résultat : « Aucun pseudo ne commence par “xyz” ».
-- **Numéro :** champ « Numéro de téléphone » + « Choisir un contact » (sélecteur d'iOS, sans autorisation) → « Demander en ami » → « Si ce numéro a un compte, ta demande est partie. » Dessous : « L'app ne lit pas ton carnet d'adresses. »
+- **Pseudo :** champ de recherche (« @pseudo ») ; à 3 caractères, liste de `PersonRow` avec « Demander » ; état de chaque ligne : « Demander », « Demande envoyée », « Amis », « T'a demandé ». Aucun résultat : « Aucun résultat » et « Aucun pseudo ne commence par “xyz” ».
+- **Numéro :** champ « Numéro de téléphone » + « Choisir un contact » (sélecteur d'iOS, sans autorisation) → « Demander en ami » → « Si ce numéro a un compte, ta demande est partie. » Cette réponse est toujours la même. Dessous : « Pour ce champ et ce sélecteur, l'app ne lit pas ton carnet d'adresses : elle reçoit seulement le numéro choisi. »
+- **Retrouver mes contacts (dans « Numéro ») :** un texte (« Compare une seule fois les numéros de tes contacts avec ceux des festivaliers qui veulent être trouvés par leur numéro. Rien n'est gardé et personne n'est prévenu. ») et le bouton « Retrouver mes contacts ». Jamais au lancement : l'autorisation Contacts n'est demandée qu'à l'appui. Résultat : `PersonRow` des personnes trouvables par numéro, chacune avec « Demander », « Demande envoyée » ou « Amis » ; pas de « Tout ajouter ». Aucun contact trouvé : « Aucun de tes contacts n'est trouvable par son numéro pour l'instant. » Refusé : explication + « Ouvrir Réglages ». Accès limité (iOS 18) : « Tu n'as partagé qu'une partie de tes contacts : seuls ceux-là sont comparés. »
+- **« Mon QR » :** le segment arrive avec STORY-074 ; d'ici là E19 n'a que « Pseudo » et « Numéro ».
+- **Me trouver :** « On peut me trouver par mon pseudo » (actif par défaut) sous « Pseudo » ; « On peut me trouver par mon numéro » sous « Numéro », comme dans E12.
 - **Numéro, être trouvable :** ligne « On peut me trouver par mon numéro » → saisie de mon numéro → code à 6 chiffres → actif. Coupé par défaut.
 - **Hors ligne :** « Mon QR » s'affiche ; « Pseudo » et « Numéro » répondent « Pas de réseau. Réessaie plus tard. »
 - L'app n'a pas de lecteur de QR code : le scan se fait avec l'appareil photo de l'iPhone, qui ouvre le lien.
@@ -655,7 +658,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 
 - **Entrée :** « Inviter des amis » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord un menu de mes festivals à venir où je vais et où l'ami ne va pas ; le choix ouvre E21 avec l'ami déjà coché.
 - **Sortie :** feuille fermée + message court « Invitation envoyée ».
-- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ferme la feuille et ouvre l'onglet Amis, E18) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ouvre E19) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
 - **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
 
 ### E22 : Mon profil (feuille)

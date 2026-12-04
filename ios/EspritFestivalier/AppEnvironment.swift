@@ -33,12 +33,26 @@ struct AppEnvironment: Sendable {
     let socialService: any SocialService
     /// E18, which E12 also reads for the requests waiting (STORY-072).
     let friends: FriendsModel
+    /// The address book, read only by « Retrouver mes contacts » (STORY-073).
+    let contacts: any ContactsSource
+    /// « On peut me trouver par mon pseudo / numéro », shared by E12 and E19 (STORY-073).
+    let findability: FindabilityModel
     /// The invitations I received: the cards of E9 and the banner of E5 (STORY-076).
     let invitations: InvitationsModel
     /// The account and the data export (STORY-022, STORY-032).
     let account: AccountModel
     /// Lineups and artists are demo data: the screens say so.
     let isDemo: Bool
+
+    /// Debug builds only: `-fakeContacts granted|denied` stands for the address book (screenshots).
+    private static func addressBook() -> any ContactsSource {
+        #if DEBUG
+        if let fake = UserDefaults.standard.string(forKey: "fakeContacts") {
+            return FakeContacts(grants: fake == "granted")
+        }
+        #endif
+        return SystemContacts()
+    }
 
     @MainActor init(kind: DataSourceKind) {
         // Articles always come from the live site feed, whatever the data source.
@@ -93,6 +107,8 @@ struct AppEnvironment: Sendable {
         self.socialService = socialService
         invitations = InvitationsModel(service: socialService, social: social, festivals: catalog, now: { appNow() })
         friends = FriendsModel(service: socialService, isDemo: isDemo)
+        findability = FindabilityModel(service: socialService)
+        contacts = Self.addressBook()
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
             reactions: reactions, reads: reads, social: social, socialService: socialService

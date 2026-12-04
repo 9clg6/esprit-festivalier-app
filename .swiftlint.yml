@@ -5,5 +5,5 @@ excluded:
 type_name:
   excluded: [ID]
 identifier_name:
-  # Names fixed by ADR-008 and the specs: `to`, `me`, `by`, and the pair `a`, `b`.
-  excluded: [id, a, b, by, me, to]
+  # Names fixed by ADR-008 and the specs: `to`, `me`, `on`, `by`, and the pair `a`, `b`.
+  excluded: [id, a, b, by, me, on, to]

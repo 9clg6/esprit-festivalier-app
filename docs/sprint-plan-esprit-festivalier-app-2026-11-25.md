@@ -558,9 +558,12 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-041, FR-042) · **Points :** 3
 
 **Critères :**
-- [ ] E19, « Pseudo » : recherche à 3 caractères, état de chaque ligne, aucun résultat.
-- [ ] E19, « Numéro » : saisie ou sélecteur de contact d'iOS, sans autorisation contacts ; réponse unique.
-- [ ] « On peut me trouver par mon pseudo » et « par mon numéro » (code de démonstration) dans E12 et E19.
+- [x] E19, « Pseudo » : recherche à 3 caractères, état de chaque ligne (« Demander », « Demande envoyée », « Amis », « T'a demandé »), aucun résultat.
+- [x] E19, « Numéro » : saisie ou sélecteur de contact d'iOS, sans autorisation contacts ; réponse unique, toujours la même.
+- [x] « Retrouver mes contacts » (décision du 2026-12-04) : bouton explicite, jamais au lancement ; autorisation Contacts demandée à ce moment ; seules les personnes trouvables par numéro sont listées, sans « tout ajouter » ; refus : explication et « Ouvrir Réglages » ; accès limité d'iOS 18 pris en charge.
+- [x] « On peut me trouver par mon pseudo » et « par mon numéro » (code de démonstration) dans E12 et E19.
+- [x] Point d'entrée : « ＋ » de E18, et les états vides de E18, E21 et E17.
+- Hors de ce lot : le segment « Mon QR » (STORY-074) ; `ContactAccessButton` (iOS 18 seulement, la cible est iOS 17).
 
 **Dépendances :** STORY-072
 
