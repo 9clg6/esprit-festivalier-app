@@ -106,6 +106,25 @@ public struct FriendLink: Sendable, Hashable {
     public var url: URL { URL(string: "espritfestivalier://ami/\(code)")! }
 }
 
+/// `espritfestivalier://festival/<id>` (STORY-085). An id is what the catalog uses: ASCII letters, digits and hyphens.
+public struct FestivalLink: Sendable, Hashable {
+    public let id: Festival.ID
+
+    public init?(id: Festival.ID) {
+        guard !id.isEmpty, id.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
+        self.id = id
+    }
+
+    public init?(url: URL) {
+        guard url.scheme?.lowercased() == "espritfestivalier", url.host == "festival",
+              url.query == nil, url.fragment == nil, url.path.hasPrefix("/")
+        else { return nil }
+        self.init(id: String(url.path.dropFirst()))
+    }
+
+    public var url: URL { URL(string: "espritfestivalier://festival/\(id)")! }
+}
+
 public struct MyProfile: Sendable, Codable, Equatable {
     public let profile: SocialProfile
     /// Random, can be reset.
