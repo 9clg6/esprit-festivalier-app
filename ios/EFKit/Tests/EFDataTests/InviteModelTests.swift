@@ -54,6 +54,7 @@ private func sheet(
     return model
 }
 
+@MainActor
 private func row(_ name: String, in model: InviteModel) throws -> InviteModel.Row {
     try #require(model.rows.first { $0.profile.displayName == name })
 }
@@ -73,7 +74,8 @@ private func row(_ name: String, in model: InviteModel) throws -> InviteModel.Ro
         let model = try await sheet(device)
 
         #expect(model.screen == .list)
-        #expect(model.rows.map(\.profile.displayName).sorted() == ["Léa", "Noah", "Tom"])
+        let names: [String] = model.rows.map(\.profile.displayName).sorted()
+        #expect(names == ["Léa", "Noah", "Tom"])
         #expect(model.rows.allSatisfy { $0.availability == .available })
         #expect(model.rows.allSatisfy { $0.statusText == nil })
     }
