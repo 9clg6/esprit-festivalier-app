@@ -46,6 +46,11 @@ public final class ParticipantsModel {
         }
     }
 
+    /// STORY-084: said on the screens that list participants.
+    public var privacyLine: String? {
+        screen == .list || screen == .noFriends ? "Seuls tes amis voient ton nom." : nil
+    }
+
     public var demoCaption: String? {
         isDemo && total != nil && screen != .failed && screen != .loading ? SocialMessage.demoCaption : nil
     }
