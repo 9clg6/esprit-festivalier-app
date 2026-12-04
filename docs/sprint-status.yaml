@@ -347,7 +347,7 @@ sprints:
       - story_id: "STORY-071"
         title: "J'y vais sur la fiche et dans Mes festivals"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-072"
         title: "Profil social et écran Amis"

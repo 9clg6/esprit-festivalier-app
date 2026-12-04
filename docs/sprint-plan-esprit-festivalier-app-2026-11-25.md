@@ -532,11 +532,11 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **En tant que** festivalier, **je veux** dire que je vais à un festival, **afin de** le retrouver et, plus tard, de le montrer à mes amis.
 
 **Critères :**
-- [ ] `SocialModel` et `AppEnvironment.social` ; `GoingButton` dans `EFDesign`.
-- [ ] E5 : bloc « Qui y va » réduit au bouton et au total ; masqué sur un festival terminé.
-- [ ] « J'y vais ! » ajoute le favori ; retirer le favori d'un festival où je vais demande confirmation et retire les deux.
-- [ ] E9 : mention « J'y vais » sur les lignes concernées.
-- [ ] Marche sans compte ; aperçus clair, sombre et AX3.
+- [x] `SocialModel` (dans `EFData`, comme `ReactionsModel` : la cible de l'app n'a pas de tests) et `AppEnvironment.social` ; `GoingButton` dans `EFDesign`.
+- [x] E5 : bloc « Qui y va » réduit au bouton et au total ; masqué sur un festival terminé.
+- [x] « J'y vais ! » ajoute le favori ; retirer le favori d'un festival où je vais demande confirmation et retire les deux.
+- [x] E9 : mention « J'y vais » sur les lignes concernées.
+- [x] Marche sans compte ; aperçus clair, sombre et AX3.
 
 **Dépendances :** STORY-068
 
