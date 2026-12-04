@@ -11,6 +11,8 @@ public final class PersonSheetModel {
 
     private let service: any SocialService
     private let isDemo: Bool
+    /// Set when the sheet comes from a friend link: the request leaves `via` that link.
+    private let linkCode: String?
     public private(set) var person: Person
     /// Friends only: nobody else's festivals are shown.
     public private(set) var festivals: [Festival.ID] = []
@@ -22,8 +24,9 @@ public final class PersonSheetModel {
     /// The sheet closes: refused, blocked.
     public private(set) var isDismissed = false
 
-    public init(service: any SocialService, person: Person, isDemo: Bool) {
+    public init(service: any SocialService, person: Person, isDemo: Bool, linkCode: String? = nil) {
         self.service = service
+        self.linkCode = linkCode
         self.person = person
         self.isDemo = isDemo
     }
@@ -61,7 +64,7 @@ public final class PersonSheetModel {
             case .requestSent:
                 return
             case .requestFriend:
-                try await $0.requestFriend(.pseudo(profile.pseudo))
+                try await $0.requestFriend(self.linkCode.map { .code($0) } ?? .pseudo(profile.pseudo))
                 self.person = Person(profile: profile, relation: .requestSent)
             case .cancelRequest:
                 try await $0.cancelRequest(to: profile.id)
@@ -101,6 +104,8 @@ public final class PersonSheetModel {
                 try await $0.setBlocked(true, profile.id)
                 self.isDismissed = true
             }
+        case .resetLink:
+            break
         case .removeFriend:
             await run {
                 try await $0.removeFriend(profile.id)
