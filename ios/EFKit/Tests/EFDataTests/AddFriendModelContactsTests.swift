@@ -39,7 +39,7 @@ import EFData
 
         model.refreshContactsAccess()
         await model.search(pseudo: "lea")
-        await model.lookUp(number: "06 39 98 10 00")
+        await model.requestFriend(number: "06 39 98 10 00")
 
         #expect(contacts.requestCount == 0 && contacts.readCount == 0)
         #expect(model.contacts == .notAsked)
