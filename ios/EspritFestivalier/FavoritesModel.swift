@@ -7,7 +7,7 @@ import Observation
 /// "Mes festivals" stay in sync. The `FavoritesStore` keeps them on disk; each favorite's sheet
 /// and image are copied to the `OfflineCache` (STORY-008).
 @MainActor @Observable
-final class FavoritesModel {
+final class FavoritesModel: FavoriteSetting {
     /// Most recently added first.
     private(set) var ids: [Festival.ID] = []
     /// Favorites whose sheet is stored on the device ("Disponible hors ligne").
@@ -16,6 +16,10 @@ final class FavoritesModel {
     private(set) var saveError: String?
     /// Counts the user's additions (heart, swipe, VoiceOver action): the light haptic's trigger.
     private(set) var additions = 0
+    /// The festival whose removal waits for the user's answer (rule 8: I also go to it).
+    var removalAsked: Festival.ID?
+    /// Set by `AppEnvironment`; weak because the social model holds the favorites.
+    weak var social: SocialModel?
     private let store: FavoritesStore
     private let offline: OfflineCache
     private let festivals: any FestivalSource
@@ -71,8 +75,25 @@ final class FavoritesModel {
     /// The stored image of a favorite, shown instead of the network one.
     func offlineImage(_ id: Festival.ID) async -> Data? { await offline.imageData(id) }
 
-    /// Sets the state the user sees the heart move to, decided at tap time (never flipped on disk).
+    /// Every tap on a heart, swipe or VoiceOver action. Removing the favorite of a festival I go to waits
+    /// for a confirmation (`removalAsked`) instead.
     func toggle(_ id: Festival.ID) {
+        if contains(id), social?.needsConfirmationToRemoveFavorite(id) == true {
+            removalAsked = id
+        } else {
+            flip(id)
+        }
+    }
+
+    /// `FavoriteSetting`: no confirmation, the caller has it already.
+    func setFavorite(_ id: Festival.ID, _ isFavorite: Bool) async {
+        guard contains(id) != isFavorite else { return }
+        flip(id)
+        await pending?.value
+    }
+
+    /// Sets the state the user sees the heart move to, decided at tap time (never flipped on disk).
+    private func flip(_ id: Festival.ID) {
         let target = !contains(id)
         if target {
             additions += 1

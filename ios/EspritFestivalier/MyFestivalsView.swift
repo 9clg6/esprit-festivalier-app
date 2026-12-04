@@ -11,6 +11,7 @@ struct MyFestivalsView: View {
     }
 
     @Environment(FavoritesModel.self) private var favorites
+    @Environment(SocialModel.self) private var social
     @State private var load = Load.loading
     @State private var path = Self.initialPath
     private let environment: AppEnvironment
@@ -110,7 +111,7 @@ struct MyFestivalsView: View {
                         name: festival.name, startDate: festival.startDate, endDate: festival.endDate,
                         city: festival.city, imageURL: festival.imageURL, genres: Array(festival.genres.prefix(2)),
                         favorite: (favorites.contains(festival.id), { favorites.toggle(festival.id) }),
-                        isPast: isPast
+                        isPast: isPast, isGoing: social.isGoing(festival.id)
                     )
                 }
                 .buttonStyle(.plain)

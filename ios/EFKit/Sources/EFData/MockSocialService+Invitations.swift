@@ -54,7 +54,7 @@ extension MockSocialService {
 
     /// All or nothing: one refusal and no invitation is sent.
     public func invite(_ friends: [SocialProfile.ID], to festival: Festival.ID) async throws {
-        let catalog = try await MockFestivalSource().festivals(updatedSince: nil)
+        let catalog = try await festivals.festivals(updatedSince: nil)
         guard let target = catalog.first(where: { $0.id == festival }) else { throw SocialError.unknownCode }
         let mine = Set(await going().filter { !$0.deleted }.map(\.festivalId))
         try await withAccount { account, date in

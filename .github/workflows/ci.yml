@@ -27,6 +27,7 @@ jobs:
           xcodegen generate
           xcodebuild build -scheme EspritFestivalier -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
       - name: UI tests (Festivals map flow)
+        timeout-minutes: 20
         working-directory: ios
         run: |
           # An iPhone 16 Pro if the runner image has one, otherwise the first available iPhone.

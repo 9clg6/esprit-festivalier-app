@@ -1096,7 +1096,7 @@ public protocol SocialService: Sendable {
 
 ### 6. App
 
-- `SocialModel` (`@MainActor @Observable`, comme `FavoritesModel`) : festivals où je vais, profil, amis, demandes, invitations ; il applique la règle 8 avec `FavoritesModel` et passe les `SocialEvent` à `NotificationsModel`. Il se recharge au lancement, au retour au premier plan et au tirer-pour-rafraîchir.
+- `SocialModel` (`@MainActor @Observable`, dans `EFData` comme `ReactionsModel` : la cible de l'app n'a pas de tests ; `FavoritesModel` s'y relie par le protocole `FavoriteSetting`) : festivals où je vais, profil, amis, demandes, invitations ; il applique la règle 8 avec `FavoritesModel` et passe les `SocialEvent` à `NotificationsModel`. Il se recharge au lancement, au retour au premier plan et au tirer-pour-rafraîchir.
 - `AppEnvironment.social` ; les écrans ne connaissent que `SocialModel` et `SocialService`.
 - **Lien d'ami :** schéma `espritfestivalier` déclaré dans `Info.plist` (`CFBundleURLTypes`), `onOpenURL` dans `RootView`, lecture par `FriendLink` → onglet Profil, E20. QR code : `CIFilter.qrCodeGenerator` (Core Image, aucune dépendance).
 - **Contact :** `CNContactPickerViewController` ; l'app ne reçoit que le contact choisi ; pas de `NSContactsUsageDescription`.
@@ -1164,7 +1164,7 @@ CREATE TABLE friendship (
 - `EFDomain` : `Social.swift` (types de la partie 2), `SocialRules`, `SocialService`.
 - `EFData` : `MockSocialService`, `social-demo.json`, `LocalDataExport` (partie `social`).
 - `EFDesign` : `GoingButton`, `AvatarStack`, `PersonRow`, `InvitationCard`, `FriendQRCode`.
-- App : `SocialModel`, `AppEnvironment.social`, E5 (bloc « Qui y va »), E9 (invitations), E12 (amis, réglages), E17 à E22, `Route.friends`, schéma d'URL, `AccountModel` (effacement, export), `NotificationsModel` (deux types).
+- `EFData` : `SocialModel`, `FavoriteSetting`. App : `AppEnvironment.social`, E5 (bloc « Qui y va »), E9 (invitations), E12 (amis, réglages), E17 à E22, `Route.friends`, schéma d'URL, `AccountModel` (effacement, export), `NotificationsModel` (deux types).
 - Plus tard : `RemoteSocialService`, routes et tables du Worker, push APNs.
 
 ### 10. Décisions de Clément (2026-12-03)

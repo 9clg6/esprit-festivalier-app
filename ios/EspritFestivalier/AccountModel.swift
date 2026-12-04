@@ -18,10 +18,13 @@ final class AccountModel {
     private let notifications: NotificationsModel
     private let reactions: LocalReactionService
     private let reads: ReadCounter
+    private let social: SocialModel
+    private let socialService: MockSocialService
 
     init(
         auth: any AuthService, sync: any SyncService, favorites: FavoritesModel, picks: PicksModel,
-        notifications: NotificationsModel, reactions: LocalReactionService, reads: ReadCounter
+        notifications: NotificationsModel, reactions: LocalReactionService, reads: ReadCounter,
+        social: SocialModel, socialService: MockSocialService
     ) {
         self.auth = auth
         self.sync = sync
@@ -30,6 +33,8 @@ final class AccountModel {
         self.notifications = notifications
         self.reactions = reactions
         self.reads = reads
+        self.social = social
+        self.socialService = socialService
     }
 
     func load() async {
@@ -68,7 +73,7 @@ final class AccountModel {
         session = nil
     }
 
-    /// Erases favorites, picks, reactions, queued reads, offline copies and notification switches on
+    /// Erases favorites, picks, reactions, "J'y vais", queued reads, offline copies and notification switches on
     /// this device; the reminders go with them.
     /// On failure too, the screens show what is left on disk.
     func deleteAccount() async throws {
@@ -76,6 +81,7 @@ final class AccountModel {
         // Before the erase: a reaction or read written in between must not rewrite the old ones.
         await reactions.reset()
         await reads.reset()
+        await socialService.reset()
         do {
             try await auth.deleteAccount()
         } catch {
@@ -93,6 +99,8 @@ final class AccountModel {
         notifications.reloadAfterErase()
         await reactions.reload()
         await reads.reload()
+        await socialService.reload()
+        await social.load()
     }
 
     /// The export, written to a temporary file for the share sheet.

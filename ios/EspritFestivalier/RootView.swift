@@ -60,15 +60,30 @@ struct RootView: View {
         .environment(environment.favorites)
         // One light haptic per favorite added, from the heart, a swipe or the VoiceOver action.
         .sensoryFeedback(.impact(weight: .light), trigger: environment.favorites.additions)
+        .environment(environment.social)
         .environment(environment.picks)
         .environment(environment.account)
         .environment(environment.notifications)
+        .confirmationDialog(
+            "Retirer des favoris ?",
+            isPresented: Binding(
+                get: { environment.favorites.removalAsked != nil },
+                set: { if !$0 { environment.favorites.removalAsked = nil } }
+            ),
+            titleVisibility: .visible, presenting: environment.favorites.removalAsked
+        ) { id in
+            Button("Retirer", role: .destructive) { Task { await environment.social.removeFavoriteAndGoing(id) } }
+            Button("Annuler", role: .cancel) {}
+        } message: { _ in
+            Text("Tu y vas : « J'y vais » sera retiré aussi.")
+        }
         .sheet(isPresented: Binding(
             get: { environment.notifications.asksPermission },
             set: { environment.notifications.asksPermission = $0 }
         )) { notificationsSheet }
         .task { await environment.favorites.load() }
         .task { await environment.picks.load() }
+        .task { await environment.social.load() }
         .task { await environment.account.load() }
         .task { await environment.notifications.checkArticles() }
         .onChange(of: scenePhase) {
