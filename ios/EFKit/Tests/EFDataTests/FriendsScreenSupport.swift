@@ -28,6 +28,11 @@ final class OfflineSwitch: @unchecked Sendable {
     private var matchCalls: [[PhoneNumber]] = []
     var numbersSentForMatching: [[PhoneNumber]] { lock.withLock { matchCalls } }
     func recordMatching(_ numbers: [PhoneNumber]) { lock.withLock { matchCalls.append(numbers) } }
+
+    // STORY-074: what `requestFriend` was called with, one entry per call, to check a request goes out `via` the link.
+    private var targets: [FriendTarget] = []
+    var requestedTargets: [FriendTarget] { lock.withLock { targets } }
+    func recordRequest(_ target: FriendTarget) { lock.withLock { targets.append(target) } }
 }
 
 struct SwitchableService: SocialService {
@@ -73,7 +78,11 @@ struct SwitchableService: SocialService {
         network.recordMatching(numbers)
         return try await base.matchNumbers(numbers)
     }
-    func requestFriend(_ target: FriendTarget) async throws { try network.check(); try await base.requestFriend(target) }
+    func requestFriend(_ target: FriendTarget) async throws {
+        try network.check()
+        network.recordRequest(target)
+        try await base.requestFriend(target)
+    }
     func answer(request id: FriendRequest.ID, accept: Bool) async throws {
         try network.check()
         try await base.answer(request: id, accept: accept)
