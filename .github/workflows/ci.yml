@@ -33,8 +33,6 @@ jobs:
           # An iPhone 16 Pro if the runner image has one, otherwise the first available iPhone.
           sim=$(xcrun simctl list devices available | grep -E 'iPhone 16 Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}' || true)
           [ -n "$sim" ] || sim=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
-          # Boot first: the first UI queries on a cold simulator time out on the hosted runner.
-          xcrun simctl bootstatus "$sim" -b
           # A test stuck on an accessibility query fails after 4 minutes instead of using the whole job.
           xcodebuild test -scheme EspritFestivalier -destination "id=$sim" CODE_SIGNING_ALLOWED=NO \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 240 \
