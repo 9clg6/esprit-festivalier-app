@@ -2,7 +2,7 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E18).
+/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E17, E18).
 enum Route: Hashable {
     case festival(Festival.ID)
     case timetable(Festival.ID)
@@ -15,6 +15,8 @@ enum Route: Hashable {
     case map
     /// E18, from Profil.
     case friends
+    /// E17, from the « Qui y va » block of E5.
+    case participants(Festival.ID)
 }
 
 extension View {
@@ -32,6 +34,7 @@ extension View {
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
             case .map: map()
             case .friends: FriendsView(environment: environment)
+            case .participants(let id): ParticipantsView(festival: id, environment: environment)
             case .author(let author):
                 AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
                     .id(author.slug)

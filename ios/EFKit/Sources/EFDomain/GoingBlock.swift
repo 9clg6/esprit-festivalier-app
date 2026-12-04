@@ -36,8 +36,8 @@ public struct GoingBlock: Sendable, Equatable {
         case 2: return "\(names[0]) et \(names[1]) y vont"
         default:
             let others = names.count - 2
-            let s = others > 1 ? "s" : ""
-            return "\(names[0]), \(names[1]) et \(others) autre\(s) ami\(s) y vont"
+            let plural = others > 1 ? "s" : ""
+            return "\(names[0]), \(names[1]) et \(others) autre\(plural) ami\(plural) y vont"
         }
     }
 
