@@ -11,9 +11,9 @@ public struct GoingButton: View {
         self.action = action
     }
 
-    public static func title(isGoing: Bool) -> String { isGoing ? "✓ J'y vais" : "J'y vais !" }
+    public nonisolated static func title(isGoing: Bool) -> String { isGoing ? "✓ J'y vais" : "J'y vais !" }
 
-    public static let accessibilityLabel = "J'y vais"
+    public nonisolated static let accessibilityLabel = "J'y vais"
 
     public var body: some View {
         Button(action: action) {
