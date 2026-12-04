@@ -1,3 +1,4 @@
+import EFData
 import EFDesign
 import EFDomain
 import SwiftUI
@@ -42,11 +43,15 @@ struct RootView: View {
     @State private var openedFestival: Festival.ID?
     /// Asked by a section link in an article.
     @State private var requestedCategory: Article.Category?
+    /// Changed by a friend link: the tabs are rebuilt, which closes any sheet open on them (E19, E21, Profil...).
+    @State private var linkGeneration = 0
+    /// Set once the tabs are rebuilt: a sheet cannot be presented over one that is closing.
+    @State private var showsLink = false
 
     var body: some View {
         Group {
             if hasSeenWelcome {
-                tabs
+                tabs.id(linkGeneration)
             } else {
                 WelcomeView {
                     tab = .festivals
@@ -96,8 +101,8 @@ struct RootView: View {
         .onOpenURL { url in Task { await openFriendLink(url) } }
         .sheet(
             isPresented: Binding(
-                get: { environment.linkOpener.outcome != nil },
-                set: { if !$0 { environment.linkOpener.dismiss() } }),
+                get: { showsLink && environment.linkOpener.outcome != nil },
+                set: { if !$0 { showsLink = false; environment.linkOpener.dismiss() } }),
             onDismiss: { Task { await environment.friends.load() } },
             content: { FriendLinkSheet(environment: environment) })
         #if DEBUG
@@ -138,9 +143,15 @@ struct RootView: View {
     }
 
     private func openFriendLink(_ url: URL) async {
+        if FriendLinkOpener.handles(url) {
+            showsLink = false
+            linkGeneration += 1
+        }
         if await environment.linkOpener.open(url) {
             hasSeenWelcome = true
             tab = .friends
+            await Task.yield()
+            showsLink = true
         }
     }
 

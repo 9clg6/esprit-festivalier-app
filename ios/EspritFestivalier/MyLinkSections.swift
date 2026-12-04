@@ -76,6 +76,7 @@ struct MyLinkSections: View {
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
             }
             Button("Réinitialiser mon lien") { model.askReset() }
                 .efText(.strongLabel)
@@ -83,6 +84,7 @@ struct MyLinkSections: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .buttonStyle(.plain)
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
         }
     }
 }
