@@ -592,10 +592,10 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-044) · **Points :** 5
 
 **Critères :**
-- [ ] E21 : choix des amis, amis grisés (« y va », « invité »), états vides.
-- [ ] `InvitationCard` en haut de E9, une par festival ; bandeau sur E5.
-- [ ] « J'y vais ! » accepte et ajoute le favori ; « Pas cette fois » retire la carte.
-- [ ] « Inviter » sur E5 et E17 seulement si j'y vais ; « Inviter à un festival » sur E20.
+- [x] E21 : choix des amis, amis grisés (« y va », « invité »), états vides.
+- [x] `InvitationCard` en haut de E9, une par festival ; bandeau sur E5.
+- [x] « J'y vais ! » accepte et ajoute le favori ; « Pas cette fois » retire la carte.
+- [x] « Inviter des amis » sur E5 et E17 seulement si j'y vais ; « Inviter à un festival » sur E20.
 
 **Dépendances :** STORY-070, STORY-075
 

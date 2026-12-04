@@ -275,8 +275,8 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ │ (L)(K)(M) Léa, Karim et   │ │  bloc « Qui y va » (v1.2) ;
 │ │ 1 autre ami y vont        │ │  toucher les noms → E17
 │ │ 128 y vont                │ │
-│ │ [ J'y vais ! ] [ Inviter ]│ │  pilules claires ; code (STORY-075) : bouton d'abord,
-│                                  ligne des amis et total dessous, « Inviter » avec STORY-076
+│ │ [ J'y vais ! ]            │ │  pilules claires ; code : bouton, puis « Inviter des amis »
+│ │ [ Inviter des amis ]      │ │  (si j'y vais), ligne des amis et total dessous
 │ └───────────────────────────┘ │
 │ [Infos][Programmation][Timetable][Accès]  onglets ancrés
 │ À PROPOS                      │
@@ -305,7 +305,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 - « Billets » reste la seule action pleine de l'écran ; « J'y vais ! » est une pilule claire. Actif : « ✓ J'y vais », fond `accent-fill`, texte blanc.
 - Ligne des amis : trois avatars au plus, deux noms au plus, puis « et 3 autres amis ». Un seul ami : « Léa y va ».
 - Total : « 128 y vont » ; un seul participant : « 1 personne y va » ; moi seul : « Tu y vas ». Jamais « 0 y vont » : sans participant, le bloc ne garde que le bouton.
-- « Inviter » ne paraît que si j'y vais et que j'ai un profil.
+- « Inviter des amis » ne paraît que si j'y vais et que j'ai un profil.
 - Festival terminé : pas de bloc.
 - Invitation reçue : bandeau au-dessus du bloc, « Léa t'invite » + « J'y vais ! » et « Pas cette fois ».
 - Données simulées : `DemoCaption` « Données de démonstration » sous le bloc.
@@ -315,9 +315,9 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 | Sans compte ou sans profil | Bouton + total ; après « J'y vais ! » : « Tes amis ne le voient pas encore · Ajouter des amis » |
 | Profil, aucun ami n'y va | Bouton + total |
 | Des amis y vont | Avatars, noms, total, bouton |
-| J'y vais | « ✓ J'y vais » + « Inviter » |
+| J'y vais | « ✓ J'y vais » + « Inviter des amis » |
 | Sans compteur (avant le serveur, hors démonstration) | Bouton seul |
-| Hors ligne | Dernier état connu ; le bouton marche ; « Inviter » répond « Pas de réseau. Réessaie plus tard. » |
+| Hors ligne | Dernier état connu ; le bouton marche ; « Inviter des amis » ouvre E21, dont l'envoi répond « Pas de réseau. Réessaie plus tard. » |
 
 ### E6 : Timetable
 
@@ -548,7 +548,7 @@ Décisions du 2026-12-03 (FR-037 à FR-047, ADR-008). Les amis et les participan
 └───────────────────────────────┘
 ```
 
-- **Entrée :** toucher le bloc « Qui y va » (E5), un seul élément VoiceOver (avatars, ligne des amis, total) ; l'écran est poussé sur la pile, pas une feuille. « Inviter des amis » viendra avec STORY-076.
+- **Entrée :** toucher le bloc « Qui y va » (E5), un seul élément VoiceOver (avatars, ligne des amis, total) ; l'écran est poussé sur la pile, pas une feuille. Le bouton « Inviter des amis » (si j'y vais et que j'ai un profil) ouvre E21.
 - **Détail :** « Tu y vas ✓ » n'est pas répété quand le total dit déjà « Tu y vas » (je suis seul à y aller).
 - **États :** squelettes de lignes ; erreur → « Réessayer » (le total n'est pas gardé) ; hors ligne → dernière liste connue + bandeau.
 - **Vides :** sans compte → le total, « Connecte-toi pour voir tes amis qui y vont », « Se connecter » ; compte sans profil → le total, « Crée ton profil pour voir tes amis qui y vont. », « Créer mon profil » (E22) ; sans ami qui y va → le total, « Aucun de tes amis n'y va encore ».
@@ -644,15 +644,15 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 │ (K) Karim B.              ◯   │
 │ (M) Mano L.               ◉   │
 │ (S) Sam B.            invité  │  grisé
-│ [ Inviter 1 ami ]             │  plein ; désactivé à 0
+│ [ Inviter 1 ami ]             │  plein ; « Inviter » désactivé à 0
 │ Ils recevront « Clément       │
 │ t'invite au Hellfest ».       │
 └───────────────────────────────┘
 ```
 
-- **Entrée :** « Inviter » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord la liste de mes festivals à venir où je vais.
+- **Entrée :** « Inviter des amis » (E5, E17) ; « Inviter à un festival » (E20) ouvre d'abord un menu de mes festivals à venir où je vais et où l'ami ne va pas ; le choix ouvre E21 avec l'ami déjà coché.
 - **Sortie :** feuille fermée + message court « Invitation envoyée ».
-- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
+- **Vides :** sans ami → « Tu n'as pas encore d'amis » + « Ajouter un ami » (ouvre E18 « Amis » tant que E19 n'existe pas, STORY-073) ; tous y vont ou sont invités → « Tous tes amis y vont ou sont déjà invités ».
 - **Hors ligne :** « Pas de réseau. Réessaie plus tard. » ; rien n'est mis en attente.
 
 ### E22 : Mon profil (feuille)
@@ -684,7 +684,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 | État | Rendu |
 |---|---|
 | « J'y vais ! » hors ligne | Marche ; gardé sur l'appareil, envoyé plus tard |
-| Réponse à une invitation hors ligne | « J'y vais ! » marche (c'est FR-037) ; « Pas cette fois » aussi, envoyé plus tard |
+| Réponse à une invitation hors ligne | « J'y vais ! » marche (c'est FR-037) ; « Pas cette fois » répond « Pas de réseau. Réessaie plus tard. », la carte reste, rien en attente |
 | Amis, participants, invitations hors ligne | Dernière copie + bandeau hors ligne |
 | Demande d'ami, recherche, invitation, blocage hors ligne | « Pas de réseau. Réessaie plus tard. » ; rien en attente |
 | Données simulées | `DemoCaption` sur E5 (bloc), E17, E18, E20, E21 |
@@ -697,7 +697,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 - **Avatars :** masqués pour VoiceOver ; le nom est lu.
 - **`PersonRow` :** un seul élément, « Léa Martin, arobase lea.rennes, va à 2 festivals » ; actions « Retirer », « Bloquer », « Signaler ».
 - **QR code :** image décrite « QR code de mon lien d'ami » ; « Partager mon lien » fait la même chose sans la vue.
-- **Carte d'invitation :** « Léa t'invite au Hellfest, du 17 au 20 juin », deux boutons de 44 pt.
+- **Carte d'invitation :** « Léa t'invite, Hellfest, 17–20 juin 2027 », deux boutons de 44 pt. Plusieurs amis : « Léa et Karim t'invitent » ; à partir de trois : « Léa, Karim et 1 autre ami t'invitent ».
 - **Dynamic Type :** aux tailles d'accessibilité, les avatars passent au-dessus des noms et les deux boutons s'empilent.
 - **Contraste :** « ✓ J'y vais », blanc sur `accent-fill` 5,5:1 ; pilule claire, `accent-dark` sur `sky`, comme `SecondaryButton`.
 
