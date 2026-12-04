@@ -33,6 +33,8 @@ struct AppEnvironment: Sendable {
     let socialService: any SocialService
     /// E18, which E12 also reads for the requests waiting (STORY-072).
     let friends: FriendsModel
+    /// The invitations I received: the cards of E9 and the banner of E5 (STORY-076).
+    let invitations: InvitationsModel
     /// The account and the data export (STORY-022, STORY-032).
     let account: AccountModel
     /// Lineups and artists are demo data: the screens say so.
@@ -89,6 +91,7 @@ struct AppEnvironment: Sendable {
         social = SocialModel(service: socialService, favorites: favorites, now: { appNow() })
         favorites.social = social
         self.socialService = socialService
+        invitations = InvitationsModel(service: socialService, social: social, festivals: catalog, now: { appNow() })
         friends = FriendsModel(service: socialService, isDemo: isDemo)
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,

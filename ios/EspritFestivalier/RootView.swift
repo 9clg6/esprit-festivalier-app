@@ -62,6 +62,7 @@ struct RootView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: environment.favorites.additions)
         .environment(environment.social)
         .environment(environment.friends)
+        .environment(environment.invitations)
         .environment(environment.picks)
         .environment(environment.account)
         .environment(environment.notifications)
@@ -86,6 +87,10 @@ struct RootView: View {
         .task { await environment.picks.load() }
         .task { await environment.social.load() }
         .task { await environment.account.load() }
+        // Again once the account is known, and when the app comes back.
+        .task(id: "\(scenePhase)\(environment.account.session?.userId ?? "")") {
+            await environment.invitations.load()
+        }
         .task { await environment.notifications.checkArticles() }
         .onChange(of: scenePhase) {
             switch scenePhase {

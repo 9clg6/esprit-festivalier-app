@@ -7,7 +7,10 @@ import SwiftUI
 struct PersonSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var model: PersonSheetModel
+    @Environment(SocialModel.self) private var social
     @State private var upcoming: [Festival] = []
+    @State private var invitable: [Festival] = []
+    @State private var inviting: InviteTarget?
     private let environment: AppEnvironment
 
     init(person: Person, environment: AppEnvironment) {
@@ -36,6 +39,7 @@ struct PersonSheetView: View {
                         Text(notice).efText(.body).foregroundStyle(EFTextColor.ink2.color)
                     }
                     ForEach(model.actions, id: \.self) { action in actionButton(action) }
+                    inviteMenu
                     if let message = model.message {
                         Text(message)
                             .efText(.bodySecondary)
@@ -70,6 +74,9 @@ struct PersonSheetView: View {
             #endif
         }
         .task(id: model.festivals) { await loadFestivals() }
+        // Again once the invitation is sent: that festival is no longer offered.
+        .task(id: "\(model.person.relation)\(inviting == nil)") { await loadInvitable() }
+        .inviteSheet($inviting, environment: environment)
         .onChange(of: model.isDismissed) { if model.isDismissed { dismiss() } }
         .confirmsSocialPrompt(
             model.pendingPrompt, confirm: { await model.confirmPrompt() }, cancel: { model.cancelPrompt() })
@@ -111,6 +118,27 @@ struct PersonSheetView: View {
         }
     }
 
+    /// A friend: the festivals I go to and she does not; the pick opens E21 with her ticked.
+    @ViewBuilder private var inviteMenu: some View {
+        if !invitable.isEmpty {
+            Menu {
+                ForEach(invitable) { festival in
+                    Button(festival.name) {
+                        inviting = InviteTarget(festival: festival, friend: model.person.profile.id)
+                    }
+                }
+            } label: {
+                Text("Inviter à un festival")
+                    .efText(.strongLabel)
+                    .foregroundStyle(EFTextColor.accentDark.color)
+                    .padding(.horizontal, 24)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .background(EFColorToken.sky.color, in: Capsule())
+                    .contentShape(Capsule())
+            }
+        }
+    }
+
     private func run(_ action: PersonSheetModel.Action) { Task { await model.perform(action) } }
 
     /// Friends only, and the ones still to come; each opens its sheet on this stack.
@@ -130,6 +158,13 @@ struct PersonSheetView: View {
             }
             .padding(.top, 8)
         }
+    }
+
+    private func loadInvitable() async {
+        guard model.person.relation == .friend,
+              let all = try? await environment.festivals.festivals(updatedSince: nil) else { invitable = []; return }
+        await social.load()
+        invitable = await social.festivalsToInvite(model.person.profile.id, among: all)
     }
 
     private func loadFestivals() async {
