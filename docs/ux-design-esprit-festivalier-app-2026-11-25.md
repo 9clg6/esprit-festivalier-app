@@ -266,7 +266,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 
 ```
 ┌───────────────────────────────┐
-│ ‹                    ⤴    ♥   │  barre transparente sur la photo
+│ ‹                    ⤴    ♥   │  barre transparente ; ⤴ = « Partager »
 │      [photo plein écran]      │
 │ ÉLECTRO · PARTENAIRE          │
 │ Nom du festival               │  titre Chivo
@@ -300,6 +300,8 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 - Les sections sans données sont masquées.
 - La section « Articles » liste les articles du festival (FR-032) ; plus de lien « Lire sur Esprit Festivalier ».
 - « Billets » ouvre la billetterie dans une feuille Safari ; libellé VoiceOver « Billets, site externe ».
+- **« Partager » (STORY-085, FR-048) :** bouton à gauche du cœur, libellé VoiceOver « Partager ». Il ouvre la feuille de partage d'iOS avec un texte de 200 caractères au plus : « Hellfest », « 17–20 juin 2027 · Clisson », « J'y vais ! » seulement si j'y vais, puis `espritfestivalier://festival/<id>`. Le nom est coupé (« … ») avant les dates et le lien. Aucun nom d'ami, aucun nombre. Le bouton paraît dès que la fiche est chargée.
+- **Lien de festival ouvert :** les feuilles ouvertes se ferment, l'onglet Festivals est sélectionné et E5 s'empile sur la liste ; sans compte aussi. Festival inconnu ou lien mal formé : feuille « Ce festival n'est plus dans l'app » avec « Cherche-le dans la liste des festivals. » et ✕ (même forme que « Ce lien n'est plus valable » de E20).
 - Favori : le cœur se remplit avec une petite animation de rebond (désactivée si « Réduire les animations ») et une vibration légère.
 
 **Bloc « Qui y va » (FR-037, FR-043, FR-044) :**

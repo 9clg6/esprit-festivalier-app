@@ -613,6 +613,17 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-070, STORY-075
 
+#### STORY-085 : Partager un festival
+
+**Epic :** EPIC-008 · **Priorité :** Should (FR-048, décision du 2026-12-04) · **Points :** 2
+
+**Critères :**
+- [x] E5 : bouton « Partager » en haut à droite, feuille de partage d'iOS avec une phrase de 200 caractères au plus : nom, dates, ville, « J'y vais ! » seulement si j'y vais, et le lien `espritfestivalier://festival/<id>` (`FestivalLink`, `FestivalShare`). Aucun nom d'ami.
+- [x] `onOpenURL` : un lien de festival ferme les feuilles ouvertes, choisit l'onglet Festivals et ouvre E5 ; sans compte aussi.
+- [x] Festival inconnu ou lien mal formé : « Ce festival n'est plus dans l'app » (feuille avec ✕, comme le lien d'ami mort).
+
+**Dépendances :** STORY-074
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -807,7 +818,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-071 « J'y vais ! » sur la fiche et dans Mes festivals (3)
 - STORY-072 Profil social et écran Amis (5)
 
-### Sprint 12 (3 → 16 mai) : 21 / 24 points
+### Sprint 12 (3 → 16 mai) : 23 / 24 points
 
 **Objectif :** ajouter un ami des trois façons, voir qui y va, inviter.
 
@@ -818,6 +829,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-077 Notifications du social (3)
 - STORY-078 Export, suppression, confidentialité (2)
 - STORY-084 Onglet Amis, bouton Profil (2)
+- STORY-085 Partager un festival (2)
 
 **Note :** dates nominales. Clément a demandé le social le 2026-12-03 : la série commence tout de suite, en avance sur ce calendrier comme le reste du code. La version App Store (STORY-034) ne montre pas d'amis simulés (ADR-008, question 1).
 
