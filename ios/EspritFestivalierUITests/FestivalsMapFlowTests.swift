@@ -16,7 +16,7 @@ final class FestivalsMapFlowTests: XCTestCase {
     private func launchApp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-initialTab", "festivals"]
+        app.launchArguments = ["-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", "festivals"]
         app.launch()
     }
 

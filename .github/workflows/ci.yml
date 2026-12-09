@@ -26,8 +26,8 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild build -scheme EspritFestivalier -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
-      - name: UI tests (map and friends flows)
-        timeout-minutes: 35
+      - name: UI tests (smoke set; the full suite runs nightly, see nightly.yml)
+        timeout-minutes: 20
         working-directory: ios
         run: |
           # An iPhone 16 Pro if the runner image has one, otherwise the first available iPhone.
@@ -36,6 +36,10 @@ jobs:
           # A test stuck on an accessibility query fails after 4 minutes instead of using the whole job.
           xcodebuild test -scheme EspritFestivalier -destination "id=$sim" CODE_SIGNING_ALLOWED=NO \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 240 \
+            -only-testing:EspritFestivalierUITests/FriendsTabFlowTests/testTheTabBarHasAmisAndNoProfil \
+            -only-testing:EspritFestivalierUITests/FestivalsMapFlowTests/testTappingTheHeaderOpensTheFullMap \
+            -only-testing:EspritFestivalierUITests/AddFriendFlowTests/testThePseudoSearchStartsAtThreeCharactersAndShowsEachRowState \
+            -only-testing:EspritFestivalierUITests/FriendsConfirmationFlowTests/testRemovingAFriendAfterConfirmingDropsThem \
             -resultBundlePath ../ui-tests.xcresult
       - name: Keep the UI test results
         if: failure()

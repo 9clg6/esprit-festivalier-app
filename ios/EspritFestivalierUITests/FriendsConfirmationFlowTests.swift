@@ -14,6 +14,7 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
+            "-resetDemoState", "YES",
             "-hasSeenWelcome", "YES", "-initialTab", "friends", "-seedSession", "apple", "-seedProfile", "clem"
         ]
         app.launch()
