@@ -76,6 +76,7 @@ final class NotificationsModel {
                 let completion = BackgroundCompletion(task: task)
                 let work = Task {
                     await checkArticles()
+                    await checkSocial()
                     completion.finish(success: !Task.isCancelled)
                 }
                 // Stops the check (the fetch is cancelled with it) and tells iOS at once.
