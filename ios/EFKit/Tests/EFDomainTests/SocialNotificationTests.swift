@@ -5,7 +5,8 @@ import EFDomain
 // STORY-077 / FR-045 / UX P8 and P9: the four SocialEvent cases become local notifications.
 // Texts from the UX doc: P9 step 2 "Léa t'invite : Hellfest" (docs/ux-design-…:143, 658) and step 3
 // "Karim y va aussi" (:144). The UX doc gives no text for a friend request or its acceptance (open question):
-// those two are only asserted to name the person.
+// decided by the main session on 2026-12-09: « Léa t'a demandé en ami », « Karim a accepté ta demande »;
+// unknown festival name: « Léa t'invite à un festival » (the answer keeps « Karim y va aussi »); no title.
 // Taps: "La notification ouvre … la fiche du festival pour une invitation, Amis pour une demande" (PRD FR-045).
 //
 // API the implementer provides (EFDomain, new file SocialNotifications.swift):
@@ -16,6 +17,7 @@ import EFDomain
 //       static let identifierPrefix = "social-"
 //       let id: String            // starts with identifierPrefix; depends on the event only
 //       let kind: Kind            // invitationReceived, invitationAccepted -> .invitations; both friend cases -> .friends
+//       let title: String         // always empty: iOS shows the app name
 //       let body: String
 //       let route: SocialNotificationRoute
 //       let userInfo: [String: String]               // SocialNotificationRoute(userInfo:) gives `route` back
@@ -57,7 +59,7 @@ private func request(_ id: String, from: SocialProfile) -> FriendRequest {
     @Test func aReceivedFriendRequestNamesThePersonAndOpensAmis() {
         let note = SocialNotification(.friendRequestReceived(request("r1", from: lea)), festivalNames: names)
 
-        #expect(note.body.contains("Lea"))
+        #expect(note.body == "Lea t'a demandé en ami")
         #expect(note.kind == .friends)
         #expect(note.route == .friends)
     }
@@ -65,9 +67,36 @@ private func request(_ id: String, from: SocialProfile) -> FriendRequest {
     @Test func anAcceptedFriendRequestNamesThePersonAndOpensAmis() {
         let note = SocialNotification(.friendRequestAccepted(karim), festivalNames: names)
 
-        #expect(note.body.contains("Karim"))
+        #expect(note.body == "Karim a accepté ta demande")
         #expect(note.kind == .friends)
         #expect(note.route == .friends)
+    }
+}
+
+@Suite struct SocialNotificationFallbackTests {
+    @Test func anInvitationToAnUnknownFestivalSaysAFestival() {
+        let note = SocialNotification(
+            .invitationReceived(invitation("i1", from: "lea", to: "me", festival: "inconnu")), festivalNames: names)
+
+        #expect(note.body == "Lea t'invite à un festival")
+        #expect(note.route == .festival("inconnu"))
+    }
+
+    @Test func anAnswerForAnUnknownFestivalKeepsItsText() {
+        let note = SocialNotification(.invitationAccepted(by: karim, festivalId: "inconnu"), festivalNames: [:])
+
+        #expect(note.body == "Karim y va aussi")
+    }
+
+    @Test func noNotificationHasATitle() {
+        let events: [SocialEvent] = [
+            .invitationReceived(invitation("i1", from: "lea", to: "me")),
+            .friendRequestReceived(request("r1", from: lea)),
+            .friendRequestAccepted(karim),
+            .invitationAccepted(by: karim, festivalId: "hellfest")
+        ]
+
+        for event in events { #expect(SocialNotification(event, festivalNames: names).title.isEmpty) }
     }
 }
 
