@@ -39,9 +39,12 @@ final class AddFriendFlowTests: XCTestCase {
         XCTAssertFalse(app.staticTexts["Aucun résultat"].exists, "nothing is searched under 3 characters")
         field.typeText("a")
 
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Léa'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: uiWait), "Léa listed at 3 characters")
-        XCTAssertTrue(row.label.contains("Amis"), "her row shows she is already a friend")
+        let listed = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Léa'")).firstMatch
+        XCTAssertTrue(listed.waitForExistence(timeout: uiWait), "Léa listed at 3 characters")
+        // Wait for the state, never read it once: on a slow runner the accessibility label can lag the screen.
+        let friend = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Léa' AND label CONTAINS 'Amis'"))
+            .firstMatch
+        XCTAssertTrue(friend.waitForExistence(timeout: uiWait), "her row shows she is already a friend")
     }
 
     func testTheAddressBookIsNotReadUntilTheButtonIsTapped() {
