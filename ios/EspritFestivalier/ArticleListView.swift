@@ -31,30 +31,63 @@ struct ArticleListView: View {
         .onChange(of: model.articles) { authors.learn(model.articles) }
     }
 
-    @ViewBuilder private var list: some View {
-        switch model.state {
-        case .loading:
+    private var list: some View { ArticleCardList(model: model) }
+}
+
+/// What `ArticleCardList` reads: a paged list of articles, an author's or a list page's.
+@MainActor protocol PagedArticles: AnyObject {
+    var articles: [ArticleSummary] { get }
+    /// The first page is being asked for.
+    var isLoading: Bool { get }
+    var failure: ArticleReaderModel.Failure? { get }
+    var hasMore: Bool { get }
+    var moreFailure: ArticleReaderModel.Failure? { get }
+    var isLoadingMore: Bool { get }
+    var nextPageNumber: Int { get }
+    func retry() async
+    func loadMore() async
+}
+
+extension AuthorPageModel: PagedArticles {
+    var isLoading: Bool { state == .loading }
+    var failure: Failure? { if case .failed(let failure) = state { failure } else { nil } }
+}
+
+extension ArticleListModel: PagedArticles {
+    var isLoading: Bool { state == .loading }
+    var failure: Failure? { if case .failed(let failure) = state { failure } else { nil } }
+}
+
+/// The cards of a paged list (E16 and the generic list screen): skeletons, « Réessayer », the empty state, then
+/// one card per article and the next page.
+struct ArticleCardList<Model: PagedArticles>: View {
+    let model: Model
+
+    var body: some View {
+        if model.isLoading {
             ForEach(0..<3, id: \.self) { _ in SkeletonBlock(cornerRadius: 16).frame(height: 280) }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Chargement")
-        case .failed(let failure):
+        } else if let failure = model.failure {
             EmptyState(
                 systemImage: "wifi.exclamationmark",
                 title: failure == .offline ? "Articles indisponibles hors ligne" : "Impossible d'afficher les articles",
                 message: failure == .offline ? "Vérifie ta connexion, puis réessaie." : "Réessaie dans un instant.",
                 actionTitle: "Réessayer"
             ) { Task { await model.retry() } }
-        case .loaded:
-            if model.articles.isEmpty {
-                EmptyState(systemImage: "newspaper", title: "Pas encore d'article", message: "Reviens bientôt.")
-            } else {
-                ForEach(model.articles, id: \.key) { ArticleListCard(summary: $0) }
-                more
-            }
+        } else if model.articles.isEmpty {
+            EmptyState(systemImage: "newspaper", title: "Pas encore d'article", message: "Reviens bientôt.")
+        } else {
+            ForEach(model.articles, id: \.key) { ArticleListCard(summary: $0) }
+            more
         }
     }
 
-    /// As the author page: the next page is asked when the skeleton appears (see `AuthorView.more`).
+    /// The next page is asked when the skeleton appears, and again after each page read while it is still
+    /// there (also after a page of duplicates). A request may start early; it is cancelled when the skeleton
+    /// leaves the screen. While « Réessayer » runs, the skeleton replaces the button.
+    /// Do not put `.id(model.nextPageNumber)` back on this skeleton: in the LazyVStack its `.task` never
+    /// started (measured on the simulator, page 2 never loaded).
     @ViewBuilder private var more: some View {
         if let failure = model.moreFailure, !model.isLoadingMore {
             VStack(spacing: 12) {

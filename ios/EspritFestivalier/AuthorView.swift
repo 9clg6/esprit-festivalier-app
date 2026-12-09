@@ -136,59 +136,7 @@ struct AuthorView: View {
         return networks.first { host == $0.key || host.hasSuffix("." + $0.key) }?.value ?? host
     }
 
-    @ViewBuilder private var list: some View {
-        switch model.state {
-        case .loading:
-            ForEach(0..<3, id: \.self) { _ in SkeletonBlock(cornerRadius: 16).frame(height: 280) }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Chargement")
-        case .failed(let failure):
-            EmptyState(
-                systemImage: "wifi.exclamationmark",
-                title: failure == .offline ? "Articles indisponibles hors ligne" : "Impossible d'afficher les articles",
-                message: failure == .offline ? "Vérifie ta connexion, puis réessaie." : "Réessaie dans un instant.",
-                actionTitle: "Réessayer"
-            ) { Task { await model.retry() } }
-        case .loaded:
-            if model.articles.isEmpty {
-                EmptyState(
-                    systemImage: "newspaper", title: "Pas encore d'article",
-                    message: "Reviens bientôt.")
-            } else {
-                ForEach(model.articles, id: \.key) { summary in
-                    NavigationLink(value: Route.article(.stub(summary))) {
-                        SiteArticleCard(
-                            imageURL: summary.imageURL, category: summary.category?.rawValue ?? "",
-                            title: summary.title, author: summary.author ?? "", date: summary.publishedAt,
-                            isSponsored: summary.isSponsored == true)
-                    }
-                    .buttonStyle(.plain)
-                }
-                more
-            }
-        }
-    }
-
-    /// The next page is asked when the skeleton appears, and again after each page read while it is still
-    /// there (also after a page of duplicates). A request may start early; it is cancelled when the skeleton
-    /// leaves the screen. While « Réessayer » runs, the skeleton replaces the button.
-    /// Do not put `.id(model.nextPageNumber)` back on this skeleton: in the LazyVStack its `.task` never
-    /// started (measured on the simulator, page 2 never loaded).
-    @ViewBuilder private var more: some View {
-        if let failure = model.moreFailure, !model.isLoadingMore {
-            VStack(spacing: 12) {
-                Text(failure == .offline ? "Suite indisponible hors ligne" : "Impossible de charger la suite")
-                    .efText(.strongLabel).foregroundStyle(EFTextColor.ink.color)
-                SecondaryButton("Réessayer") { Task { await model.retry() } }
-            }
-            .padding(.vertical, 8)
-        } else if model.hasMore || model.moreFailure != nil {
-            SkeletonBlock(cornerRadius: 16).frame(height: 280)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Chargement de la suite")
-                .task(id: model.nextPageNumber) { await model.loadMore() }
-        }
-    }
+    private var list: some View { ArticleCardList(model: model) }
 }
 
 /// End of E11: the author's card, « Voir ses articles » opens E16.
