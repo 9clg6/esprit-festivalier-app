@@ -68,6 +68,14 @@ struct AppEnvironment: Sendable {
         #endif
     }
 
+    /// Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
+    /// listed, so `MockArticleContentSource` would fail every article of the live feed.
+    private static func siteArticleContent(_ directory: URL) -> any ArticleContentSource {
+        CachedArticleContentSource(
+            wrapping: SitePageArticleContentSource(), directory: excludedFromBackup(
+                directory.appending(path: "Offline/Articles")))
+    }
+
     @MainActor init(kind: DataSourceKind) {
         // Articles always come from the live site feed, whatever the data source.
         let feed = SiteFeed()
@@ -77,11 +85,7 @@ struct AppEnvironment: Sendable {
         Self.resetDemoState(directory)
         let offline = OfflineCache(directory: directory.appending(path: "Offline"), fetchImage: OfflineImage.fetch)
         self.offline = offline
-        // Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
-        // listed, so `MockArticleContentSource` would fail every article of the live feed.
-        articleContent = CachedArticleContentSource(
-            wrapping: SitePageArticleContentSource(), directory: Self.excludedFromBackup(
-                directory.appending(path: "Offline/Articles")))
+        articleContent = Self.siteArticleContent(directory)
         // Articles are the site's, so their authors are too: never `MockAuthorSource`, whose slugs are not the site's.
         authorPages = SitePageAuthorSource()
         knownAuthors = KnownAuthorsStore()
