@@ -132,6 +132,7 @@ struct ArtistView: View {
     @Environment(FavoritesModel.self) private var favorites
     let artistId: Artist.ID
     let environment: AppEnvironment
+    @State private var safariURL: SafariItem?
 
     var body: some View {
         Loaded {
@@ -153,6 +154,7 @@ struct ArtistView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $safariURL) { SafariView(url: $0.url).ignoresSafeArea() }
     }
 
     /// Never a photo without its credit: the site's text, linking to the Commons page.
@@ -178,6 +180,14 @@ struct ArtistView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .frame(maxWidth: .infinity)
+                if let bio = artist.bio {
+                    ArtistBio(text: bio)
+                    if let site = URL(string: "https://\(SiteLink.siteHost)/artiste/\(artist.id)/") {
+                        Button("Voir sur Esprit Festivalier") { safariURL = SafariItem(url: site) }
+                            .efText(.strongLabel).foregroundStyle(EFTextColor.accentDark.color)
+                            .accessibilityIdentifier("artist.siteLink")
+                    }
+                }
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeader("En festival")
                     if festivals.isEmpty {
@@ -206,5 +216,34 @@ extension FestivalRow {
             imageURL: festival.imageURL, genres: Array(festival.genres.prefix(2)),
             favorite: (favorites.contains(festival.id), { favorites.toggle(festival.id) })
         )
+    }
+}
+
+/// The site's bio, cut at 4 lines with « Lire la suite » (hidden when the text fits, or once expanded).
+private struct ArtistBio: View {
+    let text: String
+    @State private var expanded = false
+    @State private var fullHeight: CGFloat = 0
+    @State private var clampedHeight: CGFloat = 0
+
+    private var isCut: Bool { fullHeight > clampedHeight + 1 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(text)
+                .efText(.body).foregroundStyle(EFTextColor.ink.color)
+                .lineLimit(expanded ? nil : 4)
+                .background(GeometryReader { proxy in Color.clear.onAppear { clampedHeight = proxy.size.height } })
+                .background(
+                    Text(text).efText(.body).fixedSize(horizontal: false, vertical: true).hidden()
+                        .background(GeometryReader { proxy in Color.clear.onAppear { fullHeight = proxy.size.height } })
+                )
+                .accessibilityIdentifier("artist.bio")
+            if isCut && !expanded {
+                Button("Lire la suite") { expanded = true }
+                    .efText(.strongLabel).foregroundStyle(EFTextColor.accentDark.color)
+                    .accessibilityIdentifier("artist.bio.expand")
+            }
+        }
     }
 }

@@ -23,3 +23,14 @@ public struct ArtistPhoto: Sendable, Codable, Hashable {
         return components.url ?? imageURL
     }
 }
+
+/// What the site's artist page says: the photo and the bio, each optional and independent of the other.
+public struct ArtistProfile: Sendable, Codable, Hashable {
+    public let photo: ArtistPhoto?
+    public let bio: String?
+
+    public init(photo: ArtistPhoto? = nil, bio: String? = nil) {
+        self.photo = photo
+        self.bio = bio
+    }
+}

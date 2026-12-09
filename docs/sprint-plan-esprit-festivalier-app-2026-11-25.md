@@ -671,6 +671,18 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-093
 
+#### STORY-096 : Biographie des artistes
+
+**Epic :** EPIC-005 · **Priorité :** Should · **Points :** 2
+
+**Critères :**
+- [x] Un artiste peut avoir une bio : le texte du site (JSON-LD `MusicGroup.description`), entités HTML décodées, espaces retirés, paragraphes gardés ; vide ou absente = pas de bio (`ArtistProfile`, `Artist.bio`).
+- [x] Source : `SitePageArtistPhotoSource.profile(for:)` lit photo et bio en une requête ; `photo(for:)` en découle ; 404 → pas de profil.
+- [x] Page artiste : bio sous le nom, coupée à 4 lignes, « Lire la suite » (masqué une fois ouverte ou si le texte tient), lien « Voir sur Esprit Festivalier » vers `/artiste/<slug>/` (feuille Safari). Sans bio, rien.
+- [x] Démo : Iron Maiden et Bring Me the Horizon avec le texte du site, Limp Bizkit sans.
+
+**Dépendances :** STORY-095
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -920,6 +932,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-091 Radar : faire sonner (Could) | EPIC-008 | 2 | FR-049 |
 | STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
 | STORY-095 Photos d'artistes (images du site, crédit Commons) | EPIC-005 | 3 | |
+| STORY-096 Biographie des artistes (texte du site, « Lire la suite ») | EPIC-005 | 2 | |
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 
