@@ -29,11 +29,10 @@ Source : CSS inline de https://esprit-festivalier.fr/ (relevé le 2026-11-25). L
 
 | Rôle | Police | Repli |
 |---|---|---|
-| Titres | **Chivo** (graisse forte) | Arial Black, Impact |
-| Libellés, catégories | **Raleway** | Segoe UI, Helvetica |
-| Texte courant | **Open Sans** | Segoe UI, Roboto |
+| Grands titres (titre d'écran, nom du festival, grands intitulés) | **Chivo** (graisse forte) | Arial Black, Impact |
+| Tout le reste : boutons, listes, libellés, catégories, texte courant | **Police du système** (San Francisco), styles de texte Dynamic Type | — |
 
-Les trois polices sont libres (SIL Open Font License) : on peut les embarquer dans l'app.
+Décision Clément 2026-12-09 : Chivo seulement pour les grands titres. Raleway et Open Sans quittent l'app. Chivo est libre (SIL Open Font License) et embarquée.
 
 ## Formes
 

@@ -286,7 +286,7 @@ public protocol ArtistSource: Sendable {
 
 **Responsabilités :**
 - Couleurs dans un catalogue d'assets, avec variantes claire et sombre (valeurs de `docs/design/direction-artistique.md`).
-- Polices Chivo, Raleway, Open Sans embarquées (licence SIL OFL), branchées sur Dynamic Type (`relativeTo:`).
+- Police Chivo embarquée pour les grands titres (le reste : police du système, décision Clément 2026-12-09) (licence SIL OFL), branchées sur Dynamic Type (`relativeTo:`).
 - Composants : carte festival, pastille de genre, bouton plein et bouton pilule, badge « Partenaire » ou « Premium » en jaune `sun`.
 - Thème partenaire (FR-019) : couleurs lues dans les données ; si le contraste est inférieur à 4,5:1, on revient aux couleurs de la DA.
 

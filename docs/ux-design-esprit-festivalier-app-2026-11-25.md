@@ -198,7 +198,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ │  petite carte (≈ 180 pt)  │ │  aperçu : un seul bouton
 │ └───────────────────────────┘ │
 ├───────────────────────────────┤
-│ JUIN 2027                     │  en-tête de mois (Raleway, majuscules)
+│ JUIN 2027                     │  en-tête de mois (système, majuscules)
 │ ┌───────────────────────────┐ │
 │ │[img] Nom du festival    ♥ │ │
 │ │      13-15 juin · Rennes  │ │
@@ -406,7 +406,7 @@ Le texte complet est dans l'app (FR-027, ADR-007). Plus de « Lire sur le site �
 │ (ML) Par Mano Le Bris         │  avatar 32 pt ; nom en lien → E16
 │      25 nov. 2026 · 3 min     │  Corps secondaire, muted
 ├───────────────────────────────┤
-│ Paragraphe, avec du gras, de  │  Corps (Open Sans 17), interligne 1,5
+│ Paragraphe, avec du gras, de  │  Corps (système 17), interligne 1,5
 │ l'italique et un lien.        │  liens accent-dark soulignés
 │ Intertitre                    │  Titre 3 (Chivo Bold 20)
 │ [image bord à bord]           │
@@ -438,14 +438,14 @@ Réactions en emoji (décision du 2026-11-25) : ❤️ J'adore, 🔥 Ça chauffe
 
 | Bloc | Rendu |
 |---|---|
-| Rubrique, festival | Rubrique, en-tête de section (Raleway Bold 13, majuscules), `accent-dark` ; festival en lien |
+| Rubrique, festival | Rubrique, en-tête de section (système semi-gras 13, majuscules), `accent-dark` ; festival en lien |
 | Titre | Titre 1, `ink`, trait d'en-tête VoiceOver |
 | Chapô | Corps, `ink` (le texte courant est aussi en `ink`, la signature en dessous fait la séparation) |
 | Signature | Avatar 32 pt (photo ou initiales sur `sky`), « Par » + nom en lien `accent-dark`, date et durée de lecture en Corps secondaire `muted` |
 | Paragraphe | Corps 17 pt, interligne 1,5, 16 pt entre paragraphes ; gras et italique ; liens `accent-dark` soulignés (la couleur n'est jamais le seul signe) |
 | Intertitre | Niveau 2 : Titre 2 ; niveaux 3 et 4 : Titre 3 ; 32 pt au-dessus, 8 pt en dessous |
 | Image | Bord à bord sur iPhone (sans les marges de 16 pt, sans arrondi) ; largeur de lecture et arrondi de 12 pt au-delà de 680 pt ; place réservée avec les proportions d'origine ; fond `thumb` pendant le chargement |
-| Légende et crédit | Légende (Open Sans 12), `muted`, 8 pt sous l'image, dans les marges ; un auteur reconnu dans le crédit devient un lien `accent-dark` → E16 |
+| Légende et crédit | Légende (système 12), `muted`, 8 pt sous l'image, dans les marges ; un auteur reconnu dans le crédit devient un lien `accent-dark` → E16 |
 | Citation | Corps italique, barre verticale `accent` de 3 pt (décorative), source en Légende |
 | Liste | Puces ou numéros, retrait de 16 pt, 8 pt entre éléments |
 | Lire aussi | Carte fond `sky`, « LIRE AUSSI » en en-tête de section, titre en Libellé fort, chevron |
@@ -771,10 +771,10 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 | `FestivalRow` | Vignette 64 pt, nom, dates, ville, genres, ♥ | normal, pressé (`hover`), passé (grisé) | Un seul élément VoiceOver |
 | `FestivalCard` | Visuel 16:9, nom, dates, nombre d'artistes | normal, pressé | Carrousels de l'Accueil |
 | `HeroCard` | Grande photo, rubrique, titre | normal, pressé | Dégradé `night` pour le contraste du texte |
-| `ArticleCard` | Image 16:9, rubrique, titre, auteur, date | normal, sponsorisé | Rubrique en Raleway majuscules |
+| `ArticleCard` | Image 16:9, rubrique, titre, auteur, date | normal, sponsorisé | Rubrique en police du système, majuscules |
 | `GenreChip` | Libellé | normal, sélectionné (`accent-fill` + blanc) | Pilule |
-| `Badge` | Partenaire, Mis en avant, Sponsorisé, Premium | — | Fond `sun`, texte `#0e1a26` fixe en clair et en sombre (`onSun`), Raleway 12 pt gras |
-| `SectionHeader` | Titre, « Tout voir » | — | Titre Raleway majuscules, lien `accent-dark` |
+| `Badge` | Partenaire, Mis en avant, Sponsorisé, Premium | — | Fond `sun`, texte `#0e1a26` fixe en clair et en sombre (`onSun`), police du système 12 pt semi-gras |
+| `SectionHeader` | Titre, « Tout voir » | — | Titre système majuscules, lien `accent-dark` |
 | `PerformanceCell` | Heure, artiste, ☆/★, conflit, modifié, maintenant | coché, conflit, modifié, en cours | Liste par scène |
 | `OfflineBanner` | Texte et date du cache | — | Fond `sky` |
 | `EmptyState` | Illustration, texte, action | — | |
@@ -806,11 +806,11 @@ Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'
 | Titre 1 | Chivo Bold | 28 | `.title` |
 | Titre 2 | Chivo Bold | 22 | `.title2` |
 | Titre 3 | Chivo Bold | 20 | `.title3` |
-| Libellé fort | Raleway Bold | 17 | `.headline` |
-| Corps | Open Sans Regular | 17 | `.body` |
-| Corps secondaire | Open Sans Regular | 15 | `.subheadline` |
-| Rubrique, en-tête de section | Raleway Bold, majuscules, +0,06 em | 13 | `.footnote` |
-| Légende | Open Sans Regular | 12 | `.caption` |
+| Libellé fort | Système, semi-gras | 17 | `.body` |
+| Corps | Système | 17 | `.body` |
+| Corps secondaire | Système | 15 | `.subheadline` |
+| Rubrique, en-tête de section | Système semi-gras, majuscules, +0,06 em | 13 | `.footnote` |
+| Légende | Système | 12 | `.caption` |
 
 ### Espacements
 
@@ -832,7 +832,7 @@ Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'
 
 ### Ordre
 
-1. `EFDesign` : couleurs, polices (Chivo, Raleway, Open Sans embarquées), espacements, composants de base, avec aperçus clair, sombre et grand texte.
+1. `EFDesign` : couleurs, polices (Chivo embarquée pour les grands titres ; le reste en police du système), espacements, composants de base, avec aperçus clair, sombre et grand texte.
 2. E2 et E5 (liste et fiche) sur la source `mock`, puis E3 et E4.
 3. E9 et E6 (Mes festivals, timetable), puis E14 et P5.
 4. E1, E10, E11, E7, E8, puis E12, E13, E15 ; E11 complet, E16 et `ReactionBar` (STORY-055 à 058).
@@ -850,7 +850,7 @@ Couleurs : celles de `docs/design/direction-artistique.md`, dans un catalogue d'
 
 - Logo en SVG : `assets/brand/esprit-festivalier-logo.svg` (vectorisé).
 - Icône d'app : dérivée de `/icons/icon-512.png`, à décliner en 1024 px.
-- Polices : Chivo, Raleway, Open Sans (Google Fonts, SIL OFL).
+- Polices : Chivo pour les grands titres (Google Fonts, SIL OFL) ; tout le reste en police du système. Décision Clément 2026-12-09 : Raleway et Open Sans quittent l'app.
 - Icônes : SF Symbols.
 
 ---

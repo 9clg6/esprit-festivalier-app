@@ -6,6 +6,7 @@ import SwiftUI
 /// E20 « Personne » (STORY-072): by relation, with the block and report flows.
 struct PersonSheetView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: PersonSheetModel
     @Environment(SocialModel.self) private var social
     @State private var upcoming: [Festival] = []
@@ -44,7 +45,7 @@ struct PersonSheetView: View {
                     if let notice = model.notice {
                         Text(notice).efText(.body).foregroundStyle(EFTextColor.ink2.color)
                     }
-                    ForEach(model.actions, id: \.self) { action in actionButton(action) }
+                    actions
                     inviteMenu
                     if let message = model.message {
                         Text(message)
@@ -55,6 +56,7 @@ struct PersonSheetView: View {
                     festivals
                     if let caption = model.demoCaption { DemoCaption(text: caption) }
                 }
+                .frame(maxWidth: .infinity)
                 .padding(16)
             }
             .background(EFColorToken.bg.color)
@@ -108,6 +110,13 @@ struct PersonSheetView: View {
             }
             .accessibilityLabel("Plus d'actions")
         }
+    }
+
+    /// Side by side (Accepter, Refuser); stacked at the accessibility sizes.
+    private var actions: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout { ForEach(model.actions, id: \.self) { action in actionButton(action) } }
     }
 
     @ViewBuilder private func actionButton(_ action: PersonSheetModel.Action) -> some View {
