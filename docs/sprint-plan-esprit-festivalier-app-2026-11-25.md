@@ -683,6 +683,19 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-095
 
+#### STORY-097 : Timetable : nouvelle mise en page
+
+**Epic :** EPIC-005 · **Priorité :** Should (maquette B validée par Clément le 2026-12-09) · **Points :** 3
+
+**Critères :**
+- [x] Jours en pastilles compactes « Jeu Ven Sam Dim » (la pastille choisie remplie) ; le jour choisi, sinon le jour en cours, sinon le premier.
+- [x] Une étoile « Seulement mes concerts » dans la page (plus de « Moi » dans la barre) ; rien de coché ce jour-là : phrase pour en ajouter.
+- [x] Un bloc par scène (nom au-dessus), lignes « début–fin », nom de l'artiste, étoile de 44 pt séparée ; toucher la ligne ouvre l'artiste.
+- [x] « Maintenant » et conflit gardés (texte discret, plus de bandeau jaune) ; légende « Horaires d'exemple ».
+- [x] Modèle `TimetablePage` (EFDomain) ; la vue ne fait que dessiner.
+
+**Dépendances :** STORY-019, STORY-093
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -933,6 +946,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
 | STORY-095 Photos d'artistes (images du site, crédit Commons) | EPIC-005 | 3 | |
 | STORY-096 Biographie des artistes (texte du site, « Lire la suite ») | EPIC-005 | 2 | |
+| STORY-097 Timetable : nouvelle mise en page (maquette B) | EPIC-005 | 3 | |
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 

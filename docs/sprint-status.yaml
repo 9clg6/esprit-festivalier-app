@@ -423,6 +423,11 @@ sprints:
         points: 2
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-097"
+        title: "Timetable : nouvelle mise en page"
+        points: 3
+        status: "completed"
+        assigned_to: null
 
 velocity:
   sprint_1: null
