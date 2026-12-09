@@ -7,7 +7,7 @@ import XCTest
 /// « Ce festival n'est plus dans l'app ».
 /// 1. `-openURL espritfestivalier://festival/hellfest`: the Festivals tab is selected and E5 shows « Partager ».
 /// 2. Same link, signed out (no `-seedSession`): E5 opens too, festivals are public.
-/// 3. An unknown id: the notice, and the app is still usable (tab bar there).
+/// 3. An unknown id: the notice, and the app is still usable (tab bar there); its ✕ « Fermer » closes it.
 @MainActor
 final class ShareFestivalFlowTests: XCTestCase {
     private var app: XCUIApplication!
@@ -16,8 +16,9 @@ final class ShareFestivalFlowTests: XCTestCase {
     private func launchApp(signedIn: Bool, openURL: String) {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-hasSeenWelcome", "YES", "-initialTab", "home", "-openURL", openURL]
-            + (signedIn ? ["-seedSession", "apple", "-seedProfile", "clem"] : [])
+        app.launchArguments = [
+            "-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", "home", "-openURL", openURL
+        ] + (signedIn ? ["-seedSession", "apple", "-seedProfile", "clem"] : [])
         app.launch()
     }
 
@@ -42,5 +43,17 @@ final class ShareFestivalFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Ce festival n'est plus dans l'app"].waitForExistence(timeout: 15), "notice")
         XCTAssertFalse(app.buttons["Partager"].exists, "no sheet opened")
         XCTAssertTrue(app.tabBars.buttons["Festivals"].exists, "the app is still there")
+    }
+
+    func testTheNoticeForAnUnknownFestivalCanBeClosed() {
+        launchApp(signedIn: true, openURL: "espritfestivalier://festival/no-such-festival")
+
+        let notice = app.staticTexts["Ce festival n'est plus dans l'app"]
+        XCTAssertTrue(notice.waitForExistence(timeout: 15), "notice")
+        let close = app.buttons["Fermer"]
+        XCTAssertTrue(close.exists, "a way out")
+        close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        XCTAssertFalse(notice.waitForExistence(timeout: 3), "closed")
+        XCTAssertTrue(app.tabBars.buttons["Festivals"].isHittable, "back on the app")
     }
 }
