@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://esprit-festivalier.fr/contracts/snapshot/artists.schema.json",
+  "title": "Artists (v1/artists.json)",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "$ref": "festival-detail.schema.json#/$defs/id" },
+      "name": { "$ref": "festival-detail.schema.json#/$defs/text" },
+      "mbid": { "type": "string", "format": "uuid", "description": "MusicBrainz artist id." },
+      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" }
+    }
+  }
+}

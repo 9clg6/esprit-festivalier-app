@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://esprit-festivalier.fr/contracts/snapshot/festivals.schema.json",
+  "title": "Festival index (v1/festivals.json)",
+  "description": "Light list used by the list and the map; the detail is loaded on demand.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name", "city", "latitude", "longitude", "genres"],
+    "additionalProperties": false,
+    "allOf": [{ "$ref": "festival-detail.schema.json#/$defs/datesOrPeriod" }],
+    "properties": {
+      "id": { "$ref": "festival-detail.schema.json#/$defs/id" },
+      "name": { "$ref": "festival-detail.schema.json#/$defs/text" },
+      "city": { "$ref": "festival-detail.schema.json#/$defs/text" },
+      "region": { "$ref": "festival-detail.schema.json#/$defs/text" },
+      "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+      "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+      "startDate": { "$ref": "festival-detail.schema.json#/$defs/dateTime" },
+      "endDate": { "$ref": "festival-detail.schema.json#/$defs/dateTime" },
+      "period": { "$ref": "festival-detail.schema.json#/$defs/period" },
+      "genres": { "type": "array", "items": { "$ref": "festival-detail.schema.json#/$defs/text" } },
+      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" },
+      "edition": { "$ref": "festival-detail.schema.json#/$defs/edition" }
+    }
+  }
+}
