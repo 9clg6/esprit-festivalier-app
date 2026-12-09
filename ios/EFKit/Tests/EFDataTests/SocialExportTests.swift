@@ -91,9 +91,11 @@ private func rows(_ key: String, in social: [String: Any]) throws -> [[String: A
 
         let part = try await social(of: device.service)
 
-        #expect(try rows("going", in: part).isEmpty)
-        let text = try #require(String(bytes: JSONSerialization.data(withJSONObject: part), encoding: .utf8))
-        #expect(!text.contains("hellfest"))
+        // Only the `going` part: the scenario invitation to hellfest I accepted stays under invitations.received.
+        let going = try rows("going", in: part)
+        #expect(going.isEmpty)
+        #expect(!going.contains { $0["festivalId"] as? String == "hellfest" })
+        let text = try #require(String(bytes: JSONSerialization.data(withJSONObject: going), encoding: .utf8))
         #expect(!text.contains("deleted"))
     }
 
