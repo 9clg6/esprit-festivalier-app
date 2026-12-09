@@ -748,6 +748,19 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 ---
 
+### FR-049 : Radar de potes
+
+**Priorité :** Should (après le serveur social ; spike et mode démo avant). **Cadrage :** `docs/radar-de-potes-cadrage-2026-12-09.md`, ADR-009.
+
+**Description :** sans réseau, dans la foule, l'utilisateur voit lesquels de ses amis sont près de lui et de quel côté chercher, par Bluetooth.
+
+**Critères d'acceptation :**
+- [ ] « Trouvable » : opt-in, coupé par défaut, par festival où je vais ; marche écran verrouillé ; s'arrête à la fin du festival.
+- [ ] L'écran Radar, ouvert, liste mes amis trouvables à portée avec un niveau (tout près, proche, dans le coin) et une tendance ; jamais de mètres tirés du signal.
+- [ ] Un inconnu ne peut pas me reconnaître ni me suivre : jeton qui change toutes les 15 minutes, lisible par mes amis seulement.
+- [ ] Rien ne passe par un serveur au moment de la recherche ; la position, si elle est donnée (ADR-009), va à l'ami seul, chiffrée.
+- [ ] Bloquer ou retirer un ami lui retire l'accès au Radar.
+
 ## Exigences non fonctionnelles
 
 ### NFR-001 : Performance — démarrage et navigation

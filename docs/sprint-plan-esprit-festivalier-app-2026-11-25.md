@@ -851,6 +851,13 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-081 Social sur le serveur : invitations et push APNs | EPIC-008 | 5 | FR-044, FR-045 |
 | STORY-082 Numéro de téléphone : SMS de confirmation, empreinte à clé, limites | EPIC-008 | 5 | FR-042 |
 | STORY-083 Lien d'ami en https (avec STORY-064) | EPIC-008 | 2 | FR-040 |
+| STORY-086 Radar : spike sur deux iPhone (go / no-go, peut passer avant le serveur) | EPIC-008 | 3 | FR-049 |
+| STORY-087 Radar : clé et jeton tournant | EPIC-008 | 3 | FR-049 |
+| STORY-088 Radar : mode trouvable | EPIC-008 | 5 | FR-049 |
+| STORY-089 Radar : écran Radar (mode démo avant le serveur) | EPIC-008 | 5 | FR-049 |
+| STORY-090 Radar : dernier mètre UWB (Could) | EPIC-008 | 5 | FR-049 |
+| STORY-091 Radar : faire sonner (Could) | EPIC-008 | 2 | FR-049 |
+| STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 
