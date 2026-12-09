@@ -1,12 +1,22 @@
-name: Nightly UI tests
+name: Nightly
 
-# Every UI test, on main, once a night (pull requests run only the smoke set in ci.yml).
+# Once a night on main: every UI test (pull requests run only the smoke set in ci.yml),
+# and the site template guard (STORY-060). A failed job emails the repo owner.
 on:
   schedule:
     - cron: "0 2 * * *"
   workflow_dispatch:
 
 jobs:
+  template-guard:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the 3 newest site articles with the app's reader
+        timeout-minutes: 15
+        working-directory: ios/EFKit
+        run: EF_LIVE_SITE=1 swift test --filter EFLiveSiteTests
+
   ui-tests:
     runs-on: macos-15-intel
     steps:
