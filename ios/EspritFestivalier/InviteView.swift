@@ -155,7 +155,7 @@ struct InviteView: View {
                     .multilineTextAlignment(.center)
                     .onAppear { AccessibilityNotification.Announcement(message).post() }
             }
-            PrimaryButton(model.sendTitle) { Task { await model.send() } }
+            PrimaryButton(model.sendTitle, layout: .bottom) { Task { await model.send() } }
                 .disabled(!model.canSend)
             if let footer = model.footer {
                 Text(footer)

@@ -46,7 +46,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Critères :**
 - [ ] Couleurs de la DA dans un catalogue d'assets, en clair et en sombre ; règle d'usage de `accent` respectée.
-- [ ] Chivo, Raleway, Open Sans embarquées et liées à Dynamic Type.
+- [ ] Chivo embarquée (grands titres) et liée à Dynamic Type ; le reste en police du système (décision Clément 2026-12-09 ; avant : Raleway, Open Sans).
 - [ ] `PrimaryButton`, `SecondaryButton`, `GenreChip`, `Badge`, `SectionHeader` avec aperçus en clair, en sombre et en taille AX3.
 
 **Dépendances :** STORY-001

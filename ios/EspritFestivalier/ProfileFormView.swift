@@ -68,7 +68,7 @@ struct ProfileFormView: View {
             }
             // Out of the scrolled content: the safe area follows the keyboard, so the button stays above it.
             .safeAreaInset(edge: .bottom) {
-                PrimaryButton(form.submitTitle) { save() }
+                PrimaryButton(form.submitTitle, layout: .bottom) { save() }
                     .disabled(!form.canSubmit || isSaving)
                     .padding(16)
                     .background(EFColorToken.bg.color)

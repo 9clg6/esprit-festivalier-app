@@ -29,15 +29,14 @@ Source : CSS inline de https://esprit-festivalier.fr/ (relevé le 2026-11-25). L
 
 | Rôle | Police | Repli |
 |---|---|---|
-| Titres | **Chivo** (graisse forte) | Arial Black, Impact |
-| Libellés, catégories | **Raleway** | Segoe UI, Helvetica |
-| Texte courant | **Open Sans** | Segoe UI, Roboto |
+| Grands titres (titre d'écran, nom du festival, grands intitulés) | **Chivo** (graisse forte) | Arial Black, Impact |
+| Tout le reste : boutons, listes, libellés, catégories, texte courant | **Police du système** (San Francisco), styles de texte Dynamic Type | — |
 
-Les trois polices sont libres (SIL Open Font License) : on peut les embarquer dans l'app.
+Décision Clément 2026-12-09 : Chivo seulement pour les grands titres. Raleway et Open Sans quittent l'app. Chivo est libre (SIL Open Font License) et embarquée.
 
 ## Formes
 
-- Rayon des cartes : **16 px** ; petits éléments 12–14 px ; pastilles et boutons : **999 px** (pilule) ; avatars ronds.
+- Rayon des cartes : **16 px** ; petits éléments 12–14 px ; pastilles et boutons : **999 px** (pilule, forme capsule du système) ; la taille et la largeur d'un bouton suivent son rôle (taille normale et largeur du texte ; grande et pleine largeur seulement pour l'action qui termine un parcours) ; avatars ronds.
 - Ombre des cartes (clair) : `0 1px 2px rgba(11,61,99,.06), 0 10px 30px -14px rgba(11,61,99,.25)`.
 - Mise en page : bloc « À la une » + grilles de cartes (vignette, catégorie, titre, auteur, date) avec « Tout voir ».
 

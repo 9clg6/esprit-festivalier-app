@@ -33,7 +33,7 @@ public struct EmptyState: View {
                 .foregroundStyle(EFTextColor.ink2.color)
                 .multilineTextAlignment(.center)
             if let action {
-                SecondaryButton(action.title, action: action.run).padding(.top, 8)
+                PrimaryButton(action.title, action: action.run).padding(.top, 8)
             }
         }
         .padding(24)

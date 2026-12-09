@@ -6,6 +6,7 @@ import SwiftUI
 /// E20 « Personne » (STORY-072): by relation, with the block and report flows.
 struct PersonSheetView: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var model: PersonSheetModel
     @Environment(SocialModel.self) private var social
     @State private var upcoming: [Festival] = []
@@ -44,7 +45,7 @@ struct PersonSheetView: View {
                     if let notice = model.notice {
                         Text(notice).efText(.body).foregroundStyle(EFTextColor.ink2.color)
                     }
-                    ForEach(model.actions, id: \.self) { action in actionButton(action) }
+                    actions
                     inviteMenu
                     if let message = model.message {
                         Text(message)
@@ -55,6 +56,7 @@ struct PersonSheetView: View {
                     festivals
                     if let caption = model.demoCaption { DemoCaption(text: caption) }
                 }
+                .frame(maxWidth: .infinity)
                 .padding(16)
             }
             .background(EFColorToken.bg.color)
@@ -110,6 +112,13 @@ struct PersonSheetView: View {
         }
     }
 
+    /// Side by side (Accepter, Refuser); stacked at the accessibility sizes.
+    private var actions: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout { ForEach(model.actions, id: \.self) { action in actionButton(action) } }
+    }
+
     @ViewBuilder private func actionButton(_ action: PersonSheetModel.Action) -> some View {
         switch action {
         case .requestFriend: PrimaryButton("Demander en ami") { run(.requestFriend) }
@@ -134,14 +143,10 @@ struct PersonSheetView: View {
                     }
                 }
             } label: {
-                Text("Inviter à un festival")
-                    .efText(.strongLabel)
-                    .foregroundStyle(EFTextColor.accentDark.color)
-                    .padding(.horizontal, 24)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(EFColorToken.sky.color, in: Capsule())
-                    .contentShape(Capsule())
+                EFButtonLabel("Inviter à un festival")
             }
+            .efButtonStyle(prominent: false)
+            .frame(maxWidth: .infinity)
         }
     }
 

@@ -1,32 +1,20 @@
 import SwiftUI
 
-/// Soft pill button: `accentDark` text on `sky`.
+/// Soft capsule button (native `.bordered`): `accentDark` text on a light `accentFill` tint.
 public struct SecondaryButton: View {
     private let title: String
+    private let layout: ButtonLayout
     private let action: () -> Void
 
-    public init(_ title: String, action: @escaping () -> Void) {
+    public init(_ title: String, layout: ButtonLayout = .inline, action: @escaping () -> Void) {
         self.title = title
+        self.layout = layout
         self.action = action
     }
 
     public var body: some View {
-        Button(title, action: action).buttonStyle(SecondaryButtonStyle())
-    }
-}
-
-private struct SecondaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .efText(.strongLabel)
-            .foregroundStyle(EFTextColor.accentDark.color)
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background((configuration.isPressed ? EFColorToken.sky2 : .sky).color, in: Capsule())
-            .opacity(isEnabled ? 1 : 0.5)
-            .contentShape(Capsule())
+        Button(action: action) { EFButtonLabel(title, layout: layout) }
+            .efButtonStyle(prominent: false, layout: layout)
     }
 }
 
@@ -38,6 +26,7 @@ private struct SecondaryButtonSample: View {
     var body: some View {
         VStack(spacing: 16) {
             SecondaryButton("Voir la carte") {}
+            SecondaryButton("Itinéraire", layout: .large) {}
             SecondaryButton("Indisponible") {}.disabled(true)
         }
         .padding(16)

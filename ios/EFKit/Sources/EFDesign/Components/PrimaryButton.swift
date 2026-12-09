@@ -1,33 +1,21 @@
 import SwiftUI
 
-/// Filled pill button. White text on `accentFill`; `accent` itself is never a text background.
+/// Prominent capsule button (native `.borderedProminent`): white text on `accentFill`; `accent` itself is never a
+/// text background.
 public struct PrimaryButton: View {
     private let title: String
+    private let layout: ButtonLayout
     private let action: () -> Void
 
-    public init(_ title: String, action: @escaping () -> Void) {
+    public init(_ title: String, layout: ButtonLayout = .inline, action: @escaping () -> Void) {
         self.title = title
+        self.layout = layout
         self.action = action
     }
 
     public var body: some View {
-        Button(title, action: action).buttonStyle(PrimaryButtonStyle())
-    }
-}
-
-private struct PrimaryButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .efText(.strongLabel)
-            .foregroundStyle(EFTextColor.onFill.color)
-            .padding(.horizontal, 24)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            // Pressed uses `deep`, not `accentDark`: white on dark-mode accentDark would fail AA.
-            .background((configuration.isPressed ? EFColorToken.deep : .accentFill).color, in: Capsule())
-            .opacity(isEnabled ? 1 : 0.5)
-            .contentShape(Capsule())
+        Button(action: action) { EFButtonLabel(title, layout: layout) }
+            .efButtonStyle(prominent: true, layout: layout)
     }
 }
 
@@ -39,7 +27,9 @@ private struct PrimaryButtonSample: View {
     var body: some View {
         VStack(spacing: 16) {
             PrimaryButton("Voir le festival") {}
+            PrimaryButton("Billets ↗\u{FE0E}", layout: .large) {}
             PrimaryButton("Indisponible") {}.disabled(true)
+            PrimaryButton("Trouve ton prochain festival", layout: .bottom) {}
         }
         .padding(16)
         .background(EFColorToken.bg.color)

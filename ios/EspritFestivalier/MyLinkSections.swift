@@ -65,16 +65,9 @@ struct MyLinkSections: View {
         }
         Section {
             if let text = model.shareText {
-                ShareLink(item: text) {
-                    Text("Partager mon lien")
-                        .efText(.strongLabel)
-                        .foregroundStyle(EFTextColor.onFill.color)
-                        .padding(.horizontal, 24)
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                        .background(EFColorToken.accentFill.color, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
+                ShareLink(item: text) { EFButtonLabel("Partager mon lien") }
+                    .efButtonStyle(prominent: true)
+                    .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             }

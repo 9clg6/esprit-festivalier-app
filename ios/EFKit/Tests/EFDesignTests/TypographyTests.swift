@@ -3,12 +3,13 @@ import SwiftUI
 import Testing
 import EFDesign
 
-// Need: STORY-002 "Chivo, Raleway, Open Sans embarquées et liées à Dynamic Type",
+// Need: STORY-002 + owner decision 2026-12-09: Chivo only for the big titles (largeTitle Black,
+// title1-3 Bold); every other role is the system font with Dynamic Type text styles.
 // UX doc "Tokens > Typographie (alignée sur Dynamic Type)".
 
 // MARK: - Bundled fonts are registered and usable
 
-let typeScaleFaces = ["Chivo-Black", "Chivo-Bold", "Raleway-Bold", "OpenSans-Regular"]
+let typeScaleFaces = ["Chivo-Black", "Chivo-Bold"]
 
 @Test(arguments: typeScaleFaces)
 func bundledFaceIsUsableByPostScriptNameAfterRegistration(_ postScriptName: String) throws {
@@ -32,7 +33,7 @@ func bundledFaceIsUsableByPostScriptNameAfterRegistration(_ postScriptName: Stri
 
 struct TypeScaleRow: Sendable, CustomTestStringConvertible {
     let style: EFTextStyle
-    let postScriptName: String
+    let postScriptName: String?
     let size: CGFloat
     let relativeTo: Font.TextStyle
     var testDescription: String { "\(style)" }
@@ -44,11 +45,11 @@ let uxTypeScale: [TypeScaleRow] = [
     TypeScaleRow(style: .title1, postScriptName: "Chivo-Bold", size: 28, relativeTo: .title),
     TypeScaleRow(style: .title2, postScriptName: "Chivo-Bold", size: 22, relativeTo: .title2),
     TypeScaleRow(style: .title3, postScriptName: "Chivo-Bold", size: 20, relativeTo: .title3),
-    TypeScaleRow(style: .strongLabel, postScriptName: "Raleway-Bold", size: 17, relativeTo: .headline),
-    TypeScaleRow(style: .body, postScriptName: "OpenSans-Regular", size: 17, relativeTo: .body),
-    TypeScaleRow(style: .bodySecondary, postScriptName: "OpenSans-Regular", size: 15, relativeTo: .subheadline),
-    TypeScaleRow(style: .sectionHeader, postScriptName: "Raleway-Bold", size: 13, relativeTo: .footnote),
-    TypeScaleRow(style: .caption, postScriptName: "OpenSans-Regular", size: 12, relativeTo: .caption),
+    TypeScaleRow(style: .strongLabel, postScriptName: nil, size: 17, relativeTo: .body),
+    TypeScaleRow(style: .body, postScriptName: nil, size: 17, relativeTo: .body),
+    TypeScaleRow(style: .bodySecondary, postScriptName: nil, size: 15, relativeTo: .subheadline),
+    TypeScaleRow(style: .sectionHeader, postScriptName: nil, size: 13, relativeTo: .footnote),
+    TypeScaleRow(style: .caption, postScriptName: nil, size: 12, relativeTo: .caption),
 ]
 
 @Test func typeScaleHasExactlyTheUXDocStyles() {
@@ -63,8 +64,23 @@ func styleUsesTheUXDocFaceSizeAndDynamicTypeStyle(_ row: TypeScaleRow) {
 }
 
 @Test(arguments: uxTypeScale)
-func everyStyleFaceIsOneOfTheRegisteredBundledFaces(_ row: TypeScaleRow) {
-    #expect(typeScaleFaces.contains(row.style.postScriptName))
+func everyCustomStyleFaceIsOneOfTheRegisteredBundledFaces(_ row: TypeScaleRow) {
+    if let face = row.style.postScriptName {
+        #expect(typeScaleFaces.contains(face))
+    }
+}
+
+@Test func onlyTheTitleRolesUseChivo() {
+    let titles: [EFTextStyle] = [.largeTitle, .title1, .title2, .title3]
+    for style in EFTextStyle.allCases {
+        #expect((style.postScriptName != nil) == titles.contains(style), "\(style)")
+    }
+}
+
+@Test func systemRolesHaveNoCustomFace() {
+    for style in [EFTextStyle.strongLabel, .body, .bodySecondary, .sectionHeader, .caption] {
+        #expect(style.postScriptName == nil, "\(style)")
+    }
 }
 
 @Test func sectionHeaderIsUppercasedWithSixHundredthsEmTracking() {

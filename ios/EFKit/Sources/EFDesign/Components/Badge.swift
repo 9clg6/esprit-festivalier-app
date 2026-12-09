@@ -8,7 +8,7 @@ public struct Badge: View {
 
     public var body: some View {
         Text(title)
-            .font(EFFonts.custom("Raleway-Bold", size: 12, relativeTo: .caption))
+            .efText(.caption).fontWeight(.semibold)
             .foregroundStyle(EFTextColor.onSun.color)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)

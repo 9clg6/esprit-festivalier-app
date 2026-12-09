@@ -11,23 +11,36 @@ struct FestivalFilterSheet: View {
     @State private var until = Date()
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                section("Où") { place }
-                section("Quand") { period }
-                if !model.availableGenres.isEmpty {
-                    section("Genres") { genres }
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    section("Où") { place }
+                    section("Quand") { period }
+                    if !model.availableGenres.isEmpty {
+                        section("Genres") { genres }
+                    }
+                }
+                .padding(16)
+            }
+            .navigationTitle("Filtres")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Effacer") {
+                        model.filter = FestivalFilter(searchText: model.filter.searchText)
+                    }
+                    .foregroundStyle(EFTextColor.accentDark.color)
+                    .disabled(model.filter.activeCount == 0)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    let count = model.count(for: model.filter)
+                    let title = count == 0 ? "Aucun festival" : "Voir \(count) festival\(count == 1 ? "" : "s")"
+                    Button(title) { dismiss() }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(EFTextColor.accentDark.color)
                 }
             }
-            .padding(16)
-        }
-        .safeAreaInset(edge: .bottom) {
-            let count = model.count(for: model.filter)
-            let title = count == 0 ? "Aucun festival" : "Voir \(count) festival\(count == 1 ? "" : "s")"
-            PrimaryButton(title) { dismiss() }
-                .padding(16)
-                .background(EFColorToken.bg.color)
+            .background(EFColorToken.bg.color)
         }
         .background(EFColorToken.bg.color)
         .presentationDetents([.medium, .large])
@@ -35,23 +48,6 @@ struct FestivalFilterSheet: View {
         .aroundMePrompts(aroundMe, chooseRegion: {})
         .onAppear {
             if case .dates(let interval) = model.filter.period { (from, until) = (interval.start, interval.end) }
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Text("Filtres")
-                .efText(.title2)
-                .foregroundStyle(EFTextColor.ink.color)
-                .accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button("Effacer") {
-                model.filter = FestivalFilter(searchText: model.filter.searchText)
-            }
-            .efText(.strongLabel)
-            .foregroundStyle(EFTextColor.accentDark.color)
-            .frame(minHeight: 44)
-            .disabled(model.filter.activeCount == 0)
         }
     }
 
