@@ -11,7 +11,19 @@
       "id": { "$ref": "festival-detail.schema.json#/$defs/id" },
       "name": { "$ref": "festival-detail.schema.json#/$defs/text" },
       "mbid": { "type": "string", "format": "uuid", "description": "MusicBrainz artist id." },
-      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" }
+      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" },
+      "photo": {
+        "description": "A Wikimedia Commons photo and its credit (STORY-095).",
+        "type": "object",
+        "required": ["imageURL", "credit", "creditURL"],
+        "additionalProperties": false,
+        "properties": {
+          "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" },
+          "credit": { "$ref": "festival-detail.schema.json#/$defs/text" },
+          "creditURL": { "$ref": "festival-detail.schema.json#/$defs/url" }
+        }
+      },
+      "bio": { "type": "string", "description": "The site's bio, when it has one (STORY-096)." }
     }
   }
 }
