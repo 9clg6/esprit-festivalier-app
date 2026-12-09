@@ -91,20 +91,37 @@ public struct MockAuthorSource: AuthorSource {
     }
 }
 
-/// The demo articles for any list page, in the demo JSON's order (smallest mock: previews and the UI test).
+/// The demo articles for any list page, in the demo JSON's order (smallest mock: previews and the UI test). A
+/// section's list (`.category`) is its archive: « Archive <Section> 1 » … « Archive <Section> 5 », older than the demo.
 public struct MockArticleListSource: ArticleListSource {
+    private static let archiveSize = 5
     private let pageSize: Int
 
     public init(pageSize: Int = 10) { self.pageSize = pageSize }
 
     public func list(_ ref: ArticleListRef, page: Int) async throws -> ArticleList {
-        let articles = MockCatalog.shared.articles
         let start = (max(page, 1) - 1) * pageSize
+        if case .category(let slug) = ref, let category = Article.Category(siteSlug: slug) {
+            let numbers = (1...Self.archiveSize).dropFirst(start).prefix(pageSize)
+            return ArticleList(
+                title: category.rawValue, articles: numbers.map { archive(category, slug: slug, $0) },
+                hasMore: start + pageSize < Self.archiveSize)
+        }
+        let articles = MockCatalog.shared.articles
         let cards = articles.dropFirst(start).prefix(pageSize).map {
             ArticleSummary(
                 key: ArticleKey(url: $0.link), url: $0.link, title: $0.title, category: $0.category,
                 author: $0.author, publishedAt: $0.publishedAt, imageURL: $0.imageURL)
         }
         return ArticleList(title: "Articles", articles: Array(cards), hasMore: start + pageSize < articles.count)
+    }
+
+    /// Numbers from 900 001 up (the demo's stop at 10 678) and per section, so no key is the demo's or another list's.
+    private func archive(_ category: Article.Category, slug: String, _ number: Int) -> ArticleSummary {
+        let section = Article.Category.known.firstIndex(of: category) ?? 0
+        let url = URL(string: "https://esprit-festivalier.fr/archive-\(slug)-\(900_001 + section * 100 + number)/")!
+        return ArticleSummary(
+            key: ArticleKey(url: url), url: url, title: "Archive \(category.rawValue) \(number)", category: category,
+            author: "Mano", publishedAt: Date(timeIntervalSince1970: 1_700_000_000 - Double(number) * 86_400))
     }
 }

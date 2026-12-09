@@ -58,6 +58,11 @@ extension ArticleListModel: PagedArticles {
     var failure: Failure? { if case .failed(let failure) = state { failure } else { nil } }
 }
 
+extension CategoryArchiveModel: PagedArticles {
+    var isLoading: Bool { false }
+    var failure: Failure? { nil }
+}
+
 /// The cards of a paged list (E16 and the generic list screen): skeletons, « Réessayer », the empty state, then
 /// one card per article and the next page.
 struct ArticleCardList<Model: PagedArticles>: View {
@@ -75,7 +80,7 @@ struct ArticleCardList<Model: PagedArticles>: View {
                 message: failure == .offline ? "Vérifie ta connexion, puis réessaie." : "Réessaie dans un instant.",
                 actionTitle: "Réessayer"
             ) { Task { await model.retry() } }
-        } else if model.articles.isEmpty {
+        } else if model.articles.isEmpty, !model.hasMore {
             EmptyState(systemImage: "newspaper", title: "Pas encore d'article", message: "Reviens bientôt.")
         } else {
             ForEach(model.articles, id: \.key) { ArticleListCard(summary: $0) }

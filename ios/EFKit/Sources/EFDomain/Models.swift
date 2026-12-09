@@ -233,6 +233,16 @@ public struct Article: Sendable, Codable, Hashable, Identifiable {
             default: return nil
             }
         }
+
+        /// The `/category/<slug>/` of the section on the site: the other way round of `init?(siteSlug:)`; nil for
+        /// a section the app does not know.
+        public var siteSlug: String? {
+            let slugs: [Category: String] = [
+                .liveReport: "reports", .programmation: "programmation", .interview: "interview", .actu: "actu",
+                .guide: "guide", .decryptage: "decryptage", .chronique: "chronique"
+            ]
+            return slugs[self]
+        }
     }
 
     public let id: ID
