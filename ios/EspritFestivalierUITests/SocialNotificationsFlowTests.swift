@@ -8,8 +8,12 @@ import XCTest
 ///    simulator that already answered the iOS prompt never shows the sheet (`status != notDetermined`).
 /// Showing it once only (the favorite and « J'y vais ! » triggers share one « already asked » memory, see the
 /// 2026-12-04 note) is the existing `offerPermission` guard; it has no unit seam, so the implementer keeps it.
-/// Order matters on one simulator: XCTest runs the tests by name, so « Ne rate rien » (needs a never-answered iOS
-/// prompt) runs before the banner test, which answers it. Uninstall the app first (`simctl uninstall`).
+/// Two states outside the app's data folder leak between tests and runs. (1) The « already asked » memory
+/// (`remindersAsked`, UserDefaults): every launch here passes `-remindersAsked NO`, which overrides it, so an
+/// earlier « J'y vais » or profile in the suite cannot hide the sheet. (2) The iOS permission: the banner test
+/// grants it, and the sheet is only proposed while it is never answered. Until the app can fake the status
+/// (needs a DEBUG launch argument), « Ne rate rien » only passes on a simulator whose app was just uninstalled
+/// (`simctl uninstall`), and before the banner test (XCTest runs the tests by name).
 /// What a tap opens (festival sheet E5 or Amis E18) has no launch argument: it is covered by the unit tests of
 /// `SocialNotificationRoute` (EFDomainTests/SocialNotificationTests.swift).
 @MainActor
@@ -21,7 +25,8 @@ final class SocialNotificationsFlowTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
-            "-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", tab, "-seedSession", "apple"
+            "-resetDemoState", "YES", "-remindersAsked", "NO", "-hasSeenWelcome", "YES",
+            "-initialTab", tab, "-seedSession", "apple"
         ] + (seedProfile ? ["-seedProfile", "clem"] : [])
         app.launch()
     }
@@ -29,12 +34,12 @@ final class SocialNotificationsFlowTests: XCTestCase {
     func testProfilHasTheInvitationsAndAmisSwitchesOnByDefault() {
         launchApp(tab: "home", seedProfile: true)
         let profile = app.buttons["Profil"]
-        XCTAssertTrue(profile.waitForExistence(timeout: 20), "Profil button")
+        XCTAssertTrue(profile.waitForExistence(timeout: uiWait), "Profil button")
         profile.tap()
 
         let invitations = app.switches["Invitations"]
         let friends = app.switches["Amis"]
-        XCTAssertTrue(invitations.waitForExistence(timeout: 10), "switch Invitations")
+        XCTAssertTrue(invitations.waitForExistence(timeout: uiWait), "switch Invitations")
         XCTAssertTrue(friends.exists, "switch Amis")
         XCTAssertEqual(invitations.value as? String, "1", "Invitations on by default")
         XCTAssertEqual(friends.value as? String, "1", "Amis on by default")
@@ -48,11 +53,11 @@ final class SocialNotificationsFlowTests: XCTestCase {
     func testCreatingTheProfileProposesNeRateRienOnce() {
         launchApp(tab: "friends", seedProfile: false)
         let create = app.buttons["Créer mon profil"]
-        XCTAssertTrue(create.waitForExistence(timeout: 20), "E18 without profile")
+        XCTAssertTrue(create.waitForExistence(timeout: uiWait), "E18 without profile")
         create.tap()
 
         let pseudo = app.textFields["pseudo"]
-        XCTAssertTrue(pseudo.waitForExistence(timeout: 10), "E22 pseudo field")
+        XCTAssertTrue(pseudo.waitForExistence(timeout: uiWait), "E22 pseudo field")
         pseudo.tap()
         pseudo.typeText("marie.rock")
         let name = app.textFields["Nom affiché"]
@@ -70,12 +75,12 @@ final class SocialNotificationsFlowTests: XCTestCase {
         let enabled = NSPredicate(format: "isEnabled == true")
         if let submit {
             XCTAssertEqual(
-                XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: enabled, object: submit)], timeout: 10),
+                XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: enabled, object: submit)], timeout: uiWait),
                 .completed, "the form can be submitted")
             submit.tap()
         }
 
-        XCTAssertTrue(app.staticTexts["Ne rate rien"].waitForExistence(timeout: 15), "E14 after the profile")
+        XCTAssertTrue(app.staticTexts["Ne rate rien"].waitForExistence(timeout: uiWait), "E14 after the profile")
         app.buttons["Plus tard"].tap()
         XCTAssertFalse(app.staticTexts["Ne rate rien"].waitForExistence(timeout: 2), "the sheet closes")
     }
@@ -92,10 +97,10 @@ final class SocialNotificationsFlowTests: XCTestCase {
         app.launchArguments = ["-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-showReminderPrompt", "YES"]
         app.launch()
         let enable = app.buttons["Activer"]
-        if enable.waitForExistence(timeout: 20) {
+        if enable.waitForExistence(timeout: uiWait) {
             enable.tap()
             let alert = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
-            if alert.waitForExistence(timeout: 10) {
+            if alert.waitForExistence(timeout: uiWait) {
                 alert.buttons.matching(NSPredicate(format: "label IN {'Autoriser', 'Allow'}")).firstMatch.tap()
             }
         }
@@ -105,7 +110,7 @@ final class SocialNotificationsFlowTests: XCTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let banner = springboard.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS[c] %@", "t'invite")).firstMatch
-        XCTAssertTrue(banner.waitForExistence(timeout: 30), "banner « … t'invite : … »")
+        XCTAssertTrue(banner.waitForExistence(timeout: uiWait), "banner « … t'invite : … »")
         XCTAssertTrue(banner.label.contains("Hellfest"), "the banner names the festival, got \(banner.label)")
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = "social-banner"
@@ -114,7 +119,7 @@ final class SocialNotificationsFlowTests: XCTestCase {
 
         banner.tap()
 
-        XCTAssertTrue(app.buttons["Partager"].waitForExistence(timeout: 15), "E5 is open")
+        XCTAssertTrue(app.buttons["Partager"].waitForExistence(timeout: uiWait), "E5 is open")
         XCTAssertTrue(app.staticTexts["Hellfest"].exists || app.navigationBars["Hellfest"].exists, "Hellfest sheet")
     }
 }
