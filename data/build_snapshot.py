@@ -1,0 +1,233 @@
+"""STORY-005: Ministry of Culture festival list -> public snapshot (v1/*.json)."""
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+import unicodedata
+import urllib.request
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import FormatError
+from referencing import Registry, Resource
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTRACTS = ROOT / "contracts" / "snapshot"
+DEFAULT_MOCKS = ROOT / "ios" / "EFKit" / "Sources" / "EFData" / "Resources"
+DEFAULT_CSV = (
+    "https://static.data.gouv.fr/resources/liste-des-festivals-en-france/"
+    "20250827-132958/festivals-global-festivals-pl.csv"
+)
+SOURCE = {
+    "name": "Liste des festivals en France",
+    "producer": "Ministère de la Culture",
+    "url": "https://www.data.gouv.fr/fr/datasets/liste-des-festivals-en-france/",
+}
+MONTHS = {
+    m: p
+    for ms, p in (
+        ("janvier fevrier mars avril mai", "avant-saison"),
+        ("juin juillet aout", "saison"),
+        ("septembre octobre novembre decembre", "apres-saison"),
+    )
+    for m in ms.split()
+}
+PREFIXES = {"avant-saison": "avant-saison", "apres-saison": "apres-saison", "saison": "saison"}
+
+
+def _ascii(text):
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", _ascii(text)).strip("-")
+
+
+def period_of(text):
+    t = _ascii(text).strip()
+    for prefix, period in PREFIXES.items():
+        if t.startswith(prefix):
+            return period
+    found = {MONTHS[w] and w for w in re.findall(r"[a-z]+", t) if w in MONTHS}
+    return MONTHS[found.pop()] if len(found) == 1 else None
+
+
+def coordinates(text):
+    try:
+        lat, lon = (float(x) for x in text.split(","))
+    except ValueError:
+        return None
+    return lat, lon
+
+
+def _festival(row, updated_at):
+    """(festival, None) or (None, reason)."""
+    if row["Discipline dominante"].strip().lower() != "musique":
+        return None, "not music"
+    if not row["Commune principale de déroulement"].strip():
+        return None, "no city"
+    xy = coordinates(row["Géocodage xy"])
+    if xy is None:
+        return None, "no coordinates"
+    period = period_of(row["Période principale de déroulement du festival"])
+    if period is None:
+        return None, "no usable period"
+    f = {
+        "name": row["Nom du festival"].strip(),
+        "city": row["Commune principale de déroulement"].strip(),
+        "latitude": xy[0],
+        "longitude": xy[1],
+        "period": period,
+        "genres": [g.strip() for g in re.split(r"[,;]", row["Sous-catégorie musique"]) if g.strip()],
+        "ids": {"ministry": row["Identifiant"].strip()},
+        "sources": [{**SOURCE, "updatedAt": updated_at}],
+    }
+    region, site = row["Région principale de déroulement"].strip(), website(row["Site internet du festival"])
+    if region:
+        f["region"] = region
+    if site:
+        f["website"] = site
+    return f, None
+
+
+def website(cell):
+    """First word of the cell, if it looks like an address and is a valid uri."""
+    token = (cell.split() or [""])[0]
+    if "." not in token:
+        return None
+    url = token if "://" in token else "https://" + token
+    try:
+        Draft202012Validator.FORMAT_CHECKER.check(url, "uri")
+    except FormatError:
+        return None
+    return url
+
+
+def _assign_id(f, taken):
+    options = [slug(f["name"]), slug(f"{f['name']} {f['city']}"), slug(f"{f['name']} {f['city']} {f['ids']['ministry']}")]
+    f["id"] = next(o for o in options if o not in taken)
+    taken.add(f["id"])
+
+
+def _parse(csv_text, updated_at):
+    rows = list(csv.DictReader(io.StringIO(csv_text.lstrip("﻿"), newline=""), delimiter=";"))
+    kept, dropped, taken = [], Counter(), set()
+    for row in rows:
+        f, reason = _festival(row, updated_at)
+        if f is None:
+            dropped[reason] += 1
+            continue
+        _assign_id(f, taken)
+        kept.append(f)
+    return kept, {"rows": len(rows), "dropped": dict(dropped)}
+
+
+def parse_ministry(csv_text, updated_at):
+    return _parse(csv_text, updated_at)[0]
+
+
+def _match(mock, base, used):
+    f, ministry, name = mock["festival"], mock["festival"].get("ids", {}).get("ministry"), slug(mock["festival"]["name"])
+    for i, d in enumerate(base):
+        b = d["festival"]
+        if i not in used and (
+            (ministry and b.get("ids", {}).get("ministry") == ministry) or slug(b["name"]) == name
+        ):
+            return i
+    return None
+
+
+def merge(base, mocks):
+    out, used = list(base), set()
+    for mock in mocks:
+        mock = json.loads(json.dumps(mock))
+        i = _match(mock, base, used)
+        if i is None:
+            out.append(mock)
+            continue
+        used.add(i)
+        for k in ("ids", "sources"):
+            if k in base[i]["festival"]:
+                mock["festival"].setdefault(k, base[i]["festival"][k])
+        out[i] = mock
+    return json.loads(json.dumps(out))
+
+
+INDEX_KEYS = ("id", "name", "city", "region", "latitude", "longitude", "startDate", "endDate", "period", "genres", "imageURL", "edition")
+
+
+def index_entry(detail):
+    f = detail["festival"]
+    return {k: f[k] for k in INDEX_KEYS if k in f}
+
+
+def validators():
+    schemas = {p.name: json.loads(p.read_text()) for p in sorted(CONTRACTS.glob("*.schema.json"))}
+    registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas.values())
+    return lambda name: Draft202012Validator(
+        schemas[f"{name}.schema.json"], registry=registry, format_checker=Draft202012Validator.FORMAT_CHECKER
+    )
+
+
+def _errors(validator, name, doc):
+    return [f"{name}: {'/'.join(map(str, e.absolute_path))}: {e.message[:120]}" for e in validator(name).iter_errors(doc)]
+
+
+def _write(path, doc):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+
+def build(out_dir, csv_text, mocks_dir, updated_at):
+    """Writes out_dir/v1/*; raises ValueError before writing anything if a file would break the contract."""
+    base, stats = _parse(csv_text, updated_at)
+    mocks_dir = Path(mocks_dir)
+    mocks = json.loads((mocks_dir / "festivals.json").read_text(encoding="utf-8"))
+    details = merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks)
+    index = [index_entry(d) for d in details]
+    extra = {n: json.loads((mocks_dir / f"{n}.json").read_text(encoding="utf-8")) for n in ("lineups", "artists")}
+    v = validators()
+    ids = [e["id"] for e in index]
+    errors = [f"duplicate id {i}" for i, n in Counter(ids).items() if n > 1] + _errors(v, "festivals", index)
+    errors += [e for d in details for e in _errors(v, "festival-detail", d)]
+    errors += [e for n, doc in extra.items() for e in _errors(v, n, doc)]
+    if errors:
+        raise ValueError(f"{len(errors)} contract error(s): " + "; ".join(errors[:5]))
+    v1 = Path(out_dir) / "v1"
+    for d in details:
+        _write(v1 / "festivals" / f"{d['festival']['id']}.json", d)
+    for n, doc in extra.items():
+        _write(v1 / f"{n}.json", doc)
+    _write(v1 / "festivals.json", index)
+    return {**stats, "music kept": len(base), "merged": len(base) + len(mocks) - len(details), "written": len(details)}
+
+
+def read_csv(location):
+    if not location.startswith("http"):
+        return Path(location).read_text(encoding="utf-8")
+    req = urllib.request.Request(location, headers={"User-Agent": "esprit-festivalier-pipeline"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--out", required=True)
+    p.add_argument("--csv", default=DEFAULT_CSV)
+    p.add_argument("--mocks", default=str(DEFAULT_MOCKS))
+    a = p.parse_args(argv)
+    updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        counts = build(a.out, read_csv(a.csv), a.mocks, updated_at)
+    except ValueError as e:
+        sys.exit(f"invalid snapshot, nothing written: {e}")
+    print(json.dumps(counts, ensure_ascii=False, indent=2))
+    print("validated against contracts/snapshot")
+
+
+if __name__ == "__main__":
+    main()
