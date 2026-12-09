@@ -403,6 +403,11 @@ sprints:
         points: 2
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-093"
+        title: "Fiche festival : nouvelle mise en page"
+        points: 5
+        status: "not_started"
+        assigned_to: null
 
 velocity:
   sprint_1: null
