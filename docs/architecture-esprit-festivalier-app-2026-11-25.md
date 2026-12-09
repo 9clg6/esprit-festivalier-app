@@ -510,7 +510,7 @@ docs/
 ### Tests
 
 - `EFKit` : tests unitaires (filtres, conflits, distance, conversion de chaque source, synchronisation) ; c'est là que vit la logique.
-- App : quelques tests d'interface sur les parcours clés, avec la source `mock`.
+- App : tests d'interface sur les parcours clés, avec la source `mock` et `-resetDemoState` (chaque test part du scénario). Chaque PR lance un jeu court de 4 tests (`ci.yml`) ; la suite complète tourne chaque nuit sur `main` (`nightly.yml`, décision de Clément du 2026-12-09).
 - API : Vitest dans l'environnement Workers, base D1 locale.
 - Pipeline : pytest sur la fusion et la validation.
 
