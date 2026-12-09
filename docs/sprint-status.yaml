@@ -226,7 +226,7 @@ sprints:
       - story_id: "STORY-029"
         title: "Encart rédaction et À propos"
         points: 1
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-030"
         title: "Mesure d'audience anonyme"

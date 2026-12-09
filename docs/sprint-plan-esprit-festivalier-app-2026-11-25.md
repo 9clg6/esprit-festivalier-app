@@ -369,7 +369,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-004 · **Priorité :** Could · **Points :** 1
 
 **Critères :**
-- [ ] Encart « Tu vis les festivals de l'intérieur ? » vers la page Recrutements ; section « À propos » du Profil.
+- [x] Encart « Tu vis les festivals de l'intérieur ? » vers la page Recrutements ; section « À propos » du Profil.
 
 **Dépendances :** STORY-022
 
