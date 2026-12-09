@@ -42,6 +42,7 @@ struct ProfileView: View {
                     Text("Une notification avant chaque concert coché dans tes timetables, même sans réseau.")
                 }
                 privacySection
+                recruitmentSection
                 aboutSection
             }
             .scrollContentBackground(.hidden)
@@ -166,21 +167,41 @@ struct ProfileView: View {
         }
     }
 
-    private var aboutSection: some View {
+    private var recruitmentSection: some View {
         Section {
-            LabeledContent("Version", value: version)
-            Text("Le média des festivals, par ceux qui les vivent")
-            link("Esprit Festivalier", "https://esprit-festivalier.fr/a-propos/")
-            link("Rejoins la rédaction", "https://esprit-festivalier.fr/recrutements/")
-            Text("Code source public, tous droits réservés")
-                .foregroundStyle(EFTextColor.muted.color)
-        } header: {
-            Text("À propos")
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Tu vis les festivals de l'intérieur ?")
+                    .font(.footnote)
+                    .foregroundStyle(EFTextColor.muted.color)
+                Button("Rejoindre la rédaction") { safariURL = SafariItem(url: SiteLink.recruitmentsAddress) }
+                    .buttonStyle(.borderless)
+                    .font(.footnote)
+                    .accessibilityIdentifier("profile.recruitment.link")
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("profile.recruitment")
         }
     }
 
-    private func link(_ title: String, _ address: String) -> some View {
-        Button(title) { if let url = URL(string: address) { safariURL = SafariItem(url: url) } }
+    private var aboutSection: some View {
+        Section {
+            Text("Esprit Festivalier, le média des festivals par ceux qui les vivent.")
+                .accessibilityIdentifier("profile.about.editorial")
+            Text(AppVersion.label(
+                version: bundleValue("CFBundleShortVersionString"), build: bundleValue("CFBundleVersion")
+            ))
+                .accessibilityIdentifier("profile.about.version")
+            Button("esprit-festivalier.fr") {
+                if let url = URL(string: "https://\(SiteLink.siteHost)/") { safariURL = SafariItem(url: url) }
+            }
+            .accessibilityIdentifier("profile.about.siteLink")
+            Text("Code source public, tous droits réservés")
+                .foregroundStyle(EFTextColor.muted.color)
+                // On a row, not on the Section: there it would replace the heading's own label.
+                .accessibilityIdentifier("profile.about")
+        } header: {
+            Text("À propos").textCase(nil)
+        }
     }
 
     private var syncText: String {
@@ -191,12 +212,7 @@ struct ProfileView: View {
         }
     }
 
-    private var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? ""
-        let build = info?["CFBundleVersion"] as? String ?? ""
-        return "\(short) (\(build))"
-    }
+    private func bundleValue(_ key: String) -> String? { Bundle.main.infoDictionary?[key] as? String }
 
     /// A failed account action leaves a short message under the section.
     private func run(_ action: @escaping () async throws -> Void) {
