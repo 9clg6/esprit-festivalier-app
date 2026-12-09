@@ -23,7 +23,8 @@ import EFData
 // - dates in ISO 8601 ("2026-11-25T09:30:00Z"); keys sorted, so the same data gives the same bytes;
 // - only live favorites, picks and reactions: no tombstone, no `deleted` key anywhere;
 // - `notifications` is the per-type switches known on the device, as given (STORY-024 owns the types);
-// - the document decodes back to an equal value.
+// - the document decodes back to an equal value;
+// - STORY-078: the key `social` is always there too (its content is specified in SocialExportTests).
 
 private let addedAt = try! Date("2026-11-25T09:30:00Z", strategy: .iso8601)
 private let exportedAt = try! Date("2026-11-26T08:00:00Z", strategy: .iso8601)
@@ -78,7 +79,8 @@ private func list(_ key: String, in export: LocalDataExport) throws -> [[String:
     @Test func theDocumentHasTheStableTopLevelKeys() async throws {
         let keys = Set(try object(try await export()).keys)
 
-        #expect(keys == ["exportedAt", "account", "favorites", "picks", "reactions", "reminderLeadMinutes", "notifications"])
+        #expect(
+            keys == ["exportedAt", "account", "favorites", "picks", "reactions", "reminderLeadMinutes", "notifications", "social"])
     }
 
     @Test func theAccountIsExported() async throws {
@@ -173,9 +175,9 @@ private func list(_ key: String, in export: LocalDataExport) throws -> [[String:
 
         #expect(try first.json() == second.json())
         let text = try #require(String(bytes: try first.json(), encoding: .utf8))
-        let order = ["\"account\"", "\"exportedAt\"", "\"favorites\"", "\"notifications\"", "\"picks\"", "\"reactions\"", "\"reminderLeadMinutes\""]
+        let order = ["\"account\"", "\"exportedAt\"", "\"favorites\"", "\"notifications\"", "\"picks\"", "\"reactions\"", "\"reminderLeadMinutes\"", "\"social\""]
             .compactMap { text.range(of: $0)?.lowerBound }
-        #expect(order.count == 7)
+        #expect(order.count == 8)
         #expect(order == order.sorted())
     }
 

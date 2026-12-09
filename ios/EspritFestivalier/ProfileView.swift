@@ -71,8 +71,8 @@ struct ProfileView: View {
         .confirmationDialog("Supprimer ton compte ?", isPresented: $confirmsDeletion, titleVisibility: .visible) {
             Button("Supprimer mon compte", role: .destructive) { run(account.deleteAccount) }
         } message: {
-            Text("Tes favoris, tes concerts cochés et les fiches gardées hors ligne sur ce téléphone seront effacés. "
-                + "C'est définitif.")
+            Text("Ton profil, tes amis, tes invitations, tes « J'y vais ! », tes favoris, tes concerts cochés "
+                + "et les fiches gardées hors ligne sur ce téléphone seront effacés. C'est définitif.")
         }
     }
 

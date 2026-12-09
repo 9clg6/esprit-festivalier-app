@@ -7,3 +7,13 @@ type_name:
 identifier_name:
   # Names fixed by ADR-008 and the specs: `to`, `me`, `on`, `by`, and the pair `a`, `b`.
   excluded: [id, a, b, by, me, on, to]
+
+custom_rules:
+  # STORY-078 (FR-047): the social code is a mock, nothing leaves the device. The day the server arrives, this
+  # rule, PrivacyInfo.xcprivacy and the privacy policy change together.
+  no_network_in_social:
+    name: "No network in the social code"
+    message: "The social code makes no network call (FR-047, PrivacyInfo.xcprivacy unchanged)."
+    regex: '\b(URLSession|URLRequest|NWConnection|NWPathMonitor|CFNetwork|WKWebView|WebSocket)\b|import\s+Network\b'
+    included: '.*/(MockSocialService|Social|Friend|Invit|Participants|MyLink|Findability|AddFriend|PersonSheet|ProfileForm|Contacts)[A-Za-z+]*\.swift$'
+    severity: error

@@ -391,7 +391,7 @@ sprints:
       - story_id: "STORY-078"
         title: "Social : export, suppression, confidentialité"
         points: 2
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-084"
         title: "Onglet Amis, bouton Profil"
