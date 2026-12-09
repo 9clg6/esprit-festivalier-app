@@ -1,5 +1,7 @@
 """STORY-005: Ministry of Culture festival list -> public snapshot."""
 import copy
+import csv
+import io
 import json
 import sys
 from pathlib import Path
@@ -310,3 +312,10 @@ def test_build_raises_and_writes_no_index_when_a_detail_is_invalid(tmp_path, csv
     with pytest.raises(ValueError):
         bs.build(out, csv_text, bad, UPDATED)
     assert not (out / "v1" / "festivals.json").exists()
+
+
+# --- fixture guard --------------------------------------------------------
+
+def test_every_fixture_row_has_the_30_columns_of_the_real_file(csv_text):
+    rows = list(csv.reader(io.StringIO(csv_text.lstrip("﻿")), delimiter=";"))
+    assert {len(r) for r in rows} == {30}
