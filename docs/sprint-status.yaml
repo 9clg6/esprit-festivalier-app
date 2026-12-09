@@ -408,6 +408,11 @@ sprints:
         points: 5
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-095"
+        title: "Photos d'artistes"
+        points: 3
+        status: "completed"
+        assigned_to: null
 
 velocity:
   sprint_1: null

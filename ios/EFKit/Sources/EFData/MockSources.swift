@@ -45,6 +45,15 @@ public struct MockArtistSource: ArtistSource {
     }
 }
 
+/// The demo photos are the ones of the demo artists (`artists.json`), so both sources say the same thing.
+public struct MockArtistPhotoSource: ArtistPhotoSource {
+    public init() {}
+
+    public func photo(for artistId: Artist.ID) async throws -> ArtistPhoto? {
+        MockCatalog.shared.artists.first { $0.id == artistId }?.photo
+    }
+}
+
 // ponytail: the bundled demo articles have no body yet; a demo line stands in until they do.
 /// The demo articles' text without network: the listed article's body, or its excerpt.
 public struct MockArticleContentSource: ArticleContentSource {

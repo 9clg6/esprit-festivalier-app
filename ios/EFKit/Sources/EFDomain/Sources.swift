@@ -17,6 +17,11 @@ public protocol ArtistSource: Sendable {
     func artists(ids: [Artist.ID]) async throws -> [Artist]
 }
 
+public protocol ArtistPhotoSource: Sendable {
+    /// The artist's photo with its credit; nil when there is none.
+    func photo(for artistId: Artist.ID) async throws -> ArtistPhoto?
+}
+
 public enum SourceError: Error, Equatable {
     case festivalNotFound(Festival.ID)
     case malformedFeed

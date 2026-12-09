@@ -23,6 +23,7 @@ public struct FestivalSheet: Sendable, Equatable {
         public let id: Artist.ID
         public let name: String
         public let initials: String
+        public let photo: ArtistPhoto?
     }
 
     public struct DayCard: Sendable, Equatable {
@@ -65,7 +66,7 @@ public struct FestivalSheet: Sendable, Equatable {
         whoGoes = isOver ? nil : Self.whoGoes(participants, isGoing: isGoing)
 
         artistAvatars = artists.prefix(8).map {
-            ArtistAvatar(id: $0.id, name: $0.name, initials: Self.initials($0.name))
+            ArtistAvatar(id: $0.id, name: $0.name, initials: Self.initials($0.name), photo: $0.photo)
         }
         artistCountText = artists.isEmpty ? nil : "\(artists.count) artiste\(artists.count > 1 ? "s" : "")"
         dayCards = Self.dayCards(detail, artists: artists, calendar: calendar)
