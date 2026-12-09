@@ -205,6 +205,52 @@ def test_from_datatourisme_does_not_change_its_input(dt):
     assert list(dt.values()) == before
 
 
+@pytest.mark.parametrize("name", [
+    "Stage de breton [Taol Kurun 2027]",
+    "Marché de Noël",
+    "Concert de Noël - Livarot",
+    "Marchés d'hiver",
+    "STAGES d'été",
+    "Atelier d'écriture",
+    "Ateliers chant",
+    "Conférence : l'Aveyron, terre de refuge",
+    "Conférences du jeudi",
+    "Cours de guitare",
+    "Visite guidée de l'abbaye",
+    "Visites du château",
+    "Réveillon du nouvel an",
+    "Reveillon dansant",
+    "Soirée de la Saint-Sylvestre",
+    "Thé dansant du club",
+    "THE DANSANT de l'HVAR",
+])
+def test_an_object_named_like_a_stage_a_market_a_christmas_event_or_a_tea_dance_is_dropped(dt, name):
+    o = dt["14f949aa"]
+    o["label"] = {"@fr": name}
+    assert src.from_datatourisme([o], TODAY) == []
+
+
+@pytest.mark.parametrize("name", ["Stagecoach Festival", "Courson Festival", "Festival Les Enchanteurs", "Marchenoir Jazz Festival"])
+def test_the_excluded_words_only_count_as_whole_words(dt, name):
+    o = dt["14f949aa"]
+    o["label"] = {"@fr": name}
+    assert len(src.from_datatourisme([o], TODAY)) == 1
+
+
+def test_html_entities_in_a_datatourisme_name_are_unescaped(dt):
+    o = dt["14f949aa"]
+    o["label"] = {"@fr": "Chloé Lacan &amp; Thibaud Defever"}
+    (f,) = src.from_datatourisme([o], TODAY)
+    assert f["name"] == "Chloé Lacan & Thibaud Defever"
+
+
+def test_html_entities_in_an_openagenda_name_are_unescaped(oa):
+    e = oa["tourcoing-jazz"]
+    e["agenda"]["title"] = "Jazz &amp; Blues Festival"
+    (f,) = src.from_openagenda([e], TODAY)
+    assert f["name"] == "Jazz & Blues Festival"
+
+
 # --- from_openagenda ------------------------------------------------------
 
 def test_an_openagenda_music_festival_becomes_a_festival(oa):
@@ -512,19 +558,19 @@ def test_the_first_matching_base_festival_is_the_one_enriched():
 
 
 def test_an_unmatched_incoming_festival_is_added_with_a_slug_id():
-    out = src.dedupe([ministry("Hellfest", "Clisson", "M1")], [incoming("Été Électrique", "Rodez", "dt-2", 44.35, 2.57)])
-    assert [f["id"] for f in out] == ["hellfest", "ete-electrique"]
-    assert out[1]["name"] == "Été Électrique" and out[1]["ids"] == {"datatourisme": "dt-2"}
+    out = src.dedupe([ministry("Hellfest", "Clisson", "M1")], [incoming("Été Électrique Festival", "Rodez", "dt-2", 44.35, 2.57)])
+    assert [f["id"] for f in out] == ["hellfest", "ete-electrique-festival"]
+    assert out[1]["name"] == "Été Électrique Festival" and out[1]["ids"] == {"datatourisme": "dt-2"}
 
 
 def test_an_added_festival_whose_slug_is_taken_gets_the_city_then_an_identifier():
-    base = [ministry("Rock en Seine", "Paris", "M1", 48.85, 2.35)]
-    out = src.dedupe(base, [incoming("Rock en Seine", "Lyon", "dt-3", 45.76, 4.84)])
-    assert out[1]["id"] == "rock-en-seine-lyon"
-    lyon_2026 = {k: v for k, v in ministry("Rock en Seine", "Lyon", "M2", 45.76, 4.84, id="rock-en-seine-lyon").items() if k != "period"}
+    base = [ministry("Rock en Seine Festival", "Paris", "M1", 48.85, 2.35)]
+    out = src.dedupe(base, [incoming("Rock en Seine Festival", "Lyon", "dt-3", 45.76, 4.84)])
+    assert out[1]["id"] == "rock-en-seine-festival-lyon"
+    lyon_2026 = {k: v for k, v in ministry("Rock en Seine Festival", "Lyon", "M2", 45.76, 4.84, id="rock-en-seine-festival-lyon").items() if k != "period"}
     lyon_2026.update(startDate="2026-06-01T00:00:00+02:00", endDate="2026-06-02T23:59:00+02:00")  # another edition: no match
-    out = src.dedupe(base + [lyon_2026], [incoming("Rock en Seine", "Lyon", "dt-4", 45.76, 4.84, start="2030-01-01", end="2030-01-02")])
-    assert out[-1]["id"] == "rock-en-seine-lyon-dt-4"
+    out = src.dedupe(base + [lyon_2026], [incoming("Rock en Seine Festival", "Lyon", "dt-4", 45.76, 4.84, start="2030-01-01", end="2030-01-02")])
+    assert out[-1]["id"] == "rock-en-seine-festival-lyon-dt-4"
 
 
 def test_two_incoming_copies_of_a_festival_absent_from_the_base_are_merged_once():
@@ -551,16 +597,42 @@ def test_dedupe_does_not_change_its_inputs():
 
 
 def test_dedupe_yields_unique_ids_and_valid_festivals(check):
-    base = [ministry("Hellfest", "Clisson", "M1"), ministry("Rock en Seine", "Paris", "M2", 48.85, 2.35)]
+    base = [ministry("Hellfest", "Clisson", "M1"), ministry("Rock en Seine Festival", "Paris", "M2", 48.85, 2.35)]
     inc = [
         incoming("Hellfest", "Clisson", "dt-1"),
-        incoming("Rock en Seine", "Lyon", "dt-2", 45.76, 4.84),
-        incoming("Rock en Seine", "Lille", "dt-3", 50.63, 3.06),
+        incoming("Rock en Seine Festival", "Lyon", "dt-2", 45.76, 4.84),
+        incoming("Rock en Seine Festival", "Lille", "dt-3", 50.63, 3.06),
     ]
     out = src.dedupe(base, inc)
     ids = [f["id"] for f in out]
     assert len(ids) == len(set(ids)) == 4
     check([{k: v for k, v in f.items() if k != "id"} for f in out])
+
+
+@pytest.mark.parametrize("name,kept", [
+    ("Concert : trio Ayònis", False),
+    ("Fest noz : Les 90 ans du cercle", False),
+    ("Fest-noz de printemps", False),
+    ("Soirée festive années 80", False),
+    ("Banana Festival #7", True),
+    ("Luz Winter Fest", True),
+    ("Hellfest", True),
+    ("FESTIVAL d'automne", True),
+])
+def test_an_unmatched_incoming_festival_is_added_only_if_its_name_looks_like_a_festival(name, kept):
+    out = src.dedupe([ministry("Autre Truc", "Brest", "M9", 48.39, -4.49)], [incoming(name, "Pau", "dt-7", 43.3, -0.37)])
+    assert [f["name"] for f in out] == (["Autre Truc", name] if kept else ["Autre Truc"])
+
+
+def test_a_matching_incoming_festival_is_merged_whatever_its_name():
+    base = [ministry("Panoramas", "Morlaix", "M3", 48.58, -3.83)]
+    (f,) = src.dedupe(base, [incoming("Panoramas#29", "Morlaix", "dt-8", 48.58, -3.83)])
+    assert f["name"] == "Panoramas" and f["ids"]["datatourisme"] == "dt-8"
+
+
+def test_two_incoming_copies_of_a_non_festival_are_all_discarded():
+    a, b = incoming("Concert : trio Ayònis", "Pau", "dt-9", 43.3, -0.37), incoming("Concert : trio Ayònis", "Pau", "dt-10", 43.3, -0.37)
+    assert src.dedupe([], [a, b]) == []
 
 
 # --- enrich_wikidata ------------------------------------------------------
@@ -616,7 +688,6 @@ def test_enrich_wikidata_does_not_change_its_inputs():
 # --- build ----------------------------------------------------------------
 
 CSV = (FIX / "ministry-sample.csv").read_text(encoding="utf-8")
-BASELINE_COUNT_KEYS = {"rows", "dropped", "music kept", "merged", "written"}
 
 
 def read(p):
@@ -644,19 +715,25 @@ def test_a_datatourisme_festival_duplicating_a_ministry_row_ends_up_once_with_ex
 
 
 def test_an_unmatched_incoming_festival_is_added_to_the_index(tmp_path, dt):
-    (extra,) = src.from_datatourisme([dt["0838a7e7"]], TODAY)
+    (extra,) = src.from_datatourisme([dt["103a9f5a"]], TODAY)
     bs.build(tmp_path, CSV, MOCKS, UPDATED, others=[extra])
     index = read(tmp_path / "v1" / "festivals.json")
     assert [e["name"] for e in index].count(extra["name"]) == 1
     assert len({e["id"] for e in index}) == len(index)
 
 
-def test_the_counts_say_how_many_incoming_festivals_were_merged_and_added(tmp_path, dt):
+def test_the_counts_say_how_many_incoming_festivals_were_merged_added_and_discarded(tmp_path, dt):
     merged = dt_copy_of_a_ministry_row(dt)
-    (added,) = src.from_datatourisme([dt["0838a7e7"]], TODAY)
-    counts = bs.build(tmp_path, CSV, MOCKS, UPDATED, others=[merged, added])
-    new = {k: v for k, v in counts.items() if k not in BASELINE_COUNT_KEYS}
-    assert sorted(new.values()) == [1, 1]  # one merged, one added; key names are an open question
+    (added,) = src.from_datatourisme([dt["103a9f5a"]], TODAY)  # "FESTIVAL SPIRALE #4"
+    (discarded,) = src.from_datatourisme([dt["0838a7e7"]], TODAY)  # "Fête votive de Mayran": no festival word
+    counts = bs.build(tmp_path, CSV, MOCKS, UPDATED, others=[merged, added, discarded])
+    assert (counts["incoming merged"], counts["incoming added"], counts["incoming discarded"]) == (1, 1, 1)
+
+
+def test_an_incoming_festival_that_does_not_look_like_a_festival_is_not_in_the_index(tmp_path, dt):
+    (discarded,) = src.from_datatourisme([dt["0838a7e7"]], TODAY)
+    bs.build(tmp_path, CSV, MOCKS, UPDATED, others=[discarded])
+    assert discarded["name"] not in [e["name"] for e in read(tmp_path / "v1" / "festivals.json")]
 
 
 def test_a_wikidata_record_enriches_the_built_festival(tmp_path):
