@@ -25,7 +25,7 @@
 1. **Le jour J d'abord.** « Mes festivals » s'ouvre directement sur le prochain festival et sa timetable quand il a lieu dans moins de 48 h.
 2. **Rien à demander au lancement.** Ni compte, ni position, ni notifications : chaque autorisation se demande au moment où elle sert, avec un écran qui explique pourquoi.
 3. **Hors ligne visible.** Un bandeau discret dit quand l'app affiche des données en cache ; rien ne se bloque.
-4. **Une action principale par écran.** Bouton plein (pilule `accent-fill`) pour l'action principale, bouton pilule clair pour le reste.
+4. **Une action principale par écran.** Bouton plein (pilule `accent-fill`) pour l'action principale, bouton pilule clair pour le reste. La pilule reste ; la taille et la largeur suivent le rôle : taille normale du système et largeur du texte par défaut ; grande et pleine largeur, en bas de l'écran, seulement pour l'action qui termine un parcours (Bienvenue, « Activer », « Envoyer le code », « Vérifier », enregistrer le profil, « Envoyer » d'une invitation) ; grande et à la largeur du texte pour « Billets » (E5).
 5. **Transparence.** « Partenaire », « Mis en avant » et « Sponsorisé » sont toujours affichés.
 
 ---
@@ -235,7 +235,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 │ [Rock][Électro][Rap][Pop]     │
 │ [Jazz][Metal][Reggae][…]      │
 │                               │
-│ [   Voir 23 festivals     ]   │  bouton plein, compte en direct
+│ [   Voir 23 festivals     ]   │  bouton « Voir N festivals » dans la barre de la feuille (en haut à droite), compte en direct
 └───────────────────────────────┘
 ```
 
@@ -765,8 +765,8 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 
 | Composant | Contenu | États | Notes |
 |---|---|---|---|
-| `PrimaryButton` | Texte, icône facultative | normal, pressé (`accent-dark`), désactivé (50 %), chargement | Pilule, fond `accent-fill`, texte blanc, 50 pt de haut |
-| `SecondaryButton` | Texte | normal, pressé, désactivé | Pilule, fond `sky`, texte `accent-dark` |
+| `PrimaryButton` | Texte, icône facultative | normal, pressé (`accent-dark`), désactivé (50 %), chargement | Style natif `.borderedProminent`, forme capsule, teinte `accent-fill`, texte blanc ; `ButtonLayout` : `.inline` (taille normale, largeur du texte, 44 pt de cible, défaut), `.large` (grande, largeur du texte), `.bottom` (grande, pleine largeur) ; le système dessine l'état pressé |
+| `SecondaryButton` | Texte | normal, pressé, désactivé | Style natif `.bordered`, forme capsule, teinte `accent-fill`, texte `accent-dark` ; mêmes `ButtonLayout` ; le système dessine l'état pressé |
 | `FavoriteButton` | Cœur | vide, plein, animation | Vibration légère ; action VoiceOver |
 | `FestivalRow` | Vignette 64 pt, nom, dates, ville, genres, ♥ | normal, pressé (`hover`), passé (grisé) | Un seul élément VoiceOver |
 | `FestivalCard` | Visuel 16:9, nom, dates, nombre d'artistes | normal, pressé | Carrousels de l'Accueil |
@@ -786,7 +786,7 @@ Sélecteur à trois parties : « Mon QR », « Pseudo », « Numéro ».
 | `EmbedCard` | Type, titre, fournisseur, ↗ | normal, pressé | Rien de tiers ne charge avant le toucher |
 | `ReactionBar` | 5 pilules de réaction (emoji + libellé) | voir « Réactions : états » | Retour à la ligne (`FlowLayout`) ; liste aux tailles d'accessibilité |
 | `AuthorBlock` | Avatar, nom, présentation, « Voir ses articles » | normal, pressé | Carte ; ouvre E16 |
-| `GoingButton` | « J'y vais ! » / « ✓ J'y vais » | inactif (pilule claire), actif (`accent-fill`), pressé | Vibration légère ; trait « Sélectionné » |
+| `GoingButton` | « J'y vais ! » / « ✓ J'y vais » | inactif (pilule claire), actif (`accent-fill`), pressé | Vibration légère ; trait « Sélectionné » ; taille normale, largeur du texte. **Le code fait l'inverse** : plein quand on n'y va pas, clair avec « ✓ » quand on y va ; à trancher |
 | `AvatarStack` | 3 avatars à initiales au plus, qui se chevauchent | — | Reprend l'avatar à initiales de E16 ; masqué pour VoiceOver |
 | `PersonRow` | Avatar, nom affiché, pseudo, mention, action | normal, pressé, grisé | Un seul élément VoiceOver |
 | `InvitationCard` | Avatar, « Léa t'invite », festival, dates, « J'y vais ! », « Pas cette fois » | normal, plusieurs amis | E9 ; bandeau sur E5 |

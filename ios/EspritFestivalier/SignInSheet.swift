@@ -47,12 +47,12 @@ struct SignInSheet: View {
                 switch step {
                 case .choose: EmptyView()
                 case .email:
-                    PrimaryButton("Envoyer le code", action: send)
+                    PrimaryButton("Envoyer le code", layout: .bottom, action: send)
                         .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         .padding(16)
                         .background(EFColorToken.bg.color)
                 case .code:
-                    PrimaryButton("Vérifier", action: verify)
+                    PrimaryButton("Vérifier", layout: .bottom, action: verify)
                         .disabled(code.count != 6)
                         .padding(16)
                         .background(EFColorToken.bg.color)
@@ -91,7 +91,7 @@ struct SignInSheet: View {
             .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
             .frame(height: 50)
             .clipShape(Capsule())
-            SecondaryButton("Continuer avec un e-mail") {
+            SecondaryButton("Continuer avec un e-mail", layout: .bottom) {
                 error = nil
                 step = .email
             }

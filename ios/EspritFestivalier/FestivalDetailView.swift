@@ -196,14 +196,8 @@ private struct FestivalDetailContent: View {
                     if let invitation { banner(invitation) }
                     if let goingBlock { goingSection(goingBlock) }
                     if !detail.performances.isEmpty {
-                        NavigationLink(value: Route.timetable(festival.id)) {
-                            Text("Timetable")
-                                .efText(.strongLabel)
-                                .foregroundStyle(EFTextColor.accentDark.color)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(EFColorToken.sky.color, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
+                        NavigationLink(value: Route.timetable(festival.id)) { EFButtonLabel("Timetable") }
+                            .efButtonStyle(prominent: false)
                     }
                     if let summary = detail.summary, !summary.isEmpty {
                         section("À propos") { Text(summary).efText(.body).foregroundStyle(EFTextColor.ink.color) }
@@ -309,7 +303,7 @@ private struct FestivalDetailContent: View {
             ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             if let url = TicketLink.url(for: festival) {
-                PrimaryButton("Billets ↗\u{FE0E}") { safariURL = SafariItem(url: url) }
+                PrimaryButton("Billets ↗\u{FE0E}", layout: .large) { safariURL = SafariItem(url: url) }
                     .accessibilityLabel("Billets, site externe")
             }
             SecondaryButton("Itinéraire") { openURL(Directions.appleMapsURL(for: festival)) }

@@ -169,15 +169,11 @@ struct MyFestivalsView: View {
                 .accessibilityElement(children: .combine)
             }
             .buttonStyle(.plain)
-            Button { path.append(.timetable(festival.id)) } label: {
-                Text("Ma timetable")
-                    .efText(.strongLabel)
-                    .foregroundStyle(EFTextColor.onSun.color)
-                    .padding(.horizontal, 24)
-                    .frame(minHeight: 44)
-                    .background(EFColorToken.sun.color, in: Capsule())
-            }
-            .buttonStyle(.plain)
+            Button { path.append(.timetable(festival.id)) } label: { EFButtonLabel("Ma timetable") }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .tint(EFColorToken.sun.color)
+                .foregroundStyle(EFTextColor.onSun.color)
             .padding(.top, 8)
         }
         .foregroundStyle(EFTextColor.onFill.color)

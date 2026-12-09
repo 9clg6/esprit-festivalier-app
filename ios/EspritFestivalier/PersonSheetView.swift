@@ -134,14 +134,10 @@ struct PersonSheetView: View {
                     }
                 }
             } label: {
-                Text("Inviter à un festival")
-                    .efText(.strongLabel)
-                    .foregroundStyle(EFTextColor.accentDark.color)
-                    .padding(.horizontal, 24)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(EFColorToken.sky.color, in: Capsule())
-                    .contentShape(Capsule())
+                EFButtonLabel("Inviter à un festival")
             }
+            .efButtonStyle(prominent: false)
+            .frame(maxWidth: .infinity)
         }
     }
 

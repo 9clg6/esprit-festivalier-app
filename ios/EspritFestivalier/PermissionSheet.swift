@@ -24,7 +24,7 @@ struct PermissionSheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(examples, id: \.self, content: line)
                 }
-                PrimaryButton("Activer", action: onActivate).padding(.top, 8)
+                PrimaryButton("Activer", layout: .bottom, action: onActivate).padding(.top, 8)
                 Button("Plus tard", action: onLater)
                     .efText(.strongLabel)
                     .foregroundStyle(EFTextColor.accentDark.color)

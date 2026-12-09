@@ -18,7 +18,7 @@ struct WelcomeView: View {
                 .foregroundStyle(EFTextColor.ink2.color)
                 .multilineTextAlignment(.center)
             Spacer()
-            PrimaryButton("Trouve ton prochain festival", action: onStart)
+            PrimaryButton("Trouve ton prochain festival", layout: .bottom, action: onStart)
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

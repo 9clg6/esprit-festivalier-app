@@ -37,7 +37,7 @@ Les trois polices sont libres (SIL Open Font License) : on peut les embarquer da
 
 ## Formes
 
-- Rayon des cartes : **16 px** ; petits éléments 12–14 px ; pastilles et boutons : **999 px** (pilule) ; avatars ronds.
+- Rayon des cartes : **16 px** ; petits éléments 12–14 px ; pastilles et boutons : **999 px** (pilule, forme capsule du système) ; la taille et la largeur d'un bouton suivent son rôle (taille normale et largeur du texte ; grande et pleine largeur seulement pour l'action qui termine un parcours) ; avatars ronds.
 - Ombre des cartes (clair) : `0 1px 2px rgba(11,61,99,.06), 0 10px 30px -14px rgba(11,61,99,.25)`.
 - Mise en page : bloc « À la une » + grilles de cartes (vignette, catégorie, titre, auteur, date) avec « Tout voir ».
 
