@@ -208,14 +208,18 @@ def fetch_all(today):
     )
 
 
-def main(argv=None):
+def _args(argv):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", required=True)
     p.add_argument("--csv", default=DEFAULT_CSV)
     p.add_argument("--mocks", default=str(DEFAULT_MOCKS))
     p.add_argument("--today", default=datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
     p.add_argument("--no-network-sources", action="store_true")
-    a = p.parse_args(argv)
+    return p.parse_args(argv)
+
+
+def main(argv=None):
+    a = _args(argv)
     updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     dt, oa, wd = ([], [], []) if a.no_network_sources else fetch_all(a.today)
     print(f"sources: datatourisme {len(dt)}, openagenda {len(oa)}, wikidata {len(wd)}")

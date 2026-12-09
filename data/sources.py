@@ -303,17 +303,23 @@ def fetch_datatourisme(max_requests=40, pause=0.5):
 OA = "https://api.openagenda.com/v2/agendas"
 
 
-def _oa_agendas(headers, max_pages=10):
-    agendas, query = [], "search=festival&size=100&official=1"
-    for _ in range(max_pages):
-        page = _get_json(f"{OA}?{query}", headers)
-        agendas += [a for a in page.get("agendas", []) if "festival" in _ascii(a["title"])]
-        after = page.get("after")
-        if not (after and page.get("agendas")):
-            break
-        query = "search=festival&size=100&official=1&" + urllib.parse.urlencode([("after[]", x) for x in after])
-        time.sleep(0.15)
-    return agendas
+def _oa_page(headers, after):
+    query = "search=festival&size=100&official=1&" + urllib.parse.urlencode([("after[]", x) for x in after])
+    page = _get_json(f"{OA}?{query}", headers)
+    time.sleep(0.15)
+    return page
+
+
+def _titled_festival(agendas):
+    return [a for a in agendas if "festival" in _ascii(a["title"])]
+
+
+def _oa_agendas(headers, left=10, after=()):
+    """Agendas titled "festival", following `after` for at most `left` pages."""
+    page = _oa_page(headers, after)
+    more = page.get("after", [])
+    found = _titled_festival(page.get("agendas", []))
+    return found + (_oa_agendas(headers, left - 1, more) if (left - 1) * len(more) else [])  # no more, or no page left
 
 
 def fetch_openagenda(max_events=60, pause=0.15):
