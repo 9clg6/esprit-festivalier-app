@@ -41,6 +41,22 @@ struct SignInSheet: View {
                 }
                 .padding(16)
             }
+            // Out of the scrolled content: the safe area follows the keyboard, so the button stays above it.
+            .safeAreaInset(edge: .bottom) {
+                switch step {
+                case .choose: EmptyView()
+                case .email:
+                    PrimaryButton("Envoyer le code", action: send)
+                        .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .padding(16)
+                        .background(EFColorToken.bg.color)
+                case .code:
+                    PrimaryButton("Vérifier", action: verify)
+                        .disabled(code.count != 6)
+                        .padding(16)
+                        .background(EFColorToken.bg.color)
+                }
+            }
             .background(EFColorToken.bg.color)
             .navigationTitle(step == .choose ? "" : "Connexion")
             .navigationBarTitleDisplayMode(.inline)
@@ -99,8 +115,6 @@ struct SignInSheet: View {
                 .submitLabel(.send)
                 .onSubmit(send)
                 .textFieldStyle(.roundedBorder)
-            PrimaryButton("Envoyer le code", action: send)
-                .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
     }
 
@@ -117,7 +131,6 @@ struct SignInSheet: View {
             Text("Code de démonstration : \(MockAuthService.demoCode)")
                 .efText(.bodySecondary)
                 .foregroundStyle(EFTextColor.ink2.color)
-            PrimaryButton("Vérifier", action: verify).disabled(code.count != 6)
             HStack {
                 Button(resendIn > 0 ? "Renvoyer le code (\(resendIn) s)" : "Renvoyer le code", action: send)
                     .disabled(resendIn > 0)

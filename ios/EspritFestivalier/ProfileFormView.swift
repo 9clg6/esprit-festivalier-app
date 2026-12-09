@@ -63,10 +63,15 @@ struct ProfileFormView: View {
                             .foregroundStyle(EFTextColor.ink.color)
                             .onAppear { AccessibilityNotification.Announcement(error).post() }
                     }
-                    PrimaryButton(form.submitTitle) { save() }
-                        .disabled(!form.canSubmit || isSaving)
                 }
                 .padding(16)
+            }
+            // Out of the scrolled content: the safe area follows the keyboard, so the button stays above it.
+            .safeAreaInset(edge: .bottom) {
+                PrimaryButton(form.submitTitle) { save() }
+                    .disabled(!form.canSubmit || isSaving)
+                    .padding(16)
+                    .background(EFColorToken.bg.color)
             }
             #if DEBUG
             .task {
