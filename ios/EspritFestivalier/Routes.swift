@@ -23,7 +23,8 @@ extension View {
     func routes<Map: View>(_ environment: AppEnvironment, @ViewBuilder map: @escaping () -> Map) -> some View {
         navigationDestination(for: Route.self) { route in
             switch route {
-            case .festival(let id): FestivalDetailView(id: id, environment: environment)
+            // A new identity per festival: a link replacing the path must not keep the previous festival's model.
+            case .festival(let id): FestivalDetailView(id: id, environment: environment).id(id)
             case .timetable(let id): TimetableView(id: id, environment: environment)
             case .lineups: LineupsView(environment: environment)
             case .festivalLineup(let id): FestivalLineupView(festivalId: id, environment: environment)
