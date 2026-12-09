@@ -1,6 +1,6 @@
 # Cadrage : Radar de potes
 
-**Date :** 2026-12-09 · **Demande :** Clément (« retrouver ses potes dans la foule quand on n'a plus de réseau, avec le Bluetooth ») · **Statut :** proposition, à valider. Identifiants proposés : FR-049, ADR-009, EPIC-008 (social), STORY-086 à STORY-091 (non planifiées).
+**Date :** 2026-12-09 · **Demande :** Clément (« retrouver ses potes dans la foule quand on n'a plus de réseau, avec le Bluetooth ») · **Statut :** décidé le 2026-12-09 (Clément : « fais ce que tu veux » → recommandations retenues, section 6). Identifiants proposés : FR-049, ADR-009, EPIC-008 (social), STORY-086 à STORY-092 (non planifiées).
 
 ## 1. Le besoin
 
@@ -43,6 +43,7 @@ Dans un festival, le réseau mobile sature. Les messages ne partent plus et on n
 | STORY-089 Écran Radar | 5 | Must | Scan au premier plan, lecture GATT, niveaux et tendance, « vu il y a », mode démo, VoiceOver (niveau annoncé), haptique. |
 | STORY-090 Dernier mètre UWB | 5 | Could | Jeton Nearby Interaction échangé en GATT ; flèche et distance si les deux ont l'écran Radar ouvert. |
 | STORY-091 Faire sonner | 2 | Could | Écriture GATT « ping », vibration locale chez l'ami, limitée à une par minute. |
+| STORY-092 Flèche par position | 3 | Should | Sans UWB : l'ami trouvable donne sa position GPS chiffrée (clé Radar) en GATT ; flèche et distance approchée. Exception ADR-006 (ADR-009). |
 
 **Ordre :** 086 d'abord. Si le spike montre qu'un ami en poche n'est pas trouvé en moins de 30 s à 20 m, on s'arrête et on rediscute.
 
@@ -54,8 +55,8 @@ Dans un festival, le réseau mobile sature. Les messages ne partent plus et on n
 - **Foule** (moyen) : des centaines d'appareils trouvables, une connexion GATT pour chacun. Garder en cache les appareils déjà lus pendant le créneau, et lire en priorité les signaux forts.
 - **Fausse confiance** (faible) : « tout près » à travers une foule peut vouloir dire 10 m. Le texte reste prudent, sans mètres.
 
-## 6. Questions pour Clément
+## 6. Décisions (2026-12-09)
 
-1. **Position GPS entre amis :** pour une flèche sans UWB, l'ami pourrait envoyer sa position GPS chiffrée par Bluetooth, sans serveur ni réseau. Cela contredit ADR-006 (« la position ne quitte jamais l'appareil »). On garde ADR-006, ou on l'assouplit pour le Radar seulement (amis, Bluetooth, jamais de serveur) ?
-2. **Calendrier :** le Radar passe-t-il avant ou après le serveur social (STORY-079 à STORY-083) ? Seuls le spike et le mode démo peuvent venir avant.
-3. **Android :** accepte-t-on qu'au départ, un Android ne trouve un iPhone que si l'app de l'iPhone est ouverte ?
+1. **Position entre amis : ADR-006 assouplie pour le Radar seulement (ADR-009).** La position GPS peut aller d'un téléphone à un ami, chiffrée avec la clé Radar, par Bluetooth seulement, pendant que « trouvable » est actif. Elle ne va jamais vers un serveur et n'est pas gardée chez l'ami au-delà du créneau en cours. Ailleurs dans l'app, ADR-006 reste entière.
+2. **Calendrier :** STORY-086 (spike) et le mode démo de STORY-089 peuvent passer avant le serveur social. Le reste attend STORY-079 et STORY-080 (vraies amitiés, échange des clés).
+3. **Android :** accepté. Au départ, un Android ne trouve un iPhone que si l'app de l'iPhone est ouverte.

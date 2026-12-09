@@ -635,10 +635,15 @@ Python reste utilisé pour le pipeline de données (option A comprise).
 - ✓ Pas de service tiers, pas de donnée chez un tiers.
 - ✗ APNs exige HTTP/2 et une signature ES256 : à vérifier depuis un Worker par un essai rapide au premier sprint. Solution de repli : Firebase Cloud Messaging (HTTP v1), qui relaie vers APNs.
 
-### ADR-006 : la position ne quitte jamais l'appareil
+### ADR-006 : la position ne quitte jamais l'appareil (exception pour le Radar : ADR-009)
 
 - ✓ RGPD simple, confiance des utilisateurs.
 - ✗ Pas de statistiques de position côté serveur ; FR-026 se limite à des données agrégées (région déclarée, pas de position).
+
+### ADR-009 : Radar de potes — exception à ADR-006 — **acceptée (2026-12-09)**
+
+- ✓ Retrouver ses amis dans la foule sans réseau : Bluetooth (rôle « trouvable » en arrière-plan, écran Radar au premier plan), jeton tournant de 15 min, UWB en option. La position GPS peut aller à un ami, chiffrée, par Bluetooth seulement, jamais vers un serveur. Détail : `docs/radar-de-potes-cadrage-2026-12-09.md`.
+- ✗ Deux iPhone en arrière-plan ne se trouvent pas de façon fiable ; mode Bluetooth en arrière-plan à justifier à la revue App Store ; coût en batterie à mesurer (spike STORY-086).
 
 ### ADR-007 : application complète, contenu natif — **proposée (2026-11-25), décisions produit du même jour intégrées**
 
