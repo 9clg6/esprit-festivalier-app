@@ -102,9 +102,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Le pipeline lit l'API DATAtourisme (événements de type `Festival`), l'API OpenAgenda et Wikidata (festivals de musique d'Europe, site officiel), clés lues dans `~/.config/esprit-festivalier/`.
-- [ ] Doublons repérés par nom, commune et dates ; identifiants de chaque source gardés dans `ids` ; producteur et date de mise à jour gardés dans `sources`.
-- [ ] Quotas tenus (DATAtourisme : 1 000 requêtes par heure) ; tests pytest sur la fusion, sans appel réseau.
+- [x] Le pipeline lit l'API DATAtourisme (événements de type `Festival` de musique, sans ateliers, stages, marchés ni fêtes de Noël), l'API OpenAgenda (agendas « festival » de musique) et Wikidata (festivals de musique en France : identifiant et site officiel), clés lues dans `~/.config/esprit-festivalier/`.
+- [x] Doublons repérés par nom, commune et dates ; identifiants de chaque source gardés dans `ids` ; producteur et date de mise à jour gardés dans `sources`.
+- [x] Quotas tenus (DATAtourisme : 1 000 requêtes par heure) ; tests pytest sur la fusion, sans appel réseau.
 
 **Dépendances :** STORY-005
 
