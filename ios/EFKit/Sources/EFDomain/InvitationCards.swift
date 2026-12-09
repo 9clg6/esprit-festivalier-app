@@ -8,6 +8,12 @@ public struct InvitationCardContent: Sendable, Equatable, Identifiable {
     /// Every pending invitation the card stands for.
     public let invitationIDs: [Invitation.ID]
     public var id: Festival.ID { festival.id }
+
+    public init(festival: Festival, inviters: [SocialProfile], invitationIDs: [Invitation.ID]) {
+        self.festival = festival
+        self.inviters = inviters
+        self.invitationIDs = invitationIDs
+    }
 }
 
 public enum InvitationCards {

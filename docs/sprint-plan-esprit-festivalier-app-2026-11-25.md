@@ -624,6 +624,24 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-074
 
+#### STORY-093 : Fiche festival : nouvelle mise en page
+
+**Epic :** EPIC-002 · **Priorité :** Should (maquette validée par Clément le 2026-12-09, artboard « A2 ») · **Points :** 5
+
+**Critères :**
+- [x] E5, en haut : titre, genre et dates sur la photo ; trois boutons ronds en verre sur la photo : retour, « Partager », favori. Aucun bouton pleine largeur sur E5.
+- [x] Sous la photo, une rangée de tuiles compactes de même largeur (icône + libellé, environ 54 pt) : « Billets » (pleine ; ouvre le lien de billetterie dans la feuille Safari de l'app ; absente sans lien), « J'y vais » (bascule ; même état que l'ancien `GoingButton` ; absente une fois le festival fini), « Itinéraire » (Plans, comme aujourd'hui), « Site » (ouvre `festival.website` dans la feuille Safari ; absente sans adresse http ou https).
+- [x] Invitation reçue : une seule ligne compacte « Léa t'invite » avec les actions texte « J'y vais » et « Non » ; elle disparaît une fois la réponse donnée. Le bouton « J'y vais ! » de « Qui y va » n'existe plus : seule la tuile reste.
+- [x] « Qui y va » : une ligne, avatars + « Léa et N autres y vont » → participants (E17) ; rien sans ami ni compteur.
+- [x] « Programmation » : rangée horizontale d'avatars ronds d'artistes (initiales pour l'instant) + « N artistes › » vers la programmation ; absente sans artiste.
+- [x] « Timetable » : cartes horizontales, une par jour (jour, têtes d'affiche du jour, « + n concerts ») + « Tout voir › » vers le timetable ; absente sans timetable. Plus de bouton « Timetable » pleine largeur.
+- [x] Puis la carte « Y aller » (lieu + « Itinéraire »), « Infos pratiques », puis « Articles » (STORY-059, si fusionnée).
+- [x] E5 a un titre de navigation inline (le nom du festival, visible au défilement) : le bouton retour de l'écran suivant se lit « ‹ Hellfest », pas « ‹ Retour ».
+- [x] Règles du propriétaire : pas de liste « Réglages » en retrait avec carrés d'icônes colorés ; pas de carte « premium » en dégradé ou à bordure dorée ; contrôles natifs compacts.
+- [x] Logique testée sans écran : `FestivalSheet` (EFDomain, `FestivalSheetTests`) ; parcours dans `FestivalSheetFlowTests` (local seulement).
+
+**Dépendances :** STORY-075, STORY-076, STORY-085
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -788,7 +806,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Risque :** la marge de reprise passe de 18 à 5 points.
 
-### Sprint 9 (22 mars → 4 avril) : 18 / 24 points + retours de bêta
+### Sprint 9 (22 mars → 4 avril) : 23 / 24 points + retours de bêta
 
 **Objectif :** auteurs, réactions, pages liste et archives, lectures comptées ; le gabarit du site est surveillé.
 
@@ -830,6 +848,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-078 Export, suppression, confidentialité (2)
 - STORY-084 Onglet Amis, bouton Profil (2)
 - STORY-085 Partager un festival (2)
+- STORY-093 Fiche festival : nouvelle mise en page (5)
 
 **Note :** dates nominales. Clément a demandé le social le 2026-12-03 : la série commence tout de suite, en avance sur ce calendrier comme le reste du code. La version App Store (STORY-034) ne montre pas d'amis simulés (ADR-008, question 1).
 
@@ -870,6 +889,10 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-090 Radar : dernier mètre UWB (Could) | EPIC-008 | 5 | FR-049 |
 | STORY-091 Radar : faire sonner (Could) | EPIC-008 | 2 | FR-049 |
 | STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
+| STORY-094 Festivals partenaires : carte « À la une » et fiche premium (données simulées) | EPIC-006 | à chiffrer | FR-019 |
+| STORY-095 Photos d'artistes (source à choisir) | EPIC-005 | à chiffrer | |
+
+**Pas prêtes (STORY-094, STORY-095) :** à cadrer avec Clément avant de les planifier. STORY-094 : pas de carte en dégradé ni de bordure dorée (règle du 2026-12-09), données simulées d'abord. STORY-095 : la source des photos (licence, coût) reste à choisir ; les avatars de STORY-093 gardent les initiales jusque-là.
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 

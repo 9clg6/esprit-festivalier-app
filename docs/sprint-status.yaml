@@ -359,7 +359,7 @@ sprints:
     end_date: "2027-05-16"
     capacity_points: 24
     committed_points: 23
-    completed_points: 18
+    completed_points: 23
     status: "in_progress"
     goal: "Social en démonstration (ADR-008) : ajouter un ami, participants, invitations, notifications"
     stories:
@@ -401,6 +401,11 @@ sprints:
       - story_id: "STORY-085"
         title: "Partager un festival"
         points: 2
+        status: "completed"
+        assigned_to: null
+      - story_id: "STORY-093"
+        title: "Fiche festival : nouvelle mise en page"
+        points: 5
         status: "completed"
         assigned_to: null
 
