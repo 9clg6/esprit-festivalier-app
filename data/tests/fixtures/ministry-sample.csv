@@ -1,0 +1,16 @@
+﻿Nom du festival;Envergure territoriale;Région principale de déroulement;Département principal de déroulement;Commune principale de déroulement;Code postal (de la commune principale de déroulement);Code Insee commune;Code Insee EPCI;Libellé EPCI;Numéro de voie;Type de voie (rue, Avenue, boulevard, etc.);Nom de la voie;Adresse postale;Complément d'adresse (facultatif);Site internet du festival;Adresse e-mail;Décennie de création du festival;Année de création du festival;Discipline dominante;Sous-catégorie spectacle vivant;Sous-catégorie musique;Sous-catégorie Musique CNM;Sous-catégorie cinéma et audiovisuel;Sous-catégorie arts visuels et arts numériques;Sous-catégorie livre et littérature;Période principale de déroulement du festival;Identifiant Agence A;Identifiant;Géocodage xy;identifiant CNM
+Festival celte en Gevaudan;Régionale;Auvergne-Rhône-Alpes;;Saugues;;;;;;;;;;www.festivalengevaudan.com;x@example.org;;;Musique;;Musique celtique;;;;;Saison (21 juin - 5 septembre);;FEST_43234_1234;44.96, 3.54;
+  Estival du Lac  ;Régionale;Auvergne-Rhône-Alpes;;Annecy;;;;;;;;;;https://estival.example.org;x@example.org;;;Musique;;Jazz, Blues ; Soul,, ;;;;;Juillet;;FEST_74010_1;45.9, 6.12;
+Festival Variable;Régionale;Pays de la Loire;;Nantes;;;;;;;;;;;x@example.org;;;Musique;;;;;;;Variable selon les années;;FEST_44109_1;47.21, -1.55;
+Festival Plusieurs Mois;Régionale;Hauts-de-France;;Lille;;;;;;;;;;;x@example.org;;;Musique;;;;;;;Juin, juillet;;FEST_59350_1;50.63, 3.06;
+Festival du Film Court;Régionale;Auvergne-Rhône-Alpes;;Clermont-Ferrand;;;;;;;;;;;x@example.org;;;Cinéma et audiovisuel;;;;;;;Saison (été);;FEST_63113_1;45.78, 3.08;
+Festival Sans Coordonnées;Régionale;Bretagne;;Brest;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Saison (été);;FEST_29019_1;;
+Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Après-saison (septembre);;FEST_75056_1;48.85, 2.35;
+Rock en Seine;Régionale;Île-de-France;;Saint-Cloud;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Après-saison (septembre);;FEST_92064_1;48.84, 2.22;
+Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Août;;FEST_75056_2;48.86, 2.34;
+Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Août;;FEST_75056_3;48.86, 2.33;
+Les Vieilles Charrues;Régionale;;;Carhaix-Plouguer;;;;;;;;;;;x@example.org;;;Musique;;Pop, Rock;;;;;Saison (juillet);;FEST_29024_1;48.27, -3.57;
+Été Électrique;Régionale;;;Rodez;;;;;;;;;;;x@example.org;;;Musique;;;;;;;Avant-saison (mars);;FEST_12202_1;44.35, 2.57;
+Festival de Décembre;Régionale;Grand Est;;Metz;;;;;;;;;;;x@example.org;;;Musique;;Classique;;;;;Décembre;;FEST_57463_1;49.12, 6.17;
+Festival de Février;Régionale;Bourgogne-Franche-Comté;;Dijon;;;;;;;;;;;x@example.org;;;Musique;;Électro;;;;;Février;;FEST_21231_1;47.32, 5.04;
+Festival de Septembre;Régionale;Centre-Val de Loire;;Tours;;;;;;;;;;;x@example.org;;;Musique;;Folk;;;;;SEPTEMBRE;;FEST_37261_1;47.39, 0.69;
