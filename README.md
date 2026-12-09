@@ -18,7 +18,7 @@ Cadrage (méthode BMAD, phase 1) :
 - [UX](docs/ux-design-esprit-festivalier-app-2026-11-25.md)
 - [Plan de sprints](docs/sprint-plan-esprit-festivalier-app-2026-11-25.md)
 - [Suivi BMAD](docs/bmm-workflow-status.yaml)
-- [Cadrage Radar de potes](docs/radar-de-potes-cadrage-2026-12-09.md) (proposition, 2026-12-09)
+- [Cadrage Radar de potes](docs/radar-de-potes-cadrage-2026-12-09.md) (décidé le 2026-12-09, ADR-009)
 
 ## Stack
 
