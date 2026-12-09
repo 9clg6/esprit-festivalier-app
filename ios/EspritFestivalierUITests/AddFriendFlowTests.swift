@@ -22,9 +22,9 @@ final class AddFriendFlowTests: XCTestCase {
 
     private func openAddFriend() {
         let add = app.buttons["Ajouter un ami"]
-        XCTAssertTrue(add.waitForExistence(timeout: 20), "« Ajouter un ami » on E18")
+        XCTAssertTrue(add.waitForExistence(timeout: uiWait), "« Ajouter un ami » on E18")
         add.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(app.buttons["Pseudo"].waitForExistence(timeout: 10), "E19 segments")
+        XCTAssertTrue(app.buttons["Pseudo"].waitForExistence(timeout: uiWait), "E19 segments")
     }
 
     func testThePseudoSearchStartsAtThreeCharactersAndShowsEachRowState() {
@@ -32,7 +32,7 @@ final class AddFriendFlowTests: XCTestCase {
         openAddFriend()
         app.buttons["Pseudo"].tap()
         let field = app.textFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "search field")
+        XCTAssertTrue(field.waitForExistence(timeout: uiWait), "search field")
 
         field.tap()
         field.typeText("le")
@@ -40,7 +40,7 @@ final class AddFriendFlowTests: XCTestCase {
         field.typeText("a")
 
         let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Léa'")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 10), "Léa listed at 3 characters")
+        XCTAssertTrue(row.waitForExistence(timeout: uiWait), "Léa listed at 3 characters")
         XCTAssertTrue(row.label.contains("Amis"), "her row shows she is already a friend")
     }
 
@@ -49,7 +49,7 @@ final class AddFriendFlowTests: XCTestCase {
         openAddFriend()
         app.buttons["Numéro"].tap()
 
-        XCTAssertTrue(app.buttons["Retrouver mes contacts"].waitForExistence(timeout: 5), "explicit button")
+        XCTAssertTrue(app.buttons["Retrouver mes contacts"].waitForExistence(timeout: uiWait), "explicit button")
         XCTAssertFalse(app.alerts.firstMatch.exists, "no permission prompt before the tap")
     }
 }

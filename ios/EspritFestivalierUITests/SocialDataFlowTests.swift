@@ -30,7 +30,7 @@ final class SocialDataFlowTests: XCTestCase {
 
     private func openProfil() {
         let profile = app.buttons["Profil"]
-        XCTAssertTrue(profile.waitForExistence(timeout: 20), "Profil button")
+        XCTAssertTrue(profile.waitForExistence(timeout: uiWait), "Profil button")
         profile.tap()
     }
 
@@ -41,7 +41,7 @@ final class SocialDataFlowTests: XCTestCase {
     /// The « J'y vais » button of the festival sheet opened by a link (the list behind has its own buttons).
     private func goingButton() -> XCUIElement? {
         let buttons = app.buttons.matching(identifier: "J'y vais")
-        XCTAssertTrue(buttons.firstMatch.waitForExistence(timeout: 20), "the festival sheet")
+        XCTAssertTrue(buttons.firstMatch.waitForExistence(timeout: uiWait), "the festival sheet")
         return buttons.allElementsBoundByIndex.first { $0.isHittable }
     }
 
@@ -54,14 +54,14 @@ final class SocialDataFlowTests: XCTestCase {
         launchApp(reset: true, signedIn: true, going: true)
         openProfil()
         let delete = app.buttons["Supprimer mon compte"]
-        XCTAssertTrue(delete.waitForExistence(timeout: 10), "Supprimer mon compte in Profil")
+        XCTAssertTrue(delete.waitForExistence(timeout: uiWait), "Supprimer mon compte in Profil")
         delete.tap()
 
-        XCTAssertTrue(app.staticTexts["Supprimer ton compte ?"].waitForExistence(timeout: 5), "confirmation title")
+        XCTAssertTrue(app.staticTexts["Supprimer ton compte ?"].waitForExistence(timeout: uiWait), "confirmation title")
         // The message is the long text that says what is erased (the screen behind has « Amis », « Invitations »...).
         let message = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS[c] %@ AND label MATCHES %@", "effac", "(?s).{40,}")).firstMatch
-        XCTAssertTrue(message.waitForExistence(timeout: 5), "the confirmation message")
+        XCTAssertTrue(message.waitForExistence(timeout: uiWait), "the confirmation message")
         for word in ["profil", "amis", "invitations", "J'y vais"] {
             XCTAssertTrue(message.label.localizedCaseInsensitiveContains(word), "the message names « \(word) »")
         }
@@ -72,10 +72,10 @@ final class SocialDataFlowTests: XCTestCase {
         openProfil()
         app.buttons["Supprimer mon compte"].tap()
         let cancel = dialogButton("Annuler")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5), "a way out")
+        XCTAssertTrue(cancel.waitForExistence(timeout: uiWait), "a way out")
         cancel.tap()
 
-        XCTAssertTrue(app.staticTexts["Supprimer ton compte ?"].waitForNonExistence(timeout: 5), "dialog closed")
+        XCTAssertTrue(app.staticTexts["Supprimer ton compte ?"].waitForNonExistence(timeout: uiWait), "dialog closed")
         XCTAssertTrue(app.buttons["Se déconnecter"].exists, "still signed in")
         XCTAssertFalse(app.buttons["Se connecter"].exists)
     }
@@ -85,9 +85,9 @@ final class SocialDataFlowTests: XCTestCase {
         openProfil()
         app.buttons["Supprimer mon compte"].tap()
         let confirm = dialogButton("Supprimer mon compte")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.waitForExistence(timeout: uiWait))
         confirm.tap()
-        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: 15), "signed out after the deletion")
+        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: uiWait), "signed out after the deletion")
         XCTAssertFalse(app.buttons["Supprimer mon compte"].exists)
 
         // A new profile on the same folder: nothing of the account before is left, « J'y vais ! » included.
@@ -102,9 +102,9 @@ final class SocialDataFlowTests: XCTestCase {
         launchApp(reset: true, signedIn: true, going: true)
         openProfil()
         let signOut = app.buttons["Se déconnecter"]
-        XCTAssertTrue(signOut.waitForExistence(timeout: 10), "Se déconnecter")
+        XCTAssertTrue(signOut.waitForExistence(timeout: uiWait), "Se déconnecter")
         signOut.tap()
-        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: 15), "signed out")
+        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: uiWait), "signed out")
 
         relaunch(signedIn: false, openURL: "espritfestivalier://festival/hellfest")
         let going = goingButton()
@@ -112,7 +112,7 @@ final class SocialDataFlowTests: XCTestCase {
         XCTAssertEqual(going?.isSelected, true, "Hellfest: I still go, signed out")
 
         relaunch(signedIn: false, tab: "friends")
-        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: 10), "the Amis tab asks to sign in")
+        XCTAssertTrue(app.buttons["Se connecter"].waitForExistence(timeout: uiWait), "the Amis tab asks to sign in")
         XCTAssertFalse(app.buttons["Léa"].exists, "no friend listed")
     }
 }

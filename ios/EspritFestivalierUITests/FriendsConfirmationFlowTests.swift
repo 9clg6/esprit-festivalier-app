@@ -26,9 +26,9 @@ final class FriendsConfirmationFlowTests: XCTestCase {
 
     private func openSheet(of name: String) {
         let row = person(name)
-        XCTAssertTrue(row.waitForExistence(timeout: 20), "\(name) listed under Mes amis")
+        XCTAssertTrue(row.waitForExistence(timeout: uiWait), "\(name) listed under Mes amis")
         row.tap()
-        XCTAssertTrue(app.buttons["Plus d'actions"].waitForExistence(timeout: 10), "menu in the sheet of \(name)")
+        XCTAssertTrue(app.buttons["Plus d'actions"].waitForExistence(timeout: uiWait), "menu in the sheet of \(name)")
     }
 
     private func choose(_ item: String) {
@@ -36,7 +36,7 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         // (hit point {-1, -1} after "scroll to visible" by AX action), although the button exists with a frame.
         app.buttons["Plus d'actions"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         let entry = app.buttons[item]
-        XCTAssertTrue(entry.waitForExistence(timeout: 5), "menu item \(item)")
+        XCTAssertTrue(entry.waitForExistence(timeout: uiWait), "menu item \(item)")
         entry.tap()
     }
 
@@ -48,13 +48,13 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         launchApp()
         openSheet(of: "Léa")
         choose("Bloquer")
-        XCTAssertTrue(app.staticTexts["Bloquer Léa ?"].waitForExistence(timeout: 5), "confirmation title")
+        XCTAssertTrue(app.staticTexts["Bloquer Léa ?"].waitForExistence(timeout: uiWait), "confirmation title")
         let confirm = dialogButton("Bloquer")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.waitForExistence(timeout: uiWait))
         confirm.tap()
 
-        XCTAssertTrue(app.buttons["Plus d'actions"].waitForNonExistence(timeout: 10), "sheet closed")
-        XCTAssertTrue(app.buttons["Débloquer Léa"].waitForExistence(timeout: 10), "Léa under blocked people")
+        XCTAssertTrue(app.buttons["Plus d'actions"].waitForNonExistence(timeout: uiWait), "sheet closed")
+        XCTAssertTrue(app.buttons["Débloquer Léa"].waitForExistence(timeout: uiWait), "Léa under blocked people")
         XCTAssertFalse(person("Léa").exists, "Léa left Mes amis")
     }
 
@@ -62,15 +62,15 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         launchApp()
         openSheet(of: "Noah")
         choose("Bloquer")
-        XCTAssertTrue(app.staticTexts["Bloquer Noah ?"].waitForExistence(timeout: 5), "confirmation title")
+        XCTAssertTrue(app.staticTexts["Bloquer Noah ?"].waitForExistence(timeout: uiWait), "confirmation title")
         let cancel = dialogButton("Annuler")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(cancel.waitForExistence(timeout: uiWait))
         cancel.tap()
 
-        XCTAssertTrue(app.staticTexts["Bloquer Noah ?"].waitForNonExistence(timeout: 5), "confirmation dismissed")
+        XCTAssertTrue(app.staticTexts["Bloquer Noah ?"].waitForNonExistence(timeout: uiWait), "confirmation dismissed")
         XCTAssertTrue(app.buttons["Plus d'actions"].exists, "sheet still open")
         app.buttons["Fermer"].tap()
-        XCTAssertTrue(person("Noah").waitForExistence(timeout: 10), "Noah still a friend")
+        XCTAssertTrue(person("Noah").waitForExistence(timeout: uiWait), "Noah still a friend")
         XCTAssertFalse(app.buttons["Débloquer Noah"].exists, "Noah not blocked")
     }
 
@@ -80,15 +80,15 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         choose("Retirer")
         XCTAssertTrue(
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Retirer Tom'")).firstMatch
-                .waitForExistence(timeout: 5), "confirmation title")
+                .waitForExistence(timeout: uiWait), "confirmation title")
         let confirm = dialogButton("Retirer")
-        XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+        XCTAssertTrue(confirm.waitForExistence(timeout: uiWait))
         confirm.tap()
 
         // The sheet stays open on the person, no longer a friend; closing it shows the list without Tom.
-        XCTAssertTrue(app.buttons["Demander en ami"].waitForExistence(timeout: 10), "Tom is no longer a friend")
+        XCTAssertTrue(app.buttons["Demander en ami"].waitForExistence(timeout: uiWait), "Tom is no longer a friend")
         app.buttons["Fermer"].tap()
-        XCTAssertTrue(person("Noah").waitForExistence(timeout: 10), "back on the list")
+        XCTAssertTrue(person("Noah").waitForExistence(timeout: uiWait), "back on the list")
         XCTAssertFalse(person("Tom").exists, "Tom gone from the list")
     }
 
@@ -97,11 +97,11 @@ final class FriendsConfirmationFlowTests: XCTestCase {
         openSheet(of: "Noah")
         choose("Retirer")
         let cancel = dialogButton("Annuler")
-        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        XCTAssertTrue(cancel.waitForExistence(timeout: uiWait))
         cancel.tap()
 
-        XCTAssertTrue(cancel.waitForNonExistence(timeout: 5), "confirmation dismissed")
+        XCTAssertTrue(cancel.waitForNonExistence(timeout: uiWait), "confirmation dismissed")
         app.buttons["Fermer"].tap()
-        XCTAssertTrue(person("Noah").waitForExistence(timeout: 10), "Noah still a friend")
+        XCTAssertTrue(person("Noah").waitForExistence(timeout: uiWait), "Noah still a friend")
     }
 }

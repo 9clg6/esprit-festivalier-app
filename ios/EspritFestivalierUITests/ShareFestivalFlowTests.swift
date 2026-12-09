@@ -27,7 +27,7 @@ final class ShareFestivalFlowTests: XCTestCase {
         launchApp(signedIn: true, openURL: "espritfestivalier://festival/hellfest")
 
         let share = app.buttons["Partager"]
-        XCTAssertTrue(share.waitForExistence(timeout: 15), "E5 has a « Partager » button")
+        XCTAssertTrue(share.waitForExistence(timeout: uiWait), "E5 has a « Partager » button")
         XCTAssertTrue(app.tabBars.buttons["Festivals"].isSelected, "the Festivals tab is selected")
         XCTAssertTrue(share.isHittable, "the button can be tapped")
     }
@@ -35,13 +35,13 @@ final class ShareFestivalFlowTests: XCTestCase {
     func testAFestivalLinkWorksSignedOut() {
         launchApp(signedIn: false, openURL: "espritfestivalier://festival/hellfest")
 
-        XCTAssertTrue(app.buttons["Partager"].waitForExistence(timeout: 15), "E5 opens without an account")
+        XCTAssertTrue(app.buttons["Partager"].waitForExistence(timeout: uiWait), "E5 opens without an account")
     }
 
     func testAnUnknownFestivalLinkSaysItIsGone() {
         launchApp(signedIn: true, openURL: "espritfestivalier://festival/no-such-festival")
 
-        XCTAssertTrue(app.staticTexts["Ce festival n'est plus dans l'app"].waitForExistence(timeout: 15), "notice")
+        XCTAssertTrue(app.staticTexts["Ce festival n'est plus dans l'app"].waitForExistence(timeout: uiWait), "notice")
         XCTAssertFalse(app.buttons["Partager"].exists, "no sheet opened")
         XCTAssertTrue(app.tabBars.buttons["Festivals"].exists, "the app is still there")
     }
@@ -50,7 +50,7 @@ final class ShareFestivalFlowTests: XCTestCase {
         launchApp(signedIn: true, openURL: "espritfestivalier://festival/no-such-festival")
 
         let notice = app.staticTexts["Ce festival n'est plus dans l'app"]
-        XCTAssertTrue(notice.waitForExistence(timeout: 15), "notice")
+        XCTAssertTrue(notice.waitForExistence(timeout: uiWait), "notice")
         let close = app.buttons["Fermer"]
         XCTAssertTrue(close.exists, "a way out")
         close.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
@@ -60,7 +60,7 @@ final class ShareFestivalFlowTests: XCTestCase {
 
     func testAFestivalLinkOpenedOverAPresentedSheetReplacesIt() {
         launchApp(signedIn: true, openURL: "espritfestivalier://festival/hellfest")
-        XCTAssertTrue(app.staticTexts["Hellfest"].waitForExistence(timeout: 15), "E5 of Hellfest is presented")
+        XCTAssertTrue(app.staticTexts["Hellfest"].waitForExistence(timeout: uiWait), "E5 of Hellfest is presented")
 
         XCUIDevice.shared.system.open(URL(string: "espritfestivalier://festival/eurockeennes")!)
         // The system may ask before opening a custom scheme.
@@ -68,7 +68,7 @@ final class ShareFestivalFlowTests: XCTestCase {
         let confirm = springboard.alerts.buttons.element(boundBy: springboard.alerts.buttons.count - 1)
         if springboard.alerts.firstMatch.waitForExistence(timeout: 3) { confirm.tap() }
 
-        XCTAssertTrue(app.staticTexts["Les Eurockéennes"].waitForExistence(timeout: 15), "E5 of the new festival")
+        XCTAssertTrue(app.staticTexts["Les Eurockéennes"].waitForExistence(timeout: uiWait), "E5 of the new festival")
         XCTAssertFalse(app.staticTexts["Hellfest"].exists, "the first sheet is gone")
         XCTAssertTrue(app.buttons["Partager"].exists, "still a festival sheet")
     }

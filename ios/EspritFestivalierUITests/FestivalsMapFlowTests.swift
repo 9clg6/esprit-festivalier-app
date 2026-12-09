@@ -26,7 +26,7 @@ final class FestivalsMapFlowTests: XCTestCase {
 
     private var carteBar: XCUIElement { app.navigationBars["Carte"] }
 
-    private func waitUntil(_ element: XCUIElement, _ format: String, timeout: TimeInterval = 10) {
+    private func waitUntil(_ element: XCUIElement, _ format: String, timeout: TimeInterval = uiWait) {
         let met = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: element)
         XCTAssertEqual(XCTWaiter().wait(for: [met], timeout: timeout), .completed, "\(element) never met \(format)")
     }
@@ -42,18 +42,18 @@ final class FestivalsMapFlowTests: XCTestCase {
             }
         }
         let done = XCTNSPredicateExpectation(predicate: still, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: 10), .completed, "pin never stopped moving")
+        XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: uiWait), .completed, "pin never stopped moving")
     }
 
     private func openFullMap() {
-        XCTAssertTrue(header.waitForExistence(timeout: 15), "map header reachable as a button")
+        XCTAssertTrue(header.waitForExistence(timeout: uiWait), "map header reachable as a button")
         // CI log (run 47369332211): in the failing runs XCTest had to "scroll element to visible" and computed hit
         // point {-1, -1} (header not yet on screen, list still laying out), so the tap landed nowhere. Tap a header
         // that is hittable and no longer moving.
-        waitUntil(header, "isHittable == true", timeout: 15)
+        waitUntil(header, "isHittable == true", timeout: uiWait)
         waitUntilStill(header)
         header.tap()
-        XCTAssertTrue(carteBar.waitForExistence(timeout: 15), "Carte navigation bar after tapping the header")
+        XCTAssertTrue(carteBar.waitForExistence(timeout: uiWait), "Carte navigation bar after tapping the header")
     }
 
     /// A festival pin that no other pin or cluster overlaps (a tap would hit the neighbour), zooming into a
@@ -76,7 +76,7 @@ final class FestivalsMapFlowTests: XCTestCase {
             if let alone { return alone }
             guard let cluster = all.first(where: { $0.label.contains(zoom) }) else { return nil }
             cluster.tap()
-            _ = marks.firstMatch.waitForExistence(timeout: 3)
+            _ = marks.firstMatch.waitForExistence(timeout: uiWait)
         }
         return nil
     }
@@ -95,7 +95,7 @@ final class FestivalsMapFlowTests: XCTestCase {
             if card.waitForExistence(timeout: 15) {
                 // CI log (run 47393860898): the card existed but was tapped while it was still appearing; the
                 // tap did nothing and « Carte » stayed. Hand it back hittable and no longer moving.
-                waitUntil(card, "isHittable == true", timeout: 15)
+                waitUntil(card, "isHittable == true", timeout: uiWait)
                 waitUntilStill(card)
                 return (name, card)
             }
@@ -106,7 +106,7 @@ final class FestivalsMapFlowTests: XCTestCase {
 
     func testTheMapHeaderIsAButtonWithItsLabel() {
         launchApp()
-        XCTAssertTrue(header.waitForExistence(timeout: 15), "button labelled « Carte des festivals, N festivals »")
+        XCTAssertTrue(header.waitForExistence(timeout: uiWait), "button labelled « Carte des festivals, N festivals »")
         XCTAssertTrue(header.isHittable)
     }
 
@@ -115,7 +115,7 @@ final class FestivalsMapFlowTests: XCTestCase {
         // Any element type: this spec is about scrolling, not about the header being a button.
         let mapHeader = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label BEGINSWITH 'Carte des festivals, '")).firstMatch
-        XCTAssertTrue(mapHeader.waitForExistence(timeout: 15), "map header on screen")
+        XCTAssertTrue(mapHeader.waitForExistence(timeout: uiWait), "map header on screen")
         // On a slow runner the list is still laying out when the header first exists; a swipe then reads a moving
         // `before` (or lands on content that is being replaced). Start from a settled header.
         waitUntilStill(mapHeader)
@@ -124,7 +124,7 @@ final class FestivalsMapFlowTests: XCTestCase {
             .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)))
         let scrolled = NSPredicate { _, _ in MainActor.assumeIsolated { mapHeader.frame.minY < before - 20 } }
         let moved = XCTNSPredicateExpectation(predicate: scrolled, object: nil)
-        XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: 15), .completed, "list scrolled from the header")
+        XCTAssertEqual(XCTWaiter().wait(for: [moved], timeout: uiWait), .completed, "list scrolled from the header")
     }
 
     func testTappingTheHeaderOpensTheFullMap() {
@@ -143,8 +143,8 @@ final class FestivalsMapFlowTests: XCTestCase {
         openFullMap()
         let (name, card) = selectPin()
         card.tap()
-        waitUntil(carteBar, "exists == false", timeout: 15)
-        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: 15), "fiche titled \(name)")
+        waitUntil(carteBar, "exists == false", timeout: uiWait)
+        XCTAssertTrue(app.staticTexts[name].waitForExistence(timeout: uiWait), "fiche titled \(name)")
     }
 
     func testBackGoesToTheMapThenToTheList() {
@@ -153,13 +153,14 @@ final class FestivalsMapFlowTests: XCTestCase {
         let (_, card) = selectPin()
         card.tap()
         let back = app.navigationBars.buttons.firstMatch
-        XCTAssertTrue(back.waitForExistence(timeout: 15))
-        waitUntil(back, "isHittable == true", timeout: 15)
+        XCTAssertTrue(back.waitForExistence(timeout: uiWait))
+        waitUntil(back, "isHittable == true", timeout: uiWait)
         back.tap()
-        XCTAssertTrue(carteBar.waitForExistence(timeout: 15), "Back from the fiche returns to « Carte »")
-        waitUntil(back, "isHittable == true", timeout: 15)
+        XCTAssertTrue(carteBar.waitForExistence(timeout: uiWait), "Back from the fiche returns to « Carte »")
+        waitUntil(back, "isHittable == true", timeout: uiWait)
         back.tap()
-        XCTAssertTrue(header.waitForExistence(timeout: 15), "Back from « Carte » returns to the list with the header")
-        waitUntil(header, "isHittable == true", timeout: 15)
+        XCTAssertTrue(header.waitForExistence(timeout: uiWait),
+                      "Back from « Carte » returns to the list with the header")
+        waitUntil(header, "isHittable == true", timeout: uiWait)
     }
 }

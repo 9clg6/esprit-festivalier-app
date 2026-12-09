@@ -27,7 +27,7 @@ final class FriendsTabFlowTests: XCTestCase {
 
     func testTheTabBarHasAmisAndNoProfil() {
         launchApp(tab: "home")
-        XCTAssertTrue(app.tabBars.buttons["Amis"].waitForExistence(timeout: 20), "tab Amis")
+        XCTAssertTrue(app.tabBars.buttons["Amis"].waitForExistence(timeout: uiWait), "tab Amis")
         XCTAssertFalse(app.tabBars.buttons["Profil"].exists, "Profil is no longer a tab")
         XCTAssertEqual(app.tabBars.buttons.count, 5, "five tabs")
         for title in ["Accueil", "Festivals", "Mes festivals", "Articles", "Amis"] {
@@ -38,23 +38,23 @@ final class FriendsTabFlowTests: XCTestCase {
     func testAmisShowsTheNumberOfWaitingRequestsAsItsBadge() {
         launchApp(tab: "home")
         let tab = app.tabBars.buttons["Amis"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        XCTAssertTrue(tab.waitForExistence(timeout: uiWait))
         let badged = NSPredicate(format: "value == '1' OR value BEGINSWITH '1 '")
-        let wait = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: badged, object: tab)], timeout: 20)
+        let wait = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: badged, object: tab)], timeout: uiWait)
         XCTAssertEqual(wait, .completed, "badge « 1 » on Amis, got \(String(describing: tab.value))")
     }
 
     func testTappingAmisShowsTheFriendsScreen() {
         launchApp(tab: "home")
         let tab = app.tabBars.buttons["Amis"]
-        XCTAssertTrue(tab.waitForExistence(timeout: 20))
+        XCTAssertTrue(tab.waitForExistence(timeout: uiWait))
         tab.tap()
-        XCTAssertTrue(app.navigationBars["Amis"].waitForExistence(timeout: 10), "Friends screen E18")
+        XCTAssertTrue(app.navigationBars["Amis"].waitForExistence(timeout: uiWait), "Friends screen E18")
     }
 
     func testTheInitialTabFriendsOpensAmis() {
         launchApp(tab: "friends")
-        XCTAssertTrue(app.navigationBars["Amis"].waitForExistence(timeout: 20), "Friends screen E18")
+        XCTAssertTrue(app.navigationBars["Amis"].waitForExistence(timeout: uiWait), "Friends screen E18")
         XCTAssertTrue(app.tabBars.buttons["Amis"].isSelected, "Amis is the selected tab")
     }
 
@@ -62,14 +62,14 @@ final class FriendsTabFlowTests: XCTestCase {
 
     private func assertProfilOpensFromRootOf(tab: String, title: String) {
         launchApp(tab: tab)
-        XCTAssertTrue(app.tabBars.buttons[title].waitForExistence(timeout: 20), "tab \(title)")
+        XCTAssertTrue(app.tabBars.buttons[title].waitForExistence(timeout: uiWait), "tab \(title)")
         XCTAssertTrue(app.tabBars.buttons[title].isSelected, "\(title) is the selected tab")
         XCTAssertFalse(app.tabBars.buttons["Profil"].exists, "the Profil button is not a tab")
         let button = app.buttons.matching(NSPredicate(format: "label == 'Profil'")).firstMatch
-        XCTAssertTrue(button.waitForExistence(timeout: 20), "top-right « Profil » button on \(title)")
+        XCTAssertTrue(button.waitForExistence(timeout: uiWait), "top-right « Profil » button on \(title)")
         // Tapped through its coordinate: iOS 18 on CI cannot AX-scroll toolbar items.
         button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-        XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: 10), "Profil opens from \(title)")
+        XCTAssertTrue(app.navigationBars["Profil"].waitForExistence(timeout: uiWait), "Profil opens from \(title)")
     }
 
     func testProfilOpensFromAccueil() { assertProfilOpensFromRootOf(tab: "home", title: "Accueil") }

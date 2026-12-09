@@ -14,18 +14,18 @@ final class ProfileFormKeyboardFlowTests: XCTestCase {
         ]
         app.launch()
         let create = app.buttons["Créer mon profil"]
-        XCTAssertTrue(create.waitForExistence(timeout: 20), "E18 without profile")
+        XCTAssertTrue(create.waitForExistence(timeout: uiWait), "E18 without profile")
         create.tap()
 
         let pseudo = app.textFields["pseudo"]
-        XCTAssertTrue(pseudo.waitForExistence(timeout: 10), "E22 pseudo field")
+        XCTAssertTrue(pseudo.waitForExistence(timeout: uiWait), "E22 pseudo field")
         pseudo.tap()
         pseudo.typeText("marie.rock")
         let name = app.textFields["Nom affiché"]
         name.tap()
         name.typeText("Marie")
         let keyboard = app.keyboards.firstMatch
-        XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "the keyboard is shown (hardware keyboard off)")
+        XCTAssertTrue(keyboard.waitForExistence(timeout: uiWait), "the keyboard is shown (hardware keyboard off)")
         // A fresh simulator shows a first-use keyboard tip over the keyboard: dismiss it, it is not the bug.
         let tip = app.buttons["Continue"]
         if tip.waitForExistence(timeout: 2) { tip.tap() }

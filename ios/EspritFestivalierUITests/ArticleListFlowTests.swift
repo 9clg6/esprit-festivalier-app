@@ -25,7 +25,7 @@ final class ArticleListFlowTests: XCTestCase {
             "-articleListSource", "mock", "-openURL", "espritfestivalier://festival/hellfest"
         ]
         app.launch()
-        XCTAssertTrue(app.staticTexts["Hellfest"].waitForExistence(timeout: 15), "E5 of Hellfest is open")
+        XCTAssertTrue(app.staticTexts["Hellfest"].waitForExistence(timeout: uiWait), "E5 of Hellfest is open")
     }
 
     /// Swipes up (at most 10 times) until `element` is on screen (an element below the fold already exists).
@@ -42,7 +42,7 @@ final class ArticleListFlowTests: XCTestCase {
         let titled = NSPredicate(format: "label CONTAINS %@", demoTitle)
         let card = app.descendants(matching: .any).matching(titled).firstMatch
         scroll(to: card)
-        XCTAssertTrue(card.waitForExistence(timeout: 10), "the section lists an article")
+        XCTAssertTrue(card.waitForExistence(timeout: uiWait), "the section lists an article")
     }
 
     func testTheFestivalSheetNoLongerSendsToTheSite() {
@@ -68,15 +68,15 @@ final class ArticleListFlowTests: XCTestCase {
         XCTAssertFalse(fourth.exists, "the fourth article is not in the section")
 
         let seeAll = seeAllOfArticles
-        XCTAssertTrue(seeAll.waitForExistence(timeout: 5), "« Tout voir » under the heading")
+        XCTAssertTrue(seeAll.waitForExistence(timeout: uiWait), "« Tout voir » under the heading")
         seeAll.tap()
 
         let bar = app.navigationBars["Hellfest"]
-        XCTAssertTrue(bar.waitForExistence(timeout: 10), "the list screen is titled Hellfest")
+        XCTAssertTrue(bar.waitForExistence(timeout: uiWait), "the list screen is titled Hellfest")
         scroll(to: fourth)
         XCTAssertTrue(fourth.exists, "the list holds the articles beyond the third")
 
         bar.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(app.staticTexts["Articles"].waitForExistence(timeout: 10), "back on E5")
+        XCTAssertTrue(app.staticTexts["Articles"].waitForExistence(timeout: uiWait), "back on E5")
     }
 }
