@@ -642,6 +642,22 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-075, STORY-076, STORY-085
 
+#### STORY-095 : Photos d'artistes
+
+**Epic :** EPIC-005 · **Priorité :** Should (décision du 2026-12-09 : photos Wikimedia Commons, licences libres, crédit affiché) · **Points :** 3
+
+**Critères :**
+- [x] Un artiste peut avoir une photo (image carrée du site, rehébergée depuis Wikimedia Commons), avec son crédit tel que le site l'écrit et le lien vers la page Commons (`ArtistPhoto`, `Artist.photo`).
+- [x] Avatars de la Programmation : photo si elle existe, sinon initiales.
+- [x] Page artiste : photo et crédit visible ; sans photo, initiales et pas de crédit.
+- [x] Jamais de photo sans crédit.
+- [x] Source : page `/artiste/<slug>/` du site (JSON-LD image 1x1, `p.artist-credit`), testée sur pages réelles sauvegardées ; 404 → initiales (`SitePageArtistPhotoSource`, `ArtistPhotoSource`).
+- [x] Démo : au moins deux artistes avec photo (Iron Maiden, Bring Me the Horizon), un sans (Limp Bizkit).
+
+**Écart connu, non corrigé :** l'identifiant d'artiste de l'app « a-l-aube » n'est pas le slug du site « a-laube » : cette photo ne se trouverait pas par l'identifiant. `SitePageArtistPhotoSource` n'est pas encore branchée (l'app n'a que la source démo).
+
+**Dépendances :** STORY-093
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -890,9 +906,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-091 Radar : faire sonner (Could) | EPIC-008 | 2 | FR-049 |
 | STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
 | STORY-094 Festivals partenaires : carte « À la une » et fiche premium (données simulées) | EPIC-006 | à chiffrer | FR-019 |
-| STORY-095 Photos d'artistes (source à choisir) | EPIC-005 | à chiffrer | |
+| STORY-095 Photos d'artistes (images du site, crédit Commons) | EPIC-005 | 3 | |
 
-**Pas prêtes (STORY-094, STORY-095) :** à cadrer avec Clément avant de les planifier. STORY-094 : pas de carte en dégradé ni de bordure dorée (règle du 2026-12-09), données simulées d'abord. STORY-095 : la source des photos (licence, coût) reste à choisir ; les avatars de STORY-093 gardent les initiales jusque-là.
+**Pas prête (STORY-094) :** à cadrer avec Clément avant de la planifier. STORY-094 : pas de carte en dégradé ni de bordure dorée (règle du 2026-12-09), données simulées d'abord.
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 

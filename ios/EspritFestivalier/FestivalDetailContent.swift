@@ -177,7 +177,10 @@ struct FestivalDetailContent: View {
                     ForEach(sheet.artistAvatars) { artist in
                         NavigationLink(value: Route.artist(artist.id)) {
                             VStack(spacing: 6) {
-                                ArtistAvatar(name: artist.name, size: 80)
+                                ArtistAvatar(
+                                    name: artist.name, photo: artist.photo, size: 80,
+                                    identifiers: (
+                                        "festival.artist.photo.\(artist.id)", "festival.artist.initials.\(artist.id)"))
                                 Text(artist.name)
                                     .font(.caption).foregroundStyle(EFTextColor.ink.color)
                                     .multilineTextAlignment(.center).lineLimit(2)
@@ -185,8 +188,9 @@ struct FestivalDetailContent: View {
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityElement(children: .ignore)
+                        .accessibilityElement(children: .contain)
                         .accessibilityLabel(artist.name)
+                        .accessibilityIdentifier("festival.artist.\(artist.id)")
                     }
                 }
             }

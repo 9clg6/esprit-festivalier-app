@@ -58,8 +58,8 @@
         "festivalId": "hellfest",
         "stageId": "hellfest-temple",
         "artistId": "limp-bizkit",
-        "start": "2027-06-19T18:00:00+02:00",
-        "end": "2027-06-19T19:15:00+02:00"
+        "start": "2027-06-17T22:00:00+02:00",
+        "end": "2027-06-17T23:15:00+02:00"
       },
       {
         "id": "hellfest-the-offspring",
@@ -106,8 +106,8 @@
         "festivalId": "hellfest",
         "stageId": "hellfest-temple",
         "artistId": "papa-roach",
-        "start": "2027-06-17T22:00:00+02:00",
-        "end": "2027-06-17T23:15:00+02:00"
+        "start": "2027-06-19T18:00:00+02:00",
+        "end": "2027-06-19T19:15:00+02:00"
       },
       {
         "id": "hellfest-mastodon",

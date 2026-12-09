@@ -131,10 +131,14 @@ struct DemoCaption: View {
     }
 }
 
-/// An artist without photo: initials on `sky`. Decorative for VoiceOver (the name is next to it).
+/// An artist's photo (asked at ~3x the shown size), else the initials on `sky`; the initials also stand in while
+/// the photo loads or fails. Decorative for VoiceOver (the name is next to it) unless an identifier is given.
 struct ArtistAvatar: View {
     let name: String
+    var photo: ArtistPhoto?
     var size: CGFloat = 96
+    /// UI-test identifiers: the first when there is a photo, the second when there are only initials.
+    var identifiers: (photo: String, initials: String)?
 
     var body: some View {
         Text(initials)
@@ -146,7 +150,23 @@ struct ArtistAvatar: View {
             .padding(.horizontal, size / 10)
             .frame(width: size, height: size)
             .background(EFColorToken.sky.color, in: Circle())
-            .accessibilityHidden(true)
+            .overlay {
+                if let photo {
+                    AsyncImage(url: photo.resized(toWidth: pixelWidth)) { phase in
+                        if let image = phase.image { image.resizable().scaledToFill() }
+                    }
+                    .clipShape(Circle())
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(photo == nil ? "" : "Photo de \(name)")
+            .accessibilityIdentifier(identifiers.map { photo == nil ? $0.initials : $0.photo } ?? "")
+            .accessibilityHidden(identifiers == nil)
+    }
+
+    /// A width the site serves (any other `w` returns the 3 MB original).
+    private var pixelWidth: Int {
+        SiteImage.widths.first { Double($0) >= size * 3 } ?? SiteImage.widths[SiteImage.widths.count - 1]
     }
 
     private var initials: String {

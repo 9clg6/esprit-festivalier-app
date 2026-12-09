@@ -127,7 +127,7 @@ struct FestivalLineupView: View {
     }
 }
 
-/// E8: the artist and their upcoming festivals. No photo, genres nor Apple Music link: the data has none yet.
+/// E8: the artist, their photo with its credit, and their upcoming festivals. No genres nor Apple Music link yet.
 struct ArtistView: View {
     @Environment(FavoritesModel.self) private var favorites
     let artistId: Artist.ID
@@ -155,11 +155,22 @@ struct ArtistView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    /// Never a photo without its credit: the site's text, linking to the Commons page.
+    private func credit(_ photo: ArtistPhoto) -> some View {
+        Link(photo.credit, destination: photo.creditURL)
+            .font(.caption).foregroundStyle(EFTextColor.ink2.color)
+            .multilineTextAlignment(.center)
+            .accessibilityIdentifier("artist.photoCredit")
+    }
+
     private func content(_ artist: Artist, festivals: [Festival]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(spacing: 12) {
-                    ArtistAvatar(name: artist.name, size: 120)
+                    ArtistAvatar(
+                        name: artist.name, photo: artist.photo, size: 120,
+                        identifiers: ("artist.photo", "artist.initials"))
+                    if let photo = artist.photo { credit(photo) }
                     Text(artist.name)
                         .efText(.title1)
                         .foregroundStyle(EFTextColor.ink.color)
