@@ -85,7 +85,29 @@
         "ticketURL": { "$ref": "#/$defs/url" },
         "edition": { "$ref": "#/$defs/edition" },
         "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
-        "ids": { "$ref": "#/$defs/ids" }
+        "ids": { "$ref": "#/$defs/ids" },
+        "partner": { "$ref": "#/$defs/partner" }
+      }
+    },
+    "partner": {
+      "description": "Set for a festival that partners with the app (STORY-094); every extra is optional.",
+      "type": "object",
+      "required": ["tier"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": { "enum": ["editorial", "mise-en-avant", "reseaux", "jeu-concours"] },
+        "offer": {
+          "type": "object",
+          "required": ["title", "detail"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "detail": { "$ref": "#/$defs/text" },
+            "url": { "$ref": "#/$defs/url" }
+          }
+        },
+        "extraPhotos": { "type": "array", "items": { "$ref": "#/$defs/url" } },
+        "about": { "type": "string" }
       }
     },
     "stage": {
