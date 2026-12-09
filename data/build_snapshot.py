@@ -15,7 +15,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from sources import (
-    _ascii, assign_id, dedupe, enrich_wikidata, fetch_datatourisme, fetch_openagenda, fetch_wikidata,
+    _ascii, assign_id, dedupe_counted, enrich_wikidata, fetch_datatourisme, fetch_openagenda, fetch_wikidata,
     from_datatourisme, from_openagenda, from_wikidata, safely, slug, website,
 )
 
@@ -167,7 +167,7 @@ def _enrich(details, records):
 def build(out_dir, csv_text, mocks_dir, updated_at, others=(), wikidata=()):
     """Writes out_dir/v1/*; raises ValueError before writing anything if a file would break the contract."""
     ministry, stats = _parse(csv_text, updated_at)
-    base = dedupe(ministry, list(others))
+    base, moves = dedupe_counted(ministry, list(others))
     mocks_dir = Path(mocks_dir)
     mocks = json.loads((mocks_dir / "festivals.json").read_text(encoding="utf-8"))
     details = _enrich(merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks), wikidata)
@@ -186,9 +186,8 @@ def build(out_dir, csv_text, mocks_dir, updated_at, others=(), wikidata=()):
     for n, doc in extra.items():
         _write(v1 / f"{n}.json", doc)
     _write(v1 / "festivals.json", index)
-    added = len(base) - len(ministry)
     return {
-        **stats, "music kept": len(ministry), "incoming merged": len(others) - added, "incoming added": added,
+        **stats, "music kept": len(ministry), **{f"incoming {k}": n for k, n in moves.items()},
         "merged": len(base) + len(mocks) - len(details), "written": len(details),
     }
 

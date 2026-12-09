@@ -1,5 +1,6 @@
 """STORY-098: DATAtourisme, OpenAgenda and Wikidata -> festivals, duplicate detection, thin network fetchers."""
 import copy
+import html
 import json
 import re
 import sys
@@ -7,7 +8,8 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
-from datetime import date, datetime, timedelta
+from collections import Counter
+from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from math import asin, cos, radians, sin, sqrt
 from pathlib import Path
@@ -19,6 +21,11 @@ from jsonschema.exceptions import FormatError
 PARIS = ZoneInfo("Europe/Paris")
 KEY_DIR = Path.home() / ".config" / "esprit-festivalier"
 NEAR_KM, SLACK_DAYS, MIN_CONTAINED, MIN_RATIO = 15, 7, 6, 0.9
+NOT_FESTIVAL = re.compile(
+    r"\b(stages?|ateliers?|conferences?|cours|visites?|marches?|noel|reveillon|saint-sylvestre|the dansant)\b"
+)
+FESTIVAL_NAME = re.compile(r"festival|\b\w*fest\b")
+FEST_NOZ = re.compile(r"\bfest[ -]noz\b")
 MUSIC_WORDS = re.compile(r"\b(musique|music|jazz|rock|electro|opera|concerts?|chanson|metal|rap|hip hop|reggae|blues|folk|classique)\b")
 
 
@@ -90,8 +97,8 @@ def _dt_source(obj, today):
 
 
 def _dt_festival(obj, today):
-    name, (city, lat, lon), timings = obj.get("label", {}).get("@fr", "").strip(), _dt_place(obj), _dt_timings(obj, today)
-    if not (name and city and lat is not None and lon is not None and timings and _dt_is_music(obj)):
+    name, (city, lat, lon), timings = html.unescape(obj.get("label", {}).get("@fr", "")).strip(), _dt_place(obj), _dt_timings(obj, today)
+    if not (name and not NOT_FESTIVAL.search(_ascii(name)) and city and lat is not None and lon is not None and timings and _dt_is_music(obj)):
         return None
     start, end = min(t["startDate"] for t in timings), max(t["endDate"] for t in timings)
     f = {
@@ -132,7 +139,7 @@ def _oa_festival(entry, today):
     start, end = min(e["firstTiming"]["begin"] for e in events), max(e["lastTiming"]["end"] for e in events)
     start, end, spot = _iso(start), _iso(end), spots[0]
     url = f"https://openagenda.com/{agenda['slug']}"
-    title = agenda["title"].strip()
+    title = html.unescape(agenda["title"]).strip()
     f = {
         "name": title, "city": spot["city"], "latitude": spot["latitude"], "longitude": spot["longitude"],
         "startDate": start.isoformat(), "endDate": end.isoformat(),
@@ -224,16 +231,33 @@ def _fill(base, inc):
             base[k] = inc[k]
 
 
-def dedupe(base, incoming):
+def looks_like_festival(name):
+    n = _ascii(name)
+    return bool(FESTIVAL_NAME.search(n)) and not FEST_NOZ.search(n)
+
+
+def _place_incoming(out, taken, inc):
+    """Merge inc into out, add it, or leave it out; says which."""
+    match = _first_match(out, inc)
+    if match:
+        _fill(match, inc)
+        return "merged"
+    if not looks_like_festival(inc["name"]):
+        return "discarded"
+    assign_id(inc, taken)
+    out.append(inc)
+    return "added"
+
+
+def dedupe_counted(base, incoming):
+    """(festivals, {"merged": n, "added": n, "discarded": n})."""
     out, taken = copy.deepcopy(base), {f["id"] for f in base}
-    for inc in copy.deepcopy(incoming):
-        match = _first_match(out, inc)
-        if match:
-            _fill(match, inc)
-        else:
-            assign_id(inc, taken)
-            out.append(inc)
-    return out
+    outcomes = Counter(_place_incoming(out, taken, inc) for inc in copy.deepcopy(incoming))
+    return out, {k: outcomes[k] for k in ("merged", "added", "discarded")}
+
+
+def dedupe(base, incoming):
+    return dedupe_counted(base, incoming)[0]
 
 
 def enrich_wikidata(festivals, records):

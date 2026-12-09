@@ -138,6 +138,7 @@ def test_the_music_event_type_alone_keeps_an_object(dt):
 def test_a_music_theme_alone_keeps_an_object(dt):
     o = dt["0020eb25"]
     o["hasTheme"] = [{"key": "ClassicalMusic", "label": {"@fr": "Musique classique"}}]
+    o["label"] = {"@fr": "Festival des Rives de l'Alzou"}  # the real name is a Christmas tour, which is excluded
     assert len(src.from_datatourisme([o], TODAY)) == 1
 
 
