@@ -92,6 +92,15 @@ public final class SocialModel {
         GoingMention.text(isGoing: isGoing(id), friendCount: participants[id]?.friends.count ?? 0)
     }
 
+    /// E5: what the festival sheet says, with my « J'y vais » state and the friends who go.
+    public func sheet(
+        for detail: FestivalDetail, artists: [Artist], invitation: InvitationCardContent?, calendar: Calendar
+    ) -> FestivalSheet {
+        FestivalSheet(
+            detail: detail, artists: artists, participants: participants[detail.festival.id],
+            isGoing: isGoing(detail.festival.id), invitation: invitation, calendar: calendar, now: now())
+    }
+
     public func block(for festival: Festival) -> GoingBlock? {
         GoingBlock(
             festival: festival, isGoing: isGoing(festival.id), participants: participants[festival.id], now: now())

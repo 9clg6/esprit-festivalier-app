@@ -265,64 +265,50 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 
 ### E5 : Fiche festival
 
+Maquette « A2 », validée par Clément le 2026-12-09 (STORY-093). Aucun bouton pleine largeur ; pas de liste « Réglages » à carrés d'icônes colorés ; pas de carte en dégradé ni à bordure dorée.
+
 ```
 ┌───────────────────────────────┐
-│ ‹                    ⤴    ♥   │  barre transparente ; ⤴ = « Partager »
+│ (‹)                  (⤴) (♥)  │  boutons ronds en verre sur la photo ; barre système masquée
 │      [photo plein écran]      │
-│ ÉLECTRO · PARTENAIRE          │
+│ ÉLECTRO · PARTENAIRE          │  dégradé sombre en bas de la photo
 │ Nom du festival               │  titre Chivo
 │ 13-15 juin 2027 · Rennes (35) │
 ├───────────────────────────────┤
-│ [ Billets ↗ ]  [ Itinéraire ] │  plein + pilule claire
-│ ┌───────────────────────────┐ │
-│ │ (L)(K)(M) Léa, Karim et   │ │  bloc « Qui y va » (v1.2) ;
-│ │ 1 autre ami y vont        │ │  toucher les noms → E17
-│ │ 128 y vont                │ │
-│ │ [ J'y vais ! ]            │ │  pilules claires ; code : bouton, puis « Inviter des amis »
-│ │ [ Inviter des amis ]      │ │  (si j'y vais), ligne des amis et total dessous
-│ └───────────────────────────┘ │
-│ [Infos][Programmation][Timetable][Accès]  onglets ancrés
+│ [Billets][J'y vais][Itinér.][Site]  4 tuiles égales, ~54 pt, rayon 12
+│ Léa t'invite     J'y vais  Non │  ligne compacte, seulement avec une invitation
+│ (L)(K)(M) Léa et 127 autres y vont ›   « Qui y va » → E17
 │ À PROPOS                      │
-│ Texte court… Lire plus        │
-│ PROGRAMMATION (24)  Tout voir │
-│ (●)(●)(●)(●)(●) →             │  avatars d'artistes
-│ INFOS PRATIQUES               │
-│ 🚌 Navettes depuis la gare    │
-│ 🚫 Objets interdits           │
-│ ☁️ Météo (phase 2)             │
-│ PLAN DU SITE                  │
-│ [image du plan, zoomable]     │
-│ ARTICLES                      │
-│ [ArticleCard]                 │
+│ Texte court…                  │
+│ Programmation     12 artistes ›│  → programmation
+│ (●)(●)(●)(●)(●) →             │  avatars ronds 80 pt, initiales
+│ Timetable            Tout voir ›│  → E6
+│ [jeu. 17 juin][ven. 18 juin] →│  cartes par jour : têtes d'affiche, « + n concerts »
+│ Y aller                       │
+│ Clisson              Itinéraire│  carte : lieu + texte « Itinéraire »
+│ Infos pratiques               │
+│ Articles                      │  STORY-059, en dernier
 │ Disponible hors ligne ✓       │  si favori
 └───────────────────────────────┘
 ```
 
 - Les sections sans données sont masquées.
+- Titres de section en Chivo ; tout le reste en police système (styles de texte du système).
+- Titre de navigation en ligne (le nom du festival) : la barre système apparaît quand la photo a défilé, avec retour, titre, « Partager » et cœur ; l'écran suivant a un bouton retour « ‹ Hellfest ».
 - La section « Articles » liste les articles du festival (FR-032) ; plus de lien « Lire sur Esprit Festivalier ».
-- « Billets » ouvre la billetterie dans une feuille Safari ; libellé VoiceOver « Billets, site externe ».
-- **« Partager » (STORY-085, FR-048) :** bouton à gauche du cœur, libellé VoiceOver « Partager ». Il ouvre la feuille de partage d'iOS avec un texte de 200 caractères au plus : « Hellfest », « 17–20 juin 2027 · Clisson », « J'y vais ! » seulement si j'y vais, puis `espritfestivalier://festival/<id>`. Le nom est coupé (« … ») avant les dates et le lien. Aucun nom d'ami, aucun nombre. Le bouton paraît dès que la fiche est chargée.
+- **Tuiles** (`FestivalSheet.tiles`, toujours dans cet ordre) : « Billets » (pleine `accent-fill` ; feuille Safari ; libellé VoiceOver « Billets, site externe » ; absente sans lien), « J'y vais » (bascule ; trait sélectionné quand actif ; absente une fois le festival fini), « Itinéraire » (Plans), « Site » (feuille Safari ; absente sans adresse http ou https). Identifiants : `festival.tile.tickets`, `.going`, `.directions`, `.website`. Aux tailles d'accessibilité, les tuiles passent l'une sous l'autre.
+- **« Partager » (STORY-085, FR-048) :** bouton rond en verre à gauche du cœur, libellé VoiceOver « Partager » ; texte de 200 caractères au plus : « Hellfest », « 17–20 juin 2027 · Clisson », « J'y vais ! » seulement si j'y vais, puis `espritfestivalier://festival/<id>`. Aucun nom d'ami, aucun nombre. Le bouton paraît dès que la fiche est chargée.
 - **Lien de festival ouvert :** les feuilles ouvertes se ferment, l'onglet Festivals est sélectionné et E5 s'empile sur la liste ; sans compte aussi. Festival inconnu ou lien mal formé : feuille « Ce festival n'est plus dans l'app » avec « Cherche-le dans la liste des festivals. » et ✕ (même forme que « Ce lien n'est plus valable » de E20).
-- Favori : le cœur se remplit avec une petite animation de rebond (désactivée si « Réduire les animations ») et une vibration légère.
+- Favori : le cœur se remplit ; vibration légère.
 
-**Bloc « Qui y va » (FR-037, FR-043, FR-044) :**
+**« Qui y va » et invitation (FR-037, FR-043, FR-044) :**
 
-- « Billets » reste la seule action pleine de l'écran ; « J'y vais ! » est une pilule claire. Actif : « ✓ J'y vais », fond `accent-fill`, texte blanc.
-- Ligne des amis : trois avatars au plus, deux noms au plus, puis « et 3 autres amis ». Un seul ami : « Léa y va ».
-- Total : « 128 y vont » ; un seul participant : « 1 personne y va » ; moi seul : « Tu y vas ». Jamais « 0 y vont » : sans participant, le bloc ne garde que le bouton.
-- « Inviter des amis » ne paraît que si j'y vais et que j'ai un profil.
-- Festival terminé : pas de bloc.
-- Invitation reçue : bandeau au-dessus du bloc, « Léa t'invite » + « J'y vais ! » et « Pas cette fois ».
-- Données simulées : `DemoCaption` « Données de démonstration » sous le bloc.
-
-| État du bloc | Rendu |
-|---|---|
-| Sans compte ou sans profil | Bouton + total ; après « J'y vais ! » : « Tes amis ne le voient pas encore · Ajouter des amis » |
-| Profil, aucun ami n'y va | Bouton + total |
-| Des amis y vont | Avatars, noms, total, bouton |
-| J'y vais | « ✓ J'y vais » + « Inviter des amis » |
-| Sans compteur (avant le serveur, hors démonstration) | Bouton seul |
-| Hors ligne | Dernier état connu ; le bouton marche ; « Inviter des amis » ouvre E21, dont l'envoi répond « Pas de réseau. Réessaie plus tard. » |
+- Une ligne : avatars (trois au plus) + « Léa et 127 autres y vont » → E17. Un seul ami : « Léa y va ». Sans ami : le total seul (« 128 y vont », « 1 personne y va », « Tu y vas »). Rien sans ami ni compteur ; rien une fois le festival fini. Libellé VoiceOver : la même phrase. Identifiant `festival.whoGoes`.
+- Le bouton « J'y vais ! » de ce bloc n'existe plus : seule la tuile « J'y vais » reste.
+- « Inviter des amis » : action texte sous la ligne, seulement si j'y vais et que j'ai un profil.
+- Invitation reçue : une ligne compacte « Léa t'invite » + actions texte « J'y vais » et « Non » (`festival.invitation`, `.accept`, `.decline`) ; elle disparaît une fois la réponse donnée. E9 garde « J'y vais ! » et « Pas cette fois ».
+- Données simulées : `DemoCaption` « Données de démonstration » sous la ligne.
+- « Programmation » : `FestivalSheet.artistAvatars` (huit au plus) + « N artistes › » (`festival.lineup`). « Timetable » : une carte par jour de festival (06:00 à 06:00), deux têtes d'affiche (les deux sets qui commencent le plus tard), « + n concerts » ; « Tout voir › » (`festival.timetable.seeAll`) ; cartes `festival.dayCard.<n>`.
 
 ### E6 : Timetable
 

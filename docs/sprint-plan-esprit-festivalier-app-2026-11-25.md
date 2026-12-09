@@ -629,16 +629,16 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-002 · **Priorité :** Should (maquette validée par Clément le 2026-12-09, artboard « A2 ») · **Points :** 5
 
 **Critères :**
-- [ ] E5, en haut : titre, genre et dates sur la photo ; trois boutons ronds en verre sur la photo : retour, « Partager », favori. Aucun bouton pleine largeur sur E5.
-- [ ] Sous la photo, une rangée de tuiles compactes de même largeur (icône + libellé, environ 54 pt) : « Billets » (pleine ; ouvre le lien de billetterie dans la feuille Safari de l'app ; absente sans lien), « J'y vais » (bascule ; même état que l'ancien `GoingButton` ; absente une fois le festival fini), « Itinéraire » (Plans, comme aujourd'hui), « Site » (ouvre `festival.website` dans la feuille Safari ; absente sans adresse http ou https).
-- [ ] Invitation reçue : une seule ligne compacte « Léa t'invite » avec les actions texte « J'y vais » et « Non » ; elle disparaît une fois la réponse donnée. Le bouton « J'y vais ! » de « Qui y va » n'existe plus : seule la tuile reste.
-- [ ] « Qui y va » : une ligne, avatars + « Léa et N autres y vont » → participants (E17) ; rien sans ami ni compteur.
-- [ ] « Programmation » : rangée horizontale d'avatars ronds d'artistes (initiales pour l'instant) + « N artistes › » vers la programmation ; absente sans artiste.
-- [ ] « Timetable » : cartes horizontales, une par jour (jour, têtes d'affiche du jour, « + n concerts ») + « Tout voir › » vers le timetable ; absente sans timetable. Plus de bouton « Timetable » pleine largeur.
-- [ ] Puis la carte « Y aller » (lieu + « Itinéraire »), « Infos pratiques », puis « Articles » (STORY-059, si fusionnée).
-- [ ] E5 a un titre de navigation inline (le nom du festival, visible au défilement) : le bouton retour de l'écran suivant se lit « ‹ Hellfest », pas « ‹ Retour ».
-- [ ] Règles du propriétaire : pas de liste « Réglages » en retrait avec carrés d'icônes colorés ; pas de carte « premium » en dégradé ou à bordure dorée ; contrôles natifs compacts.
-- [ ] Logique testée sans écran : `FestivalSheet` (EFDomain, `FestivalSheetTests`) ; parcours dans `FestivalSheetFlowTests` (local seulement).
+- [x] E5, en haut : titre, genre et dates sur la photo ; trois boutons ronds en verre sur la photo : retour, « Partager », favori. Aucun bouton pleine largeur sur E5.
+- [x] Sous la photo, une rangée de tuiles compactes de même largeur (icône + libellé, environ 54 pt) : « Billets » (pleine ; ouvre le lien de billetterie dans la feuille Safari de l'app ; absente sans lien), « J'y vais » (bascule ; même état que l'ancien `GoingButton` ; absente une fois le festival fini), « Itinéraire » (Plans, comme aujourd'hui), « Site » (ouvre `festival.website` dans la feuille Safari ; absente sans adresse http ou https).
+- [x] Invitation reçue : une seule ligne compacte « Léa t'invite » avec les actions texte « J'y vais » et « Non » ; elle disparaît une fois la réponse donnée. Le bouton « J'y vais ! » de « Qui y va » n'existe plus : seule la tuile reste.
+- [x] « Qui y va » : une ligne, avatars + « Léa et N autres y vont » → participants (E17) ; rien sans ami ni compteur.
+- [x] « Programmation » : rangée horizontale d'avatars ronds d'artistes (initiales pour l'instant) + « N artistes › » vers la programmation ; absente sans artiste.
+- [x] « Timetable » : cartes horizontales, une par jour (jour, têtes d'affiche du jour, « + n concerts ») + « Tout voir › » vers le timetable ; absente sans timetable. Plus de bouton « Timetable » pleine largeur.
+- [x] Puis la carte « Y aller » (lieu + « Itinéraire »), « Infos pratiques », puis « Articles » (STORY-059, si fusionnée).
+- [x] E5 a un titre de navigation inline (le nom du festival, visible au défilement) : le bouton retour de l'écran suivant se lit « ‹ Hellfest », pas « ‹ Retour ».
+- [x] Règles du propriétaire : pas de liste « Réglages » en retrait avec carrés d'icônes colorés ; pas de carte « premium » en dégradé ou à bordure dorée ; contrôles natifs compacts.
+- [x] Logique testée sans écran : `FestivalSheet` (EFDomain, `FestivalSheetTests`) ; parcours dans `FestivalSheetFlowTests` (local seulement).
 
 **Dépendances :** STORY-075, STORY-076, STORY-085
 
