@@ -64,7 +64,8 @@ final class SocialNotificationsFlowTests: XCTestCase {
         XCTAssertTrue(form.exists, "E22")
         app.switches.firstMatch.tap() // « J'ai 15 ans ou plus »
         // The Amis screen's button stays in the tree behind the sheet, covered: the form's is the hittable one.
-        let submit = app.buttons.matching(identifier: "Créer mon profil").allElementsBoundByIndex.first { $0.isHittable }
+        let submit = app.buttons.matching(identifier: "Créer mon profil")
+            .allElementsBoundByIndex.first { $0.isHittable }
         XCTAssertNotNil(submit, "the form's button")
         let enabled = NSPredicate(format: "isEnabled == true")
         if let submit {
