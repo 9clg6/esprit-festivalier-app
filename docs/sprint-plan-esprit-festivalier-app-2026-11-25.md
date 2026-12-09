@@ -97,7 +97,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-005
 
-#### STORY-094 : Sources DATAtourisme, OpenAgenda et Wikidata (ADR-010)
+#### STORY-098 : Sources DATAtourisme, OpenAgenda et Wikidata (ADR-010)
 
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
@@ -108,7 +108,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-005
 
-#### STORY-095 : Robot de programmation (ADR-010)
+#### STORY-099 : Robot de programmation (ADR-010)
 
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
@@ -117,7 +117,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - [ ] L'année d'édition est gardée ; une ancienne édition n'est jamais publiée comme à venir.
 - [ ] Erreurs de site ou d'API notées par festival, nouvelles tentatives, aucun plantage global ; tests pytest avec des pages enregistrées, sans appel réseau.
 
-**Dépendances :** STORY-094
+**Dépendances :** STORY-098
 
 #### STORY-007 : Sources « instantané » et cache dans l'app
 

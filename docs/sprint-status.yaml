@@ -116,12 +116,12 @@ sprints:
         points: 5
         status: "not_started"
         assigned_to: null
-      - story_id: "STORY-094"
+      - story_id: "STORY-098"
         title: "Sources DATAtourisme, OpenAgenda et Wikidata"
         points: 5
         status: "not_started"
         assigned_to: null
-      - story_id: "STORY-095"
+      - story_id: "STORY-099"
         title: "Robot de programmation"
         points: 5
         status: "not_started"

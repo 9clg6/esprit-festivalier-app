@@ -670,7 +670,7 @@ Constat (2026-12-09) : aucune source libre ne donne à la fois les festivals, le
 - **Lancement :** chaque nuit sur le Mac de Clément (launchd) au lieu de GitHub Actions, le temps de valider le robot ; hébergé ensuite. Les fichiers restent sur le Mac tant que le compte Cloudflare R2 n'existe pas.
 - **Format :** dates exactes ou période du ministère (`period`), site et description facultatifs. Le modèle Swift `Festival` exige encore dates, site et description : à assouplir en STORY-007.
 - ✓ Des milliers de festivals réels au lieu de 5 ; petits festivals compris ; aucune source payante sauf l'API Claude.
-- ✗ Le robot dépend du HTML des sites (pages en JavaScript illisibles) et coûte des appels à l'API Claude ; le Mac doit être allumé la nuit ; un tiers des sites de la liste de 2019 sont morts (adresses à retrouver par Wikidata et DATAtourisme). Détail : PR 1 à 5 du plan, STORY-004, 005, 094, 095, 006.
+- ✗ Le robot dépend du HTML des sites (pages en JavaScript illisibles) et coûte des appels à l'API Claude ; le Mac doit être allumé la nuit ; un tiers des sites de la liste de 2019 sont morts (adresses à retrouver par Wikidata et DATAtourisme). Détail : PR 1 à 5 du plan, STORY-004, 005, 098, 099, 006.
 
 ### ADR-007 : application complète, contenu natif — **proposée (2026-11-25), décisions produit du même jour intégrées**
 
