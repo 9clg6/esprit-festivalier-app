@@ -8,12 +8,9 @@ import XCTest
 ///    simulator that already answered the iOS prompt never shows the sheet (`status != notDetermined`).
 /// Showing it once only (the favorite and « J'y vais ! » triggers share one « already asked » memory, see the
 /// 2026-12-04 note) is the existing `offerPermission` guard; it has no unit seam, so the implementer keeps it.
-/// Two states outside the app's data folder leak between tests and runs. (1) The « already asked » memory
-/// (`remindersAsked`, UserDefaults): every launch here passes `-remindersAsked NO`, which overrides it, so an
-/// earlier « J'y vais » or profile in the suite cannot hide the sheet. (2) The iOS permission: the banner test
-/// grants it, and the sheet is only proposed while it is never answered. Until the app can fake the status
-/// (needs a DEBUG launch argument), « Ne rate rien » only passes on a simulator whose app was just uninstalled
-/// (`simctl uninstall`), and before the banner test (XCTest runs the tests by name).
+/// The sheet needs an iOS permission never answered, but the banner test grants it and the simulator keeps it:
+/// « Ne rate rien » launches with `-notificationStatus notDetermined` (DEBUG), so it does not depend on the order
+/// or on a fresh install. `-resetDemoState` also clears the « already asked » memory (UserDefaults).
 /// What a tap opens (festival sheet E5 or Amis E18) has no launch argument: it is covered by the unit tests of
 /// `SocialNotificationRoute` (EFDomainTests/SocialNotificationTests.swift).
 @MainActor
@@ -21,18 +18,19 @@ final class SocialNotificationsFlowTests: XCTestCase {
     private var app: XCUIApplication!
 
     // No setUp override: see FestivalsMapFlowTests (Swift 6.1 isolation).
-    private func launchApp(tab: String, seedProfile: Bool) {
+    private func launchApp(tab: String, seedProfile: Bool, neverAnswered: Bool = false) {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
-            "-resetDemoState", "YES", "-remindersAsked", "NO", "-hasSeenWelcome", "YES",
-            "-initialTab", tab, "-seedSession", "apple"
+            "-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", tab, "-seedSession", "apple"
         ] + (seedProfile ? ["-seedProfile", "clem"] : [])
+        if neverAnswered { app.launchArguments += ["-notificationStatus", "notDetermined"] }
         app.launch()
     }
 
     func testProfilHasTheInvitationsAndAmisSwitchesOnByDefault() {
-        launchApp(tab: "home", seedProfile: true)
+        // No profile: a seeded one gets the demo's real banners once iOS allows notifications, over the screen.
+        launchApp(tab: "home", seedProfile: false)
         let profile = app.buttons["Profil"]
         XCTAssertTrue(profile.waitForExistence(timeout: uiWait), "Profil button")
         profile.tap()
@@ -51,7 +49,7 @@ final class SocialNotificationsFlowTests: XCTestCase {
     }
 
     func testCreatingTheProfileProposesNeRateRienOnce() {
-        launchApp(tab: "friends", seedProfile: false)
+        launchApp(tab: "friends", seedProfile: false, neverAnswered: true)
         let create = app.buttons["Créer mon profil"]
         XCTAssertTrue(create.waitForExistence(timeout: uiWait), "E18 without profile")
         create.tap()
@@ -89,8 +87,8 @@ final class SocialNotificationsFlowTests: XCTestCase {
     /// « Ne rate rien » (`-showReminderPrompt`). Launch 2 starts from the demo scenario, which already holds
     /// a received invitation and a received friend request: both are notified once the profile exists, the
     /// banner shows over the app, and a tap on the invitation opens the festival sheet (E5).
-    /// No sleep: every wait is a `waitForExistence`. Needs a simulator where the app never answered the
-    /// iOS prompt (`simctl uninstall` first), else launch 1 finds no sheet and the permission is whatever it was.
+    /// No sleep: every wait is a `waitForExistence`. Launch 1 shows the sheet with `-showReminderPrompt`
+    /// and takes the real iOS prompt, whatever the simulator already answered.
     func testNotificationBannerOfAReceivedInvitationOpensTheFestivalSheet() throws {
         continueAfterFailure = false
         app = XCUIApplication()
