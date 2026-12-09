@@ -16,6 +16,7 @@ final class FriendLinkFlowTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         app.launchArguments = [
+            "-resetDemoState", "YES",
             "-hasSeenWelcome", "YES", "-seedSession", "apple", "-seedProfile", "clem"
         ] + arguments
         app.launch()
