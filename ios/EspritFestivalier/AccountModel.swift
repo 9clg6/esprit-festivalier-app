@@ -85,8 +85,8 @@ final class AccountModel {
         session = nil
     }
 
-    /// Erases favorites, picks, reactions, "J'y vais", queued reads, offline copies and notification switches on
-    /// this device; the reminders go with them.
+    /// Erases favorites, picks, reactions, profile, friends, invitations, "J'y vais", queued reads,
+    /// offline copies and notification switches on this device; the reminders go with them.
     /// On failure too, the screens show what is left on disk.
     func deleteAccount() async throws {
         removeExportFile()
@@ -120,7 +120,8 @@ final class AccountModel {
         let export = LocalDataExport(
             account: session, favorites: await favorites.entries(), picks: await picks.entries(),
             reactions: await reactions.entries, reminderLead: PicksModel.lead,
-            notifications: notifications.preferences.exportFlags, exportedAt: Date()
+            notifications: notifications.preferences.exportFlags, social: await socialService.socialExport(),
+            exportedAt: Date()
         )
         try export.json().write(to: Self.exportFile, options: .atomic)
         return Self.exportFile

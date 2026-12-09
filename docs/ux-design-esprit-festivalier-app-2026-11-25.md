@@ -518,7 +518,7 @@ Placement : à la fin du texte, avant les mots-clés et le bloc auteur ; on réa
 
 Feuille ouverte par le bouton « Profil » de chaque racine d'onglet (titre « Profil », bouton « OK »). Sections : compte (connexion ou e-mail, « Se déconnecter », « Supprimer mon compte »), notifications (par type, délai des rappels ; « Invitations » et « Amis »), confidentialité (position, mesure d'audience, « Exporter mes données » ; avec un profil : « On peut me trouver par mon pseudo », « On peut me trouver par mon numéro »), à propos (le média, rejoindre la rédaction, contact, licence, version).
 
-Le texte de « Supprimer mon compte » cite aussi le profil, les amis et les invitations (FR-047).
+Le texte de « Supprimer mon compte » cite le profil, les amis, les invitations et « J'y vais ! » (FR-047) : « Ton profil, tes amis, tes invitations, tes « J'y vais ! », tes favoris, tes concerts cochés et les fiches gardées hors ligne sur ce téléphone seront effacés. C'est définitif. »
 
 ### E13 : Connexion (feuille)
 

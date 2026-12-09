@@ -641,10 +641,10 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-047) · **Points :** 2
 
 **Critères :**
-- [ ] `LocalDataExport` : partie `social` (profil, « J'y vais ! », amis, demandes, invitations, blocages).
-- [ ] « Supprimer mon compte » efface `going.json` et `social.json` ; le texte de confirmation le dit ; test sur le dossier.
-- [ ] Se déconnecter garde « J'y vais ! » et masque amis et invitations.
-- [ ] Relecture : aucun appel réseau dans le social ; `PrivacyInfo.xcprivacy` inchangé tant que rien ne part.
+- [x] `LocalDataExport` : partie `social` (profil, « J'y vais ! », amis, demandes, invitations, blocages).
+- [x] « Supprimer mon compte » efface `going.json` et `social.json` ; le texte de confirmation le dit ; test sur le dossier.
+- [x] Se déconnecter garde « J'y vais ! » et masque amis et invitations.
+- [x] Relecture : aucun appel réseau dans le social ; `PrivacyInfo.xcprivacy` inchangé tant que rien ne part.
 
 **Dépendances :** STORY-077
 

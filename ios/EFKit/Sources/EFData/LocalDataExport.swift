@@ -12,11 +12,14 @@ public struct LocalDataExport: Sendable, Codable, Equatable {
     public let reminderLead: ReminderLead
     /// Per-type notification switches known on the device (STORY-024 owns the types).
     public let notifications: [String: Bool]
+    /// STORY-078: the social data; the key is always written.
+    public let social: SocialExport
     public let exportedAt: Date
 
     public init(
         account: AuthSession?, favorites: [FavoriteEntry], picks: [PickEntry], reactions: [ReactionEntry],
-        reminderLead: ReminderLead, notifications: [String: Bool], exportedAt: Date
+        reminderLead: ReminderLead, notifications: [String: Bool], social: SocialExport = SocialExport(),
+        exportedAt: Date
     ) {
         self.account = account
         self.favorites = favorites.filter { !$0.deleted }
@@ -24,6 +27,7 @@ public struct LocalDataExport: Sendable, Codable, Equatable {
         self.reactions = reactions.filter { !$0.deleted }
         self.reminderLead = reminderLead
         self.notifications = notifications
+        self.social = social
         self.exportedAt = exportedAt
     }
 
@@ -34,7 +38,7 @@ public struct LocalDataExport: Sendable, Codable, Equatable {
     public func json() throws -> Data { try Self.encoder.encode(self) }
 
     private enum CodingKeys: String, CodingKey {
-        case account, favorites, picks, reactions, reminderLeadMinutes, notifications, exportedAt
+        case account, favorites, picks, reactions, reminderLeadMinutes, notifications, social, exportedAt
     }
 
     private struct Favorite: Codable {
@@ -77,6 +81,7 @@ public struct LocalDataExport: Sendable, Codable, Equatable {
             },
             reminderLead: lead,
             notifications: try container.decode([String: Bool].self, forKey: .notifications),
+            social: try container.decodeIfPresent(SocialExport.self, forKey: .social) ?? SocialExport(),
             exportedAt: try container.decode(Date.self, forKey: .exportedAt)
         )
     }
@@ -98,6 +103,7 @@ public struct LocalDataExport: Sendable, Codable, Equatable {
         )
         try container.encode(reminderLead.rawValue, forKey: .reminderLeadMinutes)
         try container.encode(notifications, forKey: .notifications)
+        try container.encode(social, forKey: .social)
         try container.encode(exportedAt, forKey: .exportedAt)
     }
 
