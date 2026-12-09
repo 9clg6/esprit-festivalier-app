@@ -444,8 +444,8 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-004 · **Priorité :** Must · **Points :** 2
 
 **Critères :**
-- [ ] Job GitHub Actions chaque nuit : lit les 3 derniers articles du flux avec le lecteur (`swift test` sur une cible dédiée, sans simulateur).
-- [ ] E-mail d'alerte si le titre, le corps ou l'auteur manque.
+- [x] Job GitHub Actions chaque nuit : lit les 3 derniers articles du flux avec le lecteur (`swift test` sur une cible dédiée, sans simulateur).
+- [x] E-mail d'alerte si le titre, le corps ou l'auteur manque.
 
 **Dépendances :** STORY-054
 

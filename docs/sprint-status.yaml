@@ -289,7 +289,7 @@ sprints:
       - story_id: "STORY-060"
         title: "Garde-fou du gabarit"
         points: 2
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-062"
         title: "Archives par rubrique"
