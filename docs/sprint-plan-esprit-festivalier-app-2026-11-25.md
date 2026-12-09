@@ -455,8 +455,8 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Critères :**
 - [ ] D'abord : vérifier la pagination des pages `/category/<slug>/`.
-- [ ] Au bout des articles du flux, la liste d'une rubrique charge les pages suivantes (lecteur de cartes) ; aucun doublon (clé d'article).
-- [ ] Source `mock` paginée pour les tests et les aperçus.
+- [ ] Au bout des articles du flux, la liste d'une rubrique charge les pages suivantes (lecteur de cartes), à partir de la page 1 de `/category/<slug>/` ; aucun doublon (clé d'article) ; fin quand il n'y a plus de page suivante ; un échec d'une page garde ce qui est affiché et propose « Réessayer » ; une rubrique sans slug connu ne charge pas d'archive.
+- [ ] Source `mock` paginée pour les tests et les aperçus (archive « Archive Programmation n » pour la rubrique programmation).
 
 **Dépendances :** STORY-059
 
