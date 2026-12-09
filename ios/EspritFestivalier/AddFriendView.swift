@@ -3,10 +3,10 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// E19 « Ajouter un ami » (STORY-073): « Pseudo » and « Numéro », with « Retrouver mes contacts ».
-/// « Mon QR » comes with STORY-074. The address book is read only when « Retrouver mes contacts » is tapped.
+/// E19 « Ajouter un ami »: « Mon QR » (STORY-074), « Pseudo » and « Numéro », with « Retrouver mes contacts » (073).
+/// The address book is read only when « Retrouver mes contacts » is tapped.
 struct AddFriendView: View {
-    private enum Segment: String, CaseIterable { case pseudo = "Pseudo", number = "Numéro" }
+    private enum Segment: String, CaseIterable { case mine = "Mon QR", pseudo = "Pseudo", number = "Numéro" }
 
     private struct OpenedPerson: Identifiable {
         let person: Person
@@ -18,6 +18,9 @@ struct AddFriendView: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @State private var model: AddFriendModel
+    @State private var myLink: MyLinkModel
+    @State private var showsSignIn = false
+    @State private var showsProfileForm = false
     @State private var segment = Self.initialSegment
     @State private var query = Self.initialQuery
     @State private var numberText = ""
@@ -29,24 +32,8 @@ struct AddFriendView: View {
         self.environment = environment
         _model = State(initialValue: AddFriendModel(
             service: environment.socialService, contacts: environment.contacts, isDemo: environment.isDemo))
-    }
-
-    /// Debug builds only: `-addFriendSegment number`, `-addFriendQuery lea`, `-addFriendNumber "06 39 98 10 02"`,
-    /// `-addFriendFind YES` start E19 in a state (screenshots).
-    private static var initialSegment: Segment {
-        #if DEBUG
-        UserDefaults.standard.string(forKey: "addFriendSegment") == "number" ? .number : .pseudo
-        #else
-        .pseudo
-        #endif
-    }
-
-    private static var initialQuery: String {
-        #if DEBUG
-        UserDefaults.standard.string(forKey: "addFriendQuery") ?? ""
-        #else
-        ""
-        #endif
+        _myLink = State(initialValue: MyLinkModel(
+            service: environment.socialService, isDemo: environment.isDemo))
     }
 
     var body: some View {
@@ -59,7 +46,7 @@ struct AddFriendView: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                 }
-                if let message = model.message {
+                if let message = segment == .mine ? myLink.message : model.message {
                     Text(message)
                         .efText(.bodySecondary)
                         .foregroundStyle(EFTextColor.ink.color)
@@ -67,10 +54,14 @@ struct AddFriendView: View {
                         .onAppear { AccessibilityNotification.Announcement(message).post() }
                 }
                 switch segment {
+                case .mine:
+                    MyLinkSections(
+                        model: myLink, showsSignIn: { showsSignIn = true },
+                        showsProfileForm: { showsProfileForm = true })
                 case .pseudo: pseudoSections
                 case .number: numberSections
                 }
-                if let caption = model.demoCaption {
+                if let caption = segment == .mine ? myLink.demoCaption : model.demoCaption {
                     DemoCaption(text: caption).listRowBackground(Color.clear)
                 }
             }
@@ -86,6 +77,15 @@ struct AddFriendView: View {
                 }
             }
             .task { await environment.findability.load() }
+            .task(id: environment.account.session?.userId) { await myLink.load() }
+            .confirmsSocialPrompt(
+                myLink.pendingPrompt, confirm: { await myLink.confirmReset() }, cancel: { myLink.cancelPrompt() })
+            .sheet(isPresented: $showsSignIn) { SignInSheet() }
+            .sheet(isPresented: $showsProfileForm) {
+                ProfileFormView(service: environment.socialService, existing: nil) { _ in
+                    Task { await myLink.load() }
+                }
+            }
             .task(id: query) { await model.search(pseudo: query) }
             .task(id: scenePhase) { if scenePhase == .active { model.refreshContactsAccess() } }
             .sheet(item: $opened) { item in
@@ -257,6 +257,30 @@ struct AddFriendView: View {
         isFinding = true
         await model.findContacts()
         isFinding = false
+    }
+}
+
+private extension AddFriendView {
+    /// Debug builds only: `-addFriendSegment pseudo|number`, `-addFriendQuery lea`,
+    /// `-addFriendNumber "06 39 98 10 02"`, `-addFriendFind YES` start E19 in a state (screenshots).
+    private static var initialSegment: Segment {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "addFriendSegment") {
+        case "number": .number
+        case "pseudo": .pseudo
+        default: UserDefaults.standard.string(forKey: "addFriendQuery") == nil ? .mine : .pseudo
+        }
+        #else
+        .mine
+        #endif
+    }
+
+    private static var initialQuery: String {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "addFriendQuery") ?? ""
+        #else
+        ""
+        #endif
     }
 }
 

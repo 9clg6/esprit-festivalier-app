@@ -1,6 +1,8 @@
+import EFData
 import EFDesign
 import EFDomain
 import SwiftUI
+import UIKit
 
 enum AppTab: CaseIterable {
     case home, festivals, mine, articles, friends
@@ -42,6 +44,8 @@ struct RootView: View {
     @State private var openedFestival: Festival.ID?
     /// Asked by a section link in an article.
     @State private var requestedCategory: Article.Category?
+    /// The friend link sheet (STORY-074). Any other sheet is closed first, the tabs keep their state.
+    @State private var showsLink = false
 
     var body: some View {
         Group {
@@ -92,6 +96,22 @@ struct RootView: View {
             await environment.invitations.load()
         }
         .task { await environment.notifications.checkArticles() }
+        // A friend link, from the camera or a message (STORY-074).
+        .onOpenURL { url in Task { await openFriendLink(url) } }
+        .sheet(
+            isPresented: Binding(
+                get: { showsLink && environment.linkOpener.outcome != nil },
+                set: { if !$0 { showsLink = false; environment.linkOpener.dismiss() } }),
+            onDismiss: { Task { await environment.friends.load() } },
+            content: { FriendLinkSheet(environment: environment) })
+        #if DEBUG
+        // Debug builds only: `-openURL <url>` hands the URL to the app as `onOpenURL` does (UI tests, screenshots).
+        .task {
+            if let text = UserDefaults.standard.string(forKey: "openURL"), let url = URL(string: text) {
+                await openFriendLink(url)
+            }
+        }
+        #endif
         .onChange(of: scenePhase) {
             switch scenePhase {
             case .active:
@@ -119,6 +139,28 @@ struct RootView: View {
             onActivate: environment.notifications.enable,
             onLater: { environment.notifications.asksPermission = false }
         )
+    }
+
+    private func openFriendLink(_ url: URL) async {
+        let wasShowing = showsLink
+        if await environment.linkOpener.open(url) {
+            hasSeenWelcome = true
+            tab = .friends
+            // A sheet cannot be presented over another: close the whole chain (E19, E21, Profil...) first.
+            if !wasShowing {
+                await dismissPresentedSheets()
+                showsLink = true
+            }
+        }
+    }
+
+    /// Dismisses what is presented from the root, and returns once it is gone.
+    private func dismissPresentedSheets() async {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        guard let root = scene?.keyWindow?.rootViewController, root.presentedViewController != nil else { return }
+        await withCheckedContinuation { continuation in
+            root.dismiss(animated: true) { continuation.resume() }
+        }
     }
 
     /// A tapped notification: the article (E11), the Articles tab for a summary, or the festival (E5).
