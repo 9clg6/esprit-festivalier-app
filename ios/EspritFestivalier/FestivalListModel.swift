@@ -41,6 +41,9 @@ final class FestivalListModel {
     /// Not finished festivals matching the filter: what the list, the map and "Voir N festivals" show.
     var upcoming: [Festival] { sections.flatMap(\.festivals) }
 
+    /// The « À la une · Partenaires » cards: partners among the festivals shown.
+    var partners: [Festival] { FestivalList.partners(from: upcoming, now: Date()) }
+
     func count(for filter: FestivalFilter) -> Int { sections(for: filter).reduce(0) { $0 + $1.festivals.count } }
 
     var availableGenres: [String] { FestivalFilter.availableGenres(in: festivals) }

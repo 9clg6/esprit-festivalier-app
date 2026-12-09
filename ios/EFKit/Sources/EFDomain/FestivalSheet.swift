@@ -36,6 +36,16 @@ public struct FestivalSheet: Sendable, Equatable {
         public let moreText: String?
     }
 
+    /// The partner part of a paid-tier festival (STORY-094); nil for a normal one.
+    public struct Partner: Sendable, Equatable {
+        /// « Partenaire », before and after the festival.
+        public let label: String
+        /// The offer row; nil without offer or with a blank title. Its link is kept only if http(s).
+        public let offer: PartnerOffer?
+        public let extraPhotos: [URL]
+        public let aboutText: String?
+    }
+
     /// Always in the order tickets, going, directions, website; an absent tile is left out.
     public let tiles: [Tile]
     /// « Léa t'invite »; nil without invitation.
@@ -46,6 +56,7 @@ public struct FestivalSheet: Sendable, Equatable {
     /// « 12 artistes » (the whole lineup); nil: no section.
     public let artistCountText: String?
     public let dayCards: [DayCard]
+    public let partner: Partner?
 
     public init(
         detail: FestivalDetail, artists: [Artist], participants: Participants?, isGoing: Bool,
@@ -70,6 +81,18 @@ public struct FestivalSheet: Sendable, Equatable {
         }
         artistCountText = artists.isEmpty ? nil : "\(artists.count) artiste\(artists.count > 1 ? "s" : "")"
         dayCards = Self.dayCards(detail, artists: artists, calendar: calendar)
+        partner = festival.isPartner ? festival.partner.map(Self.partner) : nil
+    }
+
+    private static func isWeb(_ url: URL) -> Bool { ["http", "https"].contains(url.scheme?.lowercased()) }
+
+    private static func partner(_ extras: PartnerExtras) -> Partner {
+        let offer = extras.offer.flatMap { $0.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 }
+            .map { PartnerOffer(title: $0.title, detail: $0.detail, url: $0.url.flatMap { isWeb($0) ? $0 : nil }) }
+        let about = extras.about?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Partner(
+            label: "Partenaire", offer: offer, extraPhotos: extras.extraPhotos.filter(isWeb),
+            aboutText: about?.isEmpty == false ? about : nil)
     }
 
     private static func invitationText(names: [String]) -> String {

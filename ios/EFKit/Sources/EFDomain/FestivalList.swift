@@ -31,4 +31,11 @@ public enum FestivalList {
         }
         return sections
     }
+
+    /// The partners not ended before `now`, soonest start first then name: the « À la une · Partenaires » cards.
+    public static func partners(from festivals: [Festival], now: Date) -> [Festival] {
+        festivals
+            .filter { $0.isPartner && $0.endDate >= now }
+            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+    }
 }

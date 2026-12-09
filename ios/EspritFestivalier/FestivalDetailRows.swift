@@ -87,6 +87,68 @@ extension FestivalDetailContent {
         .accessibilityIdentifier("festival.tile.\(id)")
     }
 
+    // MARK: Partner (STORY-094)
+
+    func partnerLabel(_ label: String) -> some View {
+        Text(label)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(.black.opacity(0.45), in: Capsule())
+            .accessibilityIdentifier("festival.partner.label")
+    }
+
+    /// One plain row: icon, title and detail, chevron when it has a link.
+    func offerRow(_ offer: PartnerOffer) -> some View {
+        let row = HStack(spacing: 12) {
+            Image(systemName: "gift").font(.title3).foregroundStyle(EFTextColor.accentDark.color)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(offer.title).font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.ink.color)
+                Text(offer.detail).font(.footnote).foregroundStyle(EFTextColor.ink2.color)
+            }
+            Spacer(minLength: 8)
+            if offer.url != nil {
+                Image(systemName: "chevron.right").foregroundStyle(EFTextColor.muted.color).accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        .background(EFColorToken.card.color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        return Group {
+            if let url = offer.url {
+                Button { safariURL = SafariItem(url: url) } label: { row }.buttonStyle(.plain)
+            } else {
+                row
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(offer.title), \(offer.detail)")
+        .accessibilityAddTraits(offer.url == nil ? [] : .isButton)
+        .accessibilityIdentifier("festival.partner.offer")
+    }
+
+    func extraPhotos(_ photos: [URL]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                ForEach(photos, id: \.self) { url in
+                    AsyncImage(url: url) { phase in
+                        if let image = phase.image {
+                            image.resizable().scaledToFill()
+                        } else {
+                            Color(EFColorToken.thumb.color)
+                        }
+                    }
+                    .frame(width: 240, height: 160)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .scrollClipDisabled()
+    }
+
     // MARK: Invitation and « Qui y va »
 
     func invitationRow(_ text: String, _ card: InvitationCardContent) -> some View {
