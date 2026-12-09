@@ -156,27 +156,31 @@ struct TimetableView: View {
 
     private func row(_ slot: TimetablePage.Slot, toggle: @escaping () -> Void) -> some View {
         HStack(spacing: 8) {
-            NavigationLink(value: Route.artist(slot.artistId)) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(slot.timeText).efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color).monospacedDigit()
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(slot.artistName).efText(.body).foregroundStyle(EFTextColor.ink.color)
-                        if let conflict = Self.conflictText(slot.conflictNames) {
-                            Text("⚠\u{FE0E} \(conflict)").efText(.caption).foregroundStyle(EFTextColor.ink2.color)
+            VStack(alignment: .leading, spacing: 0) {
+                NavigationLink(value: Route.artist(slot.artistId)) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(slot.timeText)
+                            .efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color).monospacedDigit()
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(slot.artistName).efText(.body).foregroundStyle(EFTextColor.ink.color).lineLimit(1)
+                            if let conflict = Self.conflictText(slot.conflictNames) {
+                                Text("⚠\u{FE0E} \(conflict)").efText(.caption).foregroundStyle(EFTextColor.ink2.color)
+                            }
                         }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    .frame(minHeight: 52)
+                    .contentShape(Rectangle())
                 }
-                .frame(minHeight: 52)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(slot.artistName), \(slot.timeText)")
-            .accessibilityHint(Self.conflictText(slot.conflictNames) ?? "")
-            .accessibilityIdentifier("timetable.slot.\(slot.id)")
-            if slot.isNow {
-                Badge("Maintenant").accessibilityIdentifier("timetable.now.\(slot.id)")
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(slot.artistName), \(slot.timeText)")
+                .accessibilityHint(Self.conflictText(slot.conflictNames) ?? "")
+                .accessibilityIdentifier("timetable.slot.\(slot.id)")
+                if slot.isNow {
+                    // Under the row, so the name keeps the width.
+                    Badge("Maintenant").padding(.bottom, 8).accessibilityIdentifier("timetable.now.\(slot.id)")
+                }
             }
             Button(action: toggle) {
                 Image(systemName: slot.isPicked ? "star.fill" : "star")
