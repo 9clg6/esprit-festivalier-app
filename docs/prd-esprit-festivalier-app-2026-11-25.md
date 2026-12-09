@@ -746,6 +746,18 @@ Priorités (MoSCoW) : **Must** = MVP (phase 1), **Should** = phase 2, **Could** 
 
 **Dépendances :** FR-007, FR-037 à FR-046
 
+### FR-048 : Partager un festival
+
+**Priorité :** Should · **Ajouté le 2026-12-04** (décision de Clément)
+
+**Description :** depuis la fiche d'un festival, l'utilisateur partage une phrase et un lien avec la feuille de partage d'iOS. Le lien rouvre la fiche dans l'app.
+
+**Critères d'acceptation :**
+- [ ] « Partager » sur la fiche : nom, dates, ville, « J'y vais ! » seulement si j'y vais, lien `espritfestivalier://festival/<id>` ; 200 caractères au plus ; aucun nom d'ami.
+- [ ] Le lien ouvre la fiche, avec ou sans compte ; un festival inconnu affiche « Ce festival n'est plus dans l'app ».
+
+**Dépendances :** FR-004, FR-040
+
 ---
 
 ### FR-049 : Radar de potes

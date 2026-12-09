@@ -46,6 +46,9 @@ struct RootView: View {
     @State private var requestedCategory: Article.Category?
     /// The friend link sheet (STORY-074). Any other sheet is closed first, the tabs keep their state.
     @State private var showsLink = false
+    /// The notice of a festival link that leads nowhere (STORY-085), and the festival E5 is asked to open.
+    @State private var showsFestivalNotice = false
+    @State private var requestedFestival: Festival.ID?
 
     var body: some View {
         Group {
@@ -97,18 +100,23 @@ struct RootView: View {
         }
         .task { await environment.notifications.checkArticles() }
         // A friend link, from the camera or a message (STORY-074).
-        .onOpenURL { url in Task { await openFriendLink(url) } }
+        .onOpenURL { url in Task { await openLink(url) } }
         .sheet(
             isPresented: Binding(
                 get: { showsLink && environment.linkOpener.outcome != nil },
                 set: { if !$0 { showsLink = false; environment.linkOpener.dismiss() } }),
             onDismiss: { Task { await environment.friends.load() } },
             content: { FriendLinkSheet(environment: environment) })
+        .sheet(
+            isPresented: Binding(
+                get: { showsFestivalNotice && environment.festivalOpener.notice != nil },
+                set: { if !$0 { showsFestivalNotice = false; environment.festivalOpener.dismiss() } }),
+            content: { FestivalLinkNoticeSheet(environment: environment) })
         #if DEBUG
         // Debug builds only: `-openURL <url>` hands the URL to the app as `onOpenURL` does (UI tests, screenshots).
         .task {
             if let text = UserDefaults.standard.string(forKey: "openURL"), let url = URL(string: text) {
-                await openFriendLink(url)
+                await openLink(url)
             }
         }
         #endif
@@ -139,6 +147,25 @@ struct RootView: View {
             onActivate: environment.notifications.enable,
             onLater: { environment.notifications.asksPermission = false }
         )
+    }
+
+    /// The friend and festival links never overlap: the first opener that handles the URL opens it.
+    private func openLink(_ url: URL) async {
+        if FestivalLinkOpener.handles(url) { await openFestivalLink(url) } else { await openFriendLink(url) }
+    }
+
+    private func openFestivalLink(_ url: URL) async {
+        let opener = environment.festivalOpener
+        guard await opener.open(url) else { return }
+        hasSeenWelcome = true
+        await dismissPresentedSheets()
+        if let id = opener.festivalId {
+            tab = .festivals
+            requestedFestival = id
+            opener.dismiss()
+        } else {
+            showsFestivalNotice = true
+        }
     }
 
     private func openFriendLink(_ url: URL) async {
@@ -223,7 +250,8 @@ struct RootView: View {
                 self.tab = .articles
             }
         case .festivals:
-            FestivalListView(environment: environment, requestedPeriod: $festivalsPeriod)
+            FestivalListView(
+                environment: environment, requestedPeriod: $festivalsPeriod, requestedFestival: $requestedFestival)
         case .articles:
             ArticlesView(environment: environment, opened: $openedArticle, requestedCategory: $requestedCategory)
         case .mine:

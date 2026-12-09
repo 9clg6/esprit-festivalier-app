@@ -39,6 +39,8 @@ struct AppEnvironment: Sendable {
     let findability: FindabilityModel
     /// A friend link that was opened: E20 or the reason there is none (STORY-074).
     let linkOpener: FriendLinkOpener
+    /// A festival link that was opened: E5, or the notice that the festival is gone (STORY-085).
+    let festivalOpener: FestivalLinkOpener
     /// The invitations I received: the cards of E9 and the banner of E5 (STORY-076).
     let invitations: InvitationsModel
     /// The account and the data export (STORY-022, STORY-032).
@@ -66,6 +68,14 @@ struct AppEnvironment: Sendable {
         #endif
     }
 
+    /// Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
+    /// listed, so `MockArticleContentSource` would fail every article of the live feed.
+    private static func siteArticleContent(_ directory: URL) -> any ArticleContentSource {
+        CachedArticleContentSource(
+            wrapping: SitePageArticleContentSource(), directory: excludedFromBackup(
+                directory.appending(path: "Offline/Articles")))
+    }
+
     @MainActor init(kind: DataSourceKind) {
         // Articles always come from the live site feed, whatever the data source.
         let feed = SiteFeed()
@@ -75,11 +85,7 @@ struct AppEnvironment: Sendable {
         Self.resetDemoState(directory)
         let offline = OfflineCache(directory: directory.appending(path: "Offline"), fetchImage: OfflineImage.fetch)
         self.offline = offline
-        // Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
-        // listed, so `MockArticleContentSource` would fail every article of the live feed.
-        articleContent = CachedArticleContentSource(
-            wrapping: SitePageArticleContentSource(), directory: Self.excludedFromBackup(
-                directory.appending(path: "Offline/Articles")))
+        articleContent = Self.siteArticleContent(directory)
         // Articles are the site's, so their authors are too: never `MockAuthorSource`, whose slugs are not the site's.
         authorPages = SitePageAuthorSource()
         knownAuthors = KnownAuthorsStore()
@@ -122,6 +128,7 @@ struct AppEnvironment: Sendable {
         friends = FriendsModel(service: socialService, isDemo: isDemo)
         findability = FindabilityModel(service: socialService)
         linkOpener = FriendLinkOpener(service: socialService, isDemo: isDemo)
+        festivalOpener = FestivalLinkOpener(source: festivals)
         contacts = Self.addressBook()
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
