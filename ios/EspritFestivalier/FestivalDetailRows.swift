@@ -89,6 +89,15 @@ extension FestivalDetailContent {
 
     // MARK: Partner (STORY-094)
 
+    func partnerLabel(_ label: String) -> some View {
+        Text(label)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(.black.opacity(0.45), in: Capsule())
+            .accessibilityIdentifier("festival.partner.label")
+    }
+
     /// One plain row: icon, title and detail, chevron when it has a link.
     func offerRow(_ offer: PartnerOffer) -> some View {
         let row = HStack(spacing: 12) {

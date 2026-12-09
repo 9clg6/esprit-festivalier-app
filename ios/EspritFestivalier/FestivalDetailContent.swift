@@ -143,14 +143,7 @@ struct FestivalDetailContent: View {
 
     private var heroText: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if let partner = sheet.partner {
-                Text(partner.label)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(.black.opacity(0.45), in: Capsule())
-                    .accessibilityIdentifier("festival.partner.label")
-            }
+            if let partner = sheet.partner { partnerLabel(partner.label) }
             heroTitles
         }
         .padding(.horizontal, 16).padding(.bottom, 16)
