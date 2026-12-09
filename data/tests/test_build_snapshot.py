@@ -319,3 +319,27 @@ def test_build_raises_and_writes_no_index_when_a_detail_is_invalid(tmp_path, csv
 def test_every_fixture_row_has_the_30_columns_of_the_real_file(csv_text):
     rows = list(csv.reader(io.StringIO(csv_text.lstrip("﻿")), delimiter=";"))
     assert {len(r) for r in rows} == {30}
+
+
+# --- dirty cells of the real Ministry file ---------------------------------
+
+def test_a_row_without_a_city_is_dropped(parsed):
+    assert "Festival Sans Commune" not in [f["name"] for f in parsed]
+
+
+@pytest.mark.parametrize(
+    "name,website",
+    [
+        ("Athenor Festival", "https://athenor.com"),  # first token of two
+        ("Rising Fest", "https://fr-fr.facebook.com/Risingfest.dijon"),  # first of "a // b"
+    ],
+)
+def test_a_website_cell_with_several_words_keeps_the_first_token(by_name, name, website):
+    (f,) = by_name(name)
+    assert f["website"] == website
+
+
+@pytest.mark.parametrize("name", ["Galettes du Monde", "Bye Bye La Teufestival"])
+def test_a_website_cell_whose_first_token_is_not_an_address_gives_no_website(by_name, name):
+    (f,) = by_name(name)  # the festival itself is kept
+    assert "website" not in f
