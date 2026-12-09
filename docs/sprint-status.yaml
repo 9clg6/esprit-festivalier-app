@@ -267,7 +267,7 @@ sprints:
     end_date: "2027-04-04"
     capacity_points: 24
     committed_points: 18
-    completed_points: 10
+    completed_points: 13
     status: "in_progress"
     goal: "Auteurs, réactions, pages liste et archives, lectures comptées, garde-fou du gabarit"
     stories:
@@ -284,7 +284,7 @@ sprints:
       - story_id: "STORY-059"
         title: "Pages liste et articles d'un festival"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-060"
         title: "Garde-fou du gabarit"

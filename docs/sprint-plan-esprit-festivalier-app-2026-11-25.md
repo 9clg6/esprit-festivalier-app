@@ -433,9 +433,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-004 · **Priorité :** Must (FR-032) · **Points :** 3
 
 **Critères :**
-- [ ] D'abord : vérifier la structure des pages `/festival/<slug>/`, `/artiste/<slug>/`, `/tag/<slug>/` et `/category/<slug>/`.
-- [ ] Lecteur de cartes réutilisé ; un écran « liste d'articles » générique.
-- [ ] Section « Articles » sur la fiche festival ; « Lire sur Esprit Festivalier ↗ » supprimé.
+- [x] D'abord : vérifier la structure des pages `/festival/<slug>/`, `/artiste/<slug>/`, `/tag/<slug>/` et `/category/<slug>/`.
+- [x] Lecteur de cartes réutilisé ; un écran « liste d'articles » générique.
+- [x] Section « Articles » sur la fiche festival ; « Lire sur Esprit Festivalier ↗ » supprimé.
 
 **Dépendances :** STORY-057
 

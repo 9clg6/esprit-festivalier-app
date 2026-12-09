@@ -12,6 +12,8 @@ struct AppEnvironment: Sendable {
     let articleContent: any ArticleContentSource
     /// The authors' pages (E16): the site's, as the articles are.
     let authorPages: any AuthorSource
+    /// The list pages of the site (festival, artist, tag, category): the generic list screen and E5's section.
+    let articleLists: any ArticleListSource = AppEnvironment.articleListSource()
     /// The authors met in bylines, author blocks and cards, for the caption links.
     let knownAuthors: KnownAuthorsStore
     let artists: any ArtistSource
@@ -56,6 +58,14 @@ struct AppEnvironment: Sendable {
         }
         #endif
         return SystemContacts()
+    }
+
+    /// Debug builds only: `-articleListSource mock` serves the demo articles instead of the site's pages (UI tests).
+    private static func articleListSource() -> any ArticleListSource {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "articleListSource") == "mock" { return MockArticleListSource() }
+        #endif
+        return SitePageArticleListSource()
     }
 
     /// Debug builds only: `-resetDemoState YES` erases the app's whole data folder (social, going, favorites,

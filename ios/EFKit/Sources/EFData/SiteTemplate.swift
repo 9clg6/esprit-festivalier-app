@@ -27,6 +27,8 @@ public struct SiteTemplate: Sendable {
     /// The head of an author page, and the line under its name that holds the article count.
     public var authorHead: String
     public var pageSub: String
+    /// The title of a list page (`h1.page-title`).
+    public var pageTitle: String
     /// Marks a sponsored card (`span.sponsored-tag`).
     public var sponsored: String
     /// Marks a sponsored article page (`p.sponsored-line`, after the byline).
@@ -42,7 +44,8 @@ public struct SiteTemplate: Sendable {
         festival: "festival-tag", byline: "byline", avatar: "avatar", cover: "article-cover", body: "article-body",
         bodyEnd: "read-end", readAlso: "read-also", tags: "tags", authorBox: "author-box", related: "related",
         card: "card", cardMeta: "meta", thumb: "thumb", authorHead: "author-head", pageSub: "page-sub",
-        sponsored: "sponsored-tag", sponsoredLine: "sponsored-line", readingTime: "min de lecture",
+        pageTitle: "page-title", sponsored: "sponsored-tag", sponsoredLine: "sponsored-line",
+        readingTime: "min de lecture",
         boldHeadingMaxLength: 120
     )
 }
