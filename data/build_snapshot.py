@@ -5,15 +5,19 @@ import io
 import json
 import re
 import sys
-import unicodedata
 import urllib.request
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from jsonschema import Draft202012Validator
-from jsonschema.exceptions import FormatError
 from referencing import Registry, Resource
+
+from sources import (
+    _ascii, assign_id, dedupe, enrich_wikidata, fetch_datatourisme, fetch_openagenda, fetch_wikidata,
+    from_datatourisme, from_openagenda, from_wikidata, safely, slug, website,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "contracts" / "snapshot"
@@ -37,14 +41,6 @@ MONTHS = {
     for m in ms.split()
 }
 PREFIXES = {"avant-saison": "avant-saison", "apres-saison": "apres-saison", "saison": "saison"}
-
-
-def _ascii(text):
-    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
-
-
-def slug(text):
-    return re.sub(r"[^a-z0-9]+", "-", _ascii(text)).strip("-")
 
 
 def period_of(text):
@@ -94,25 +90,6 @@ def _festival(row, updated_at):
     return f, None
 
 
-def website(cell):
-    """First word of the cell, if it looks like an address and is a valid uri."""
-    token = (cell.split() or [""])[0]
-    if "." not in token:
-        return None
-    url = token if "://" in token else "https://" + token
-    try:
-        Draft202012Validator.FORMAT_CHECKER.check(url, "uri")
-    except FormatError:
-        return None
-    return url
-
-
-def _assign_id(f, taken):
-    options = [slug(f["name"]), slug(f"{f['name']} {f['city']}"), slug(f"{f['name']} {f['city']} {f['ids']['ministry']}")]
-    f["id"] = next(o for o in options if o not in taken)
-    taken.add(f["id"])
-
-
 def _parse(csv_text, updated_at):
     rows = list(csv.DictReader(io.StringIO(csv_text.lstrip("﻿"), newline=""), delimiter=";"))
     kept, dropped, taken = [], Counter(), set()
@@ -121,7 +98,7 @@ def _parse(csv_text, updated_at):
         if f is None:
             dropped[reason] += 1
             continue
-        _assign_id(f, taken)
+        assign_id(f, taken)
         kept.append(f)
     return kept, {"rows": len(rows), "dropped": dict(dropped)}
 
@@ -182,12 +159,18 @@ def _write(path, doc):
     path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
-def build(out_dir, csv_text, mocks_dir, updated_at):
+def _enrich(details, records):
+    festivals = enrich_wikidata([d["festival"] for d in details], records)
+    return [{**d, "festival": f} for d, f in zip(details, festivals)]
+
+
+def build(out_dir, csv_text, mocks_dir, updated_at, others=(), wikidata=()):
     """Writes out_dir/v1/*; raises ValueError before writing anything if a file would break the contract."""
-    base, stats = _parse(csv_text, updated_at)
+    ministry, stats = _parse(csv_text, updated_at)
+    base = dedupe(ministry, list(others))
     mocks_dir = Path(mocks_dir)
     mocks = json.loads((mocks_dir / "festivals.json").read_text(encoding="utf-8"))
-    details = merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks)
+    details = _enrich(merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks), wikidata)
     index = [index_entry(d) for d in details]
     extra = {n: json.loads((mocks_dir / f"{n}.json").read_text(encoding="utf-8")) for n in ("lineups", "artists")}
     v = validators()
@@ -203,7 +186,11 @@ def build(out_dir, csv_text, mocks_dir, updated_at):
     for n, doc in extra.items():
         _write(v1 / f"{n}.json", doc)
     _write(v1 / "festivals.json", index)
-    return {**stats, "music kept": len(base), "merged": len(base) + len(mocks) - len(details), "written": len(details)}
+    added = len(base) - len(ministry)
+    return {
+        **stats, "music kept": len(ministry), "incoming merged": len(others) - added, "incoming added": added,
+        "merged": len(base) + len(mocks) - len(details), "written": len(details),
+    }
 
 
 def read_csv(location):
@@ -214,15 +201,27 @@ def read_csv(location):
         return r.read().decode("utf-8")
 
 
+def fetch_all(today):
+    return (
+        safely("datatourisme", fetch_datatourisme, from_datatourisme, today),
+        safely("openagenda", fetch_openagenda, from_openagenda, today),
+        safely("wikidata", fetch_wikidata, from_wikidata),
+    )
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", required=True)
     p.add_argument("--csv", default=DEFAULT_CSV)
     p.add_argument("--mocks", default=str(DEFAULT_MOCKS))
+    p.add_argument("--today", default=datetime.now(ZoneInfo("Europe/Paris")).date().isoformat())
+    p.add_argument("--no-network-sources", action="store_true")
     a = p.parse_args(argv)
     updated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    dt, oa, wd = ([], [], []) if a.no_network_sources else fetch_all(a.today)
+    print(f"sources: datatourisme {len(dt)}, openagenda {len(oa)}, wikidata {len(wd)}")
     try:
-        counts = build(a.out, read_csv(a.csv), a.mocks, updated_at)
+        counts = build(a.out, read_csv(a.csv), a.mocks, updated_at, dt + oa, wd)
     except ValueError as e:
         sys.exit(f"invalid snapshot, nothing written: {e}")
     print(json.dumps(counts, ensure_ascii=False, indent=2))
