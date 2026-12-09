@@ -276,39 +276,40 @@ struct ArticleView: View {
         switch model.destination(for: url) {
         case .article(let address): push(.article(.stub(address, title: title)))
         case .festival(let slug):
-            resolve(url) {
+            resolve(url, otherwise: .festival(slug: slug)) {
                 let festivals = (try? await environment.festivals.festivals(updatedSince: nil)) ?? []
                 return festivals.first { $0.matches(siteSlug: slug) }.map { .festival($0.id) }
             }
         case .artist(let slug):
-            resolve(url) {
+            resolve(url, otherwise: .artist(slug: slug)) {
                 let artists = (try? await environment.lineupData().artists) ?? []
                 return artists.first { $0.matches(siteSlug: slug) }.map { .artist($0.id) }
             }
-        case .category(let slug): openCategory(slug, url)
+        case .category(let slug): openCategory(slug)
         case .author(let slug): push(.author(environment.knownAuthors.ref(slug: slug)))
-        // swiftlint:disable:next todo
-        // TODO(STORY-059): the tag screen; the site until it exists.
-        case .tag: safariURL = SafariItem(url: url)
+        case .tag(let slug): push(.articleList(.tag(slug: slug), title: ""))
         case .external(let address): safariURL = SafariItem(url: address)
         case .system(let address): openURL(address)
         case .ignored: break
         }
     }
 
-    private func openCategory(_ slug: String, _ url: URL) {
-        guard let category = Article.Category(siteSlug: slug) else { return safariURL = SafariItem(url: url) }
-        showCategory(category)
+    private func openCategory(_ slug: String) {
+        if let category = Article.Category(siteSlug: slug) {
+            showCategory(category)
+        } else {
+            push(.articleList(.category(slug: slug), title: ""))
+        }
     }
 
-    /// The screen of `route()` when the catalogue knows it, otherwise the link's page on the site.
-    private func resolve(_ url: URL, route: @escaping @MainActor () async -> Route?) {
+    /// The screen of `route()` when the catalogue knows it, otherwise the list of the link's page on the site.
+    private func resolve(_ url: URL, otherwise list: ArticleListRef, route: @escaping @MainActor () async -> Route?) {
         lookup = (url, Task {
             let found = await route()
             // Left the screen or opened another link meanwhile.
             guard !Task.isCancelled else { return }
             lookup = nil
-            if let found { push(found) } else { safariURL = SafariItem(url: url) }
+            if let found { push(found) } else { push(.articleList(list, title: "")) }
         })
     }
 }

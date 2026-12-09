@@ -90,3 +90,21 @@ public struct MockAuthorSource: AuthorSource {
         name.folding(options: .diacriticInsensitive, locale: nil).lowercased().replacingOccurrences(of: " ", with: "-")
     }
 }
+
+/// The demo articles for any list page, in the demo JSON's order (smallest mock: previews and the UI test).
+public struct MockArticleListSource: ArticleListSource {
+    private let pageSize: Int
+
+    public init(pageSize: Int = 10) { self.pageSize = pageSize }
+
+    public func list(_ ref: ArticleListRef, page: Int) async throws -> ArticleList {
+        let articles = MockCatalog.shared.articles
+        let start = (max(page, 1) - 1) * pageSize
+        let cards = articles.dropFirst(start).prefix(pageSize).map {
+            ArticleSummary(
+                key: ArticleKey(url: $0.link), url: $0.link, title: $0.title, category: $0.category,
+                author: $0.author, publishedAt: $0.publishedAt, imageURL: $0.imageURL)
+        }
+        return ArticleList(title: "Articles", articles: Array(cards), hasMore: start + pageSize < articles.count)
+    }
+}

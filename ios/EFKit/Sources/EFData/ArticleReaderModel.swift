@@ -14,6 +14,17 @@ public enum ReaderDestination: Equatable, Sendable {
     case system(URL)
     /// Never opened (`javascript:`, `file:`, `data:`…).
     case ignored
+
+    /// The list page of the site this leads to (FR-032); nil for anything else.
+    public var articleList: ArticleListRef? {
+        switch self {
+        case .festival(let slug): .festival(slug: slug)
+        case .artist(let slug): .artist(slug: slug)
+        case .tag(let slug): .tag(slug: slug)
+        case .category(let slug): .category(slug: slug)
+        default: nil
+        }
+    }
 }
 
 /// E11: the feed article at once, then its full text read through an `ArticleContentSource` (FR-027).

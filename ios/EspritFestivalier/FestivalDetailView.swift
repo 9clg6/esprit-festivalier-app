@@ -52,6 +52,8 @@ struct FestivalDetailView: View {
     @Environment(InvitationsModel.self) private var invitations
     @State private var model: FestivalDetailModel
     @State private var inviting: InviteTarget?
+    /// The « Articles » section's list, once the festival is known and has a page on the site.
+    @State private var articles: ArticleListModel?
     /// The offline copy of a favorite's image, shown instead of the network one.
     @State private var storedImage: UIImage?
 
@@ -66,6 +68,16 @@ struct FestivalDetailView: View {
         _model = State(initialValue: FestivalDetailModel(
             id: id, festivals: environment.festivals, artists: environment.artists
         ))
+    }
+
+    private func loadArticles() async {
+        guard articles == nil, case .loaded(let detail, _) = model.state,
+              let slug = detail.festival.siteSlug else { return }
+        let list = ArticleListModel(
+            ref: .festival(slug: slug), title: detail.festival.name, source: environment.articleLists)
+        articles = list
+        await list.load()
+        environment.knownAuthors.learn(list.articles)
     }
 
     var body: some View {
@@ -83,6 +95,7 @@ struct FestivalDetailView: View {
                 FestivalDetailContent(
                     detail: detail, lineup: lineup, isDemo: isDemo, storedImage: storedImage,
                     isAvailableOffline: favorites.offlineIDs.contains(id),
+                    articles: articles,
                     goingBlock: social.block(for: detail.festival),
                     toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } },
                     invitation: invitations.banner(for: id),
@@ -122,6 +135,7 @@ struct FestivalDetailView: View {
                 }
             }
             #endif
+            await loadArticles()
         }
         // Again once the account is known: the friends who go come with it.
         .task(id: account.session?.userId) {
@@ -161,6 +175,7 @@ private struct FestivalDetailContent: View {
     let isDemo: Bool
     let storedImage: UIImage?
     let isAvailableOffline: Bool
+    let articles: ArticleListModel?
     let goingBlock: GoingBlock?
     let toggleGoing: () -> Void
     /// Someone invites me here (FR-044): the banner above the block, `answer(card, true)` for « J'y vais ! ».
@@ -214,13 +229,8 @@ private struct FestivalDetailContent: View {
                             }
                         }
                     }
-                    if let pageURL = festival.pageURL {
-                        Link(destination: pageURL) {
-                            Text("Lire sur Esprit Festivalier ↗\u{FE0E}")
-                                .efText(.strongLabel)
-                                .foregroundStyle(EFTextColor.accentDark.color)
-                                .frame(minHeight: 44, alignment: .leading)
-                        }
+                    if let articles, let slug = festival.siteSlug {
+                        FestivalArticlesSection(model: articles, ref: .festival(slug: slug), name: festival.name)
                     }
                     if isAvailableOffline {
                         Label("Disponible hors ligne", systemImage: "checkmark.circle.fill")

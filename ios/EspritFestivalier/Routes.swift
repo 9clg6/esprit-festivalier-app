@@ -2,7 +2,7 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E17).
+/// The screens a tab's `NavigationStack` can push (E5, E6, E7, festival lineup, E8, E11, E16, E17, the article lists).
 enum Route: Hashable {
     case festival(Festival.ID)
     case timetable(Festival.ID)
@@ -11,6 +11,8 @@ enum Route: Hashable {
     case artist(Artist.ID)
     case article(Article)
     case author(AuthorRef)
+    /// The generic list screen (FR-032); `title` is "" when the link does not know the page's name.
+    case articleList(ArticleListRef, title: String)
     /// The Festivals tab's full map: it needs the list's model, so that stack supplies it to `routes`.
     case map
     /// E17, from the « Qui y va » block of E5.
@@ -36,6 +38,10 @@ extension View {
             case .author(let author):
                 AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
                     .id(author.slug)
+            case .articleList(let ref, let title):
+                ArticleListView(
+                    ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
+                    .id(ref)
             }
         }
     }
