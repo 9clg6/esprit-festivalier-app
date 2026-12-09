@@ -19,6 +19,8 @@ jobs:
           xcodegen generate
           sim=$(xcrun simctl list devices available | grep -E 'iPhone 16 Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}' || true)
           [ -n "$sim" ] || sim=$(xcrun simctl list devices available | grep -E 'iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          # Boot now and wait until it is ready, so the UI test runner does not time out waiting for accessibility.
+          xcrun simctl bootstatus "$sim" -b
           xcodebuild test -scheme EspritFestivalier -destination "id=$sim" CODE_SIGNING_ALLOWED=NO \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 240 \
             -resultBundlePath ../ui-tests.xcresult
