@@ -17,7 +17,8 @@ private func hrefs() throws -> [(file: String, address: URL)] {
             guard let raw = match.output[1].substring.map(String.init),
                   !raw.hasPrefix("#"), !raw.hasPrefix("mailto:"), !raw.hasPrefix("tel:"),
                   let url = URL(string: raw, relativeTo: base)?.absoluteURL,
-                  url.host()?.lowercased().hasSuffix("esprit-festivalier.fr") == true
+                  // The site is esprit-festivalier.fr and www.; other subdomains (backoffice.…) are other apps.
+                  [SiteLink.siteHost, "www." + SiteLink.siteHost].contains(url.host()?.lowercased() ?? "")
             else { continue }
             found.append((file, url))
         }
