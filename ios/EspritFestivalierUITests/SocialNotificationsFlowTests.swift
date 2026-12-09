@@ -6,8 +6,8 @@ import XCTest
 /// 2. After the social profile is created (E22), the « Ne rate rien » sheet (E14) is proposed if the
 ///    notifications were never proposed (UX E22; PRD FR-045). Fresh simulator: no iOS answer yet. A
 ///    simulator that already answered the iOS prompt never shows the sheet (`status != notDetermined`).
-/// 3. Same flow again: the sheet is shown once, not twice (the favorite and « J'y vais ! » triggers share
-///    the same « already asked » memory; see the 2026-12-04 note about the sheet blocking Mes festivals).
+/// Showing it once only (the favorite and « J'y vais ! » triggers share one « already asked » memory, see the
+/// 2026-12-04 note) is the existing `offerPermission` guard; it has no unit seam, so the implementer keeps it.
 /// What a tap opens (festival sheet E5 or Amis E18) has no launch argument: it is covered by the unit tests of
 /// `SocialNotificationRoute` (EFDomainTests/SocialNotificationTests.swift).
 @MainActor
