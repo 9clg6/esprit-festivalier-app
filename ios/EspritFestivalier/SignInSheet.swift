@@ -41,6 +41,7 @@ struct SignInSheet: View {
                 }
                 .padding(16)
             }
+            .scrollDismissesKeyboard(.interactively)
             // Out of the scrolled content: the safe area follows the keyboard, so the button stays above it.
             .safeAreaInset(edge: .bottom) {
                 switch step {
