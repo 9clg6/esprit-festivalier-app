@@ -103,7 +103,10 @@ struct ArticlesView: View {
             ) { Task { await model.load() } }
         case .loaded:
             if let archive = model.archive {
-                ArticleCardList(model: archive)
+                // A feed article opens with what the feed already holds; an archive card with its stub.
+                ArticleCardList(model: archive) {
+                    archive.feedArticle($0.key).map(Route.article) ?? .article(.stub($0))
+                }
             } else if model.shown.isEmpty {
                 EmptyState(
                     systemImage: "newspaper", title: "Pas encore d'article dans cette rubrique",

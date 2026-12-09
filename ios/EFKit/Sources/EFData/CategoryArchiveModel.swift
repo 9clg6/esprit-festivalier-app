@@ -17,6 +17,7 @@ public final class CategoryArchiveModel {
     private var nextPage = 1
     private var isFetching = false
     private var shown: Set<ArticleKey>
+    private let feedArticles: [ArticleKey: Article]
 
     public init(category: Article.Category, feed: [Article], source: any ArticleListSource) {
         let cards = feed.map {
@@ -27,6 +28,7 @@ public final class CategoryArchiveModel {
         var seen: Set<ArticleKey> = []
         articles = cards.filter { seen.insert($0.key).inserted }
         shown = seen
+        feedArticles = Dictionary(feed.map { (ArticleKey(url: $0.link), $0) }) { first, _ in first }
         ref = category.siteSlug.map { .category(slug: $0) }
         hasMore = ref != nil
         self.source = source
@@ -34,6 +36,9 @@ public final class CategoryArchiveModel {
 
     /// The page the next request asks for: changes with each page read, even a page of duplicates.
     public var nextPageNumber: Int { nextPage }
+
+    /// The feed's own article for a card of the feed (its excerpt and text); nil for an archive card.
+    public func feedArticle(_ key: ArticleKey) -> Article? { feedArticles[key] }
 
     /// The next page is being asked for.
     public var isLoadingMore: Bool { isFetching }
