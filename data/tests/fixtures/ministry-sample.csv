@@ -9,7 +9,7 @@ Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique
 Rock en Seine;Régionale;Île-de-France;;Saint-Cloud;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Après-saison (septembre);;FEST_92064_1;48.84, 2.22;
 Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Août;;FEST_75056_2;48.86, 2.34;
 Rock en Seine;Régionale;Île-de-France;;Paris;;;;;;;;;;;x@example.org;;;Musique;;Rock;;;;;Août;;FEST_75056_3;48.86, 2.33;
-Les Vieilles Charrues;Régionale;;;Carhaix-Plouguer;;;;;;;;;;;x@example.org;;;Musique;;Pop, Rock;;;;;Saison (juillet);;FEST_29024_1;48.27, -3.57;
+Les Vieilles Charrues;Régionale;;;Carhaix-Plouguer;;;;;;;;;;;x@example.org;;;Musique;;Pop, Rock;;;;;Saison (juillet);;FEST_29024_1267;48.27, -3.57;
 Été Électrique;Régionale;;;Rodez;;;;;;;;;;;x@example.org;;;Musique;;;;;;;Avant-saison (mars);;FEST_12202_1;44.35, 2.57;
 Festival de Décembre;Régionale;Grand Est;;Metz;;;;;;;;;;;x@example.org;;;Musique;;Classique;;;;;Décembre;;FEST_57463_1;49.12, 6.17;
 Festival de Février;Régionale;Bourgogne-Franche-Comté;;Dijon;;;;;;;;;;;x@example.org;;;Musique;;Électro;;;;;Février;;FEST_21231_1;47.32, 5.04;
@@ -19,3 +19,4 @@ Festival de Septembre;Régionale;Centre-Val de Loire;;Tours;;;;;;;;;;;x@example.
 "Rising Fest";"";"";"";"Dijon";"";"";"";"";"";"";"";"";"";"https://fr-fr.facebook.com/Risingfest.dijon // https://risingfest.wixsite.com/risingfest";"x@example.org";"";"";"Musique";"";"";"";"";"";"";"Saison (été)";"";"FEST_X_3";"47.0, 2.0";""
 "Galettes du Monde";"";"";"";"Rennes";"";"";"";"";"";"";"";"";"";"Galettes du monde free.fr";"x@example.org";"";"";"Musique";"";"";"";"";"";"";"Saison (été)";"";"FEST_X_4";"47.0, 2.0";""
 "Bye Bye La Teufestival";"";"";"";"Lyon";"";"";"";"";"";"";"";"";"";"Bye Bye La Teufestival, Bonjour Miro Shot";"x@example.org";"";"";"Musique";"";"";"";"";"";"";"Saison (été)";"";"FEST_X_5";"47.0, 2.0";""
+"Hellfest Open Air";"";"Pays de la Loire";"";"Clisson";"";"";"";"";"";"";"";"";"";"";"x@example.org";"";"";"Musique";"";"";"";"";"";"";"Saison (juin)";"";"FEST_44043_1700";"47.09, -1.27";""

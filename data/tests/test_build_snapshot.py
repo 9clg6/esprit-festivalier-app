@@ -295,7 +295,7 @@ def test_a_demo_festival_found_in_the_ministry_list_is_merged_once(tmp_path, csv
     assert [e["name"] for e in index].count("Les Vieilles Charrues") == 1
     assert "les-vieilles-charrues" not in {e["id"] for e in index}
     d = read(v1 / "festivals" / "vieilles-charrues.json")
-    assert d["festival"]["ids"] == {"ministry": "FEST_29024_1"}
+    assert d["festival"]["ids"] == {"ministry": "FEST_29024_1267"}
     assert d["festival"]["sources"] == [SOURCE]
     assert d["festival"]["startDate"].startswith("2027")  # the demo data won
 
@@ -343,3 +343,12 @@ def test_a_website_cell_with_several_words_keeps_the_first_token(by_name, name, 
 def test_a_website_cell_whose_first_token_is_not_an_address_gives_no_website(by_name, name):
     (f,) = by_name(name)  # the festival itself is kept
     assert "website" not in f
+
+
+def test_a_demo_festival_matched_by_ministry_id_under_another_name_is_merged_once(tmp_path, csv_text):
+    v1 = run_build(tmp_path, csv_text)
+    index = read(v1 / "festivals.json")
+    assert [e["id"] for e in index if e["city"] == "Clisson"] == ["hellfest"]
+    assert "hellfest-open-air" not in {e["id"] for e in index}
+    assert not (v1 / "festivals" / "hellfest-open-air.json").exists()
+    assert read(v1 / "festivals" / "hellfest.json")["festival"]["ids"]["ministry"] == "FEST_44043_1700"
