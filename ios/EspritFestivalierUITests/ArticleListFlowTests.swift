@@ -28,9 +28,9 @@ final class ArticleListFlowTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Hellfest"].waitForExistence(timeout: 15), "E5 of Hellfest is open")
     }
 
-    /// Swipes up (at most 10 times) until `element` exists.
+    /// Swipes up (at most 10 times) until `element` is on screen (an element below the fold already exists).
     private func scroll(to element: XCUIElement) {
-        for _ in 0..<10 where !element.exists { app.swipeUp() }
+        for _ in 0..<10 where !element.isHittable { app.swipeUp() }
     }
 
     func testTheFestivalSheetHasAnArticlesSectionWithItsArticles() {
@@ -54,12 +54,9 @@ final class ArticleListFlowTests: XCTestCase {
         XCTAssertFalse(link.exists, "no « Lire sur Esprit Festivalier ↗ » link")
     }
 
-    /// The « Tout voir » of the « Articles » section: the first one below its heading.
-    private func seeAllOfArticles(heading: XCUIElement) -> XCUIElement {
-        let candidates = app.buttons.matching(identifier: "Tout voir").allElementsBoundByIndex
-        return candidates.filter { $0.frame.minY >= heading.frame.minY - 4 }
-            .min { $0.frame.minY < $1.frame.minY } ?? app.buttons["Tout voir"].firstMatch
-    }
+    /// The « Tout voir » of the « Articles » section: its label names the section (« Tout voir : Articles »;
+    /// « Programmation » has its own).
+    private var seeAllOfArticles: XCUIElement { app.buttons["Tout voir : Articles"] }
 
     func testTheSectionShowsThreeCardsAndSeeAllOpensTheWholeList() {
         openFestivalSheet()
@@ -70,7 +67,7 @@ final class ArticleListFlowTests: XCTestCase {
         let fourth = app.descendants(matching: .any).matching(superbus).firstMatch
         XCTAssertFalse(fourth.exists, "the fourth article is not in the section")
 
-        let seeAll = seeAllOfArticles(heading: heading)
+        let seeAll = seeAllOfArticles
         XCTAssertTrue(seeAll.waitForExistence(timeout: 5), "« Tout voir » under the heading")
         seeAll.tap()
 
