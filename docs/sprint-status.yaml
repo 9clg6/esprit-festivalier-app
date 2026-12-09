@@ -267,7 +267,7 @@ sprints:
     end_date: "2027-04-04"
     capacity_points: 24
     committed_points: 18
-    completed_points: 13
+    completed_points: 16
     status: "in_progress"
     goal: "Auteurs, réactions, pages liste et archives, lectures comptées, garde-fou du gabarit"
     stories:
@@ -294,7 +294,7 @@ sprints:
       - story_id: "STORY-062"
         title: "Archives par rubrique"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-066"
         title: "Lectures d'articles comptées (mock first)"

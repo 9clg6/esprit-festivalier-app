@@ -58,10 +58,17 @@ extension ArticleListModel: PagedArticles {
     var failure: Failure? { if case .failed(let failure) = state { failure } else { nil } }
 }
 
+extension CategoryArchiveModel: PagedArticles {
+    var isLoading: Bool { false }
+    var failure: Failure? { nil }
+}
+
 /// The cards of a paged list (E16 and the generic list screen): skeletons, « Réessayer », the empty state, then
 /// one card per article and the next page.
 struct ArticleCardList<Model: PagedArticles>: View {
     let model: Model
+    /// Where a card leads; the stub of the card unless the screen holds more of the article.
+    var route: (ArticleSummary) -> Route = { .article(.stub($0)) }
 
     var body: some View {
         if model.isLoading {
@@ -75,10 +82,10 @@ struct ArticleCardList<Model: PagedArticles>: View {
                 message: failure == .offline ? "Vérifie ta connexion, puis réessaie." : "Réessaie dans un instant.",
                 actionTitle: "Réessayer"
             ) { Task { await model.retry() } }
-        } else if model.articles.isEmpty {
+        } else if model.articles.isEmpty, !model.hasMore {
             EmptyState(systemImage: "newspaper", title: "Pas encore d'article", message: "Reviens bientôt.")
         } else {
-            ForEach(model.articles, id: \.key) { ArticleListCard(summary: $0) }
+            ForEach(model.articles, id: \.key) { ArticleListCard(summary: $0, route: route($0)) }
             more
         }
     }
@@ -108,9 +115,10 @@ struct ArticleCardList<Model: PagedArticles>: View {
 /// A card of a list page, opening the article.
 struct ArticleListCard: View {
     let summary: ArticleSummary
+    var route: Route?
 
     var body: some View {
-        NavigationLink(value: Route.article(.stub(summary))) {
+        NavigationLink(value: route ?? Route.article(.stub(summary))) {
             SiteArticleCard(
                 imageURL: summary.imageURL, category: summary.category?.rawValue ?? "", title: summary.title,
                 author: summary.author ?? "", date: summary.publishedAt, isSponsored: summary.isSponsored == true)

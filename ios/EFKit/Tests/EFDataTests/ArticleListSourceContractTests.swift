@@ -59,7 +59,7 @@ enum ArticleListSourceUnderTest: String, CaseIterable, Sendable, CustomTestStrin
         var page = 1
 
         while true {
-            let list = try await source.list(.category(slug: "programmation"), page: page)
+            let list = try await source.list(.tag(slug: "x"), page: page)
             keys += list.articles.map(\.key)
             if !list.hasMore { break }
             page += 1

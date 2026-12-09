@@ -16,7 +16,8 @@ struct ArticlesView: View {
 
     init(environment: AppEnvironment, opened: Binding<Article?>, requestedCategory: Binding<Article.Category?>) {
         self.environment = environment
-        _model = State(initialValue: ArticlesModel(source: environment.articles, feed: environment.articleFeed))
+        _model = State(initialValue: ArticlesModel(
+            source: environment.articles, lists: environment.articleLists, feed: environment.articleFeed))
         _opened = opened
         _requestedCategory = requestedCategory
     }
@@ -101,7 +102,12 @@ struct ArticlesView: View {
                 message: "Vérifie ta connexion, puis réessaie.", actionTitle: "Réessayer"
             ) { Task { await model.load() } }
         case .loaded:
-            if model.shown.isEmpty {
+            if let archive = model.archive {
+                // A feed article opens with what the feed already holds; an archive card with its stub.
+                ArticleCardList(model: archive) {
+                    archive.feedArticle($0.key).map(Route.article) ?? .article(.stub($0))
+                }
+            } else if model.shown.isEmpty {
                 EmptyState(
                     systemImage: "newspaper", title: "Pas encore d'article dans cette rubrique",
                     message: "Reviens bientôt, ou regarde les autres rubriques.",
