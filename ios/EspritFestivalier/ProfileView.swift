@@ -26,6 +26,7 @@ struct ProfileView: View {
                 accountSection
                 Section("Notifications") { notifications }
                 favoriteRemindersSection
+                socialSection
                 articlesSection
                 Section {
                     Toggle("Concerts cochés", isOn: concertsBinding)
@@ -106,6 +107,18 @@ struct ProfileView: View {
             Text("Festivals favoris")
         } footer: {
             Text("À 10 h, une semaine puis la veille du début de chaque festival favori.")
+        }
+    }
+
+    private var socialSection: some View {
+        @Bindable var model = notificationsModel
+        return Section {
+            Toggle("Invitations", isOn: $model.preferences.invitations)
+            Toggle("Amis", isOn: $model.preferences.friends)
+        } header: {
+            Text("Social")
+        } footer: {
+            Text("Une invitation reçue ou acceptée, une demande d'ami reçue ou acceptée.")
         }
     }
 

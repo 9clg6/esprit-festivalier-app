@@ -14,6 +14,7 @@ final class NotificationsModel {
         case article(Article)
         case articles
         case festival(Festival.ID)
+        case friends
     }
 
     enum Part { case picks, favorites }
@@ -36,6 +37,7 @@ final class NotificationsModel {
     private let favorites: FavoritesStore
     private let articles: any ArticleSource
     private let scheduler: NotificationScheduler
+    private let socialNotifier: SocialNotifier
     private let preferencesFile: URL
     private let seenFile: URL
     /// Until both are read, an empty list would wipe the scheduled reminders.
@@ -47,12 +49,13 @@ final class NotificationsModel {
     /// `directory` is erased by the account deletion: the switches and the seen articles go with it.
     init(
         directory: URL, picks: PicksStore, favorites: FavoritesStore, articles: any ArticleSource,
-        scheduler: NotificationScheduler
+        scheduler: NotificationScheduler, socialNotifier: SocialNotifier
     ) {
         self.picks = picks
         self.favorites = favorites
         self.articles = articles
         self.scheduler = scheduler
+        self.socialNotifier = socialNotifier
         preferencesFile = directory.appending(path: "notification-preferences.json")
         seenFile = directory.appending(path: "seen-articles.json")
         preferences = Self.read(preferencesFile) ?? NotificationPreferences()
@@ -73,6 +76,7 @@ final class NotificationsModel {
                 let completion = BackgroundCompletion(task: task)
                 let work = Task {
                     await checkArticles()
+                    await checkSocial()
                     completion.finish(success: !Task.isCancelled)
                 }
                 // Stops the check (the fetch is cancelled with it) and tells iOS at once.
@@ -99,18 +103,6 @@ final class NotificationsModel {
     /// After the account deletion erased the files: default switches, then the plan again.
     func reloadAfterErase() {
         preferences = Self.read(preferencesFile) ?? NotificationPreferences()
-    }
-
-    /// What "Exporter mes données" writes.
-    var exportFlags: [String: Bool] {
-        let categories = Set(Article.Category.known).union(preferences.articleCategories)
-        var flags = [
-            "festivalJ7": preferences.festivalJ7, "festivalJ1": preferences.festivalJ1, "concerts": preferences.concerts
-        ]
-        for category in categories {
-            flags["articles.\(category.rawValue)"] = preferences.articleCategories.contains(category)
-        }
-        return flags
     }
 
     /// Plans the nearest reminders again: launch, back to the app, picks, favorites, lead or switches.
@@ -173,6 +165,21 @@ final class NotificationsModel {
         checking = work
         await Self.wait(for: work)
         checking = nil
+    }
+
+    /// The social news (STORY-077), each notified once; back to the app and after a social action.
+    func checkSocial() async {
+        let names = ((try? await scheduler.festivals.festivals(updatedSince: nil)) ?? [])
+            .reduce(into: [Festival.ID: String]()) { $0[$1.id] = $1.name }
+        for note in await socialNotifier.pending(festivalNames: names, preferences: preferences) {
+            let content = UNMutableNotificationContent()
+            content.title = note.title
+            content.body = note.body
+            content.sound = .default
+            content.userInfo = note.userInfo
+            try? await UNUserNotificationCenter.current()
+                .add(UNNotificationRequest(identifier: note.id, content: content, trigger: nil))
+        }
     }
 
     private static func wait(for work: Task<Void, Never>) async {
@@ -239,7 +246,12 @@ final class NotificationTapHandler: NSObject, UNUserNotificationCenterDelegate, 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let request = response.notification.request
         let info = request.content.userInfo
-        let opened: NotificationsModel.Opened? = if let data = info["article"] as? Data,
+        let opened: NotificationsModel.Opened? = if let route = SocialNotificationRoute(userInfo: info) {
+            switch route {
+            case .festival(let id): .festival(id)
+            case .friends: .friends
+            }
+        } else if let data = info["article"] as? Data,
             let article = try? JSONDecoder().decode(Article.self, from: data) {
             .article(article)
         } else if request.identifier.hasPrefix("article") {

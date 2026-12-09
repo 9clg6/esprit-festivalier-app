@@ -120,7 +120,7 @@ final class AccountModel {
         let export = LocalDataExport(
             account: session, favorites: await favorites.entries(), picks: await picks.entries(),
             reactions: await reactions.entries, reminderLead: PicksModel.lead,
-            notifications: notifications.exportFlags, exportedAt: Date()
+            notifications: notifications.preferences.exportFlags, exportedAt: Date()
         )
         try export.json().write(to: Self.exportFile, options: .atomic)
         return Self.exportFile

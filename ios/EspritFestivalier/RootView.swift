@@ -99,6 +99,9 @@ struct RootView: View {
             await environment.invitations.load()
         }
         .task { await environment.notifications.checkArticles() }
+        .task(id: "\(scenePhase)\(environment.account.session?.userId ?? "")") {
+            if scenePhase == .active { await environment.notifications.checkSocial() }
+        }
         // A friend link, from the camera or a message (STORY-074).
         .onOpenURL { url in Task { await openLink(url) } }
         .sheet(
@@ -203,6 +206,8 @@ struct RootView: View {
         case .festival(let id):
             tab = .mine
             openedFestival = id
+        case .friends:
+            tab = .friends
         }
         environment.notifications.opened = nil
     }

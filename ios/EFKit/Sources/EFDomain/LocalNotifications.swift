@@ -12,15 +12,33 @@ public struct NotificationPreferences: Sendable, Hashable, Codable {
     public var concerts: Bool
     /// The article sections notified (FR-012: only "Programmation" by default).
     public var articleCategories: Set<Article.Category>
+    /// Invitations received and their answers (STORY-077).
+    public var invitations: Bool
+    /// Friend requests received and accepted (STORY-077).
+    public var friends: Bool
 
     public init(
         festivalJ7: Bool = true, festivalJ1: Bool = true, concerts: Bool = true,
-        articleCategories: Set<Article.Category> = [.programmation]
+        articleCategories: Set<Article.Category> = [.programmation], invitations: Bool = true, friends: Bool = true
     ) {
         self.festivalJ7 = festivalJ7
         self.festivalJ1 = festivalJ1
         self.concerts = concerts
         self.articleCategories = articleCategories
+        self.invitations = invitations
+        self.friends = friends
+    }
+
+    /// What "Exporter mes données" writes.
+    public var exportFlags: [String: Bool] {
+        var flags = [
+            "festivalJ7": festivalJ7, "festivalJ1": festivalJ1, "concerts": concerts,
+            "invitations": invitations, "friends": friends
+        ]
+        for category in Set(Article.Category.known).union(articleCategories) {
+            flags["articles.\(category.rawValue)"] = articleCategories.contains(category)
+        }
+        return flags
     }
 
     /// A field saved by no older build gets its default.
@@ -32,6 +50,8 @@ public struct NotificationPreferences: Sendable, Hashable, Codable {
         concerts = try values.decodeIfPresent(Bool.self, forKey: .concerts) ?? defaults.concerts
         articleCategories = try values.decodeIfPresent(Set<Article.Category>.self, forKey: .articleCategories)
             ?? defaults.articleCategories
+        invitations = try values.decodeIfPresent(Bool.self, forKey: .invitations) ?? defaults.invitations
+        friends = try values.decodeIfPresent(Bool.self, forKey: .friends) ?? defaults.friends
     }
 }
 

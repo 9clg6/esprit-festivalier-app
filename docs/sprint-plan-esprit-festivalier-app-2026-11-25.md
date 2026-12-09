@@ -629,10 +629,10 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
 
 **Critères :**
-- [ ] Les quatre cas de `SocialEvent` deviennent des notifications locales, une seule fois chacun.
-- [ ] Réglages « Invitations » et « Amis » dans E12, compris dans l'export.
-- [ ] La notification ouvre la fiche du festival ou E18.
-- [ ] Feuille « Ne rate rien » après la création du profil si elle n'a jamais été proposée.
+- [x] Les quatre cas de `SocialEvent` deviennent des notifications locales, une seule fois chacun.
+- [x] Réglages « Invitations » et « Amis » dans E12, compris dans l'export.
+- [x] La notification ouvre la fiche du festival ou E18.
+- [x] Feuille « Ne rate rien » après la création du profil si elle n'a jamais été proposée.
 
 **Dépendances :** STORY-076
 
