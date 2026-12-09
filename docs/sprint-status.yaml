@@ -199,7 +199,7 @@ sprints:
     end_date: "2027-03-07"
     capacity_points: 24
     committed_points: 23
-    completed_points: 8
+    completed_points: 9
     status: "in_progress"
     goal: "Notifications, accueil, mesure d'audience"
     stories:
