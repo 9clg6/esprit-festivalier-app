@@ -17,7 +17,10 @@
         "Rock / Metal"
       ],
       "pageURL": "https://esprit-festivalier.fr/festival/hellfest/",
-      "ticketURL": "https://tickets.hellfest.fr/"
+      "ticketURL": "https://tickets.hellfest.fr/",
+      "ids": {
+        "ministry": "FEST_44043_1700"
+      }
     },
     "stages": [
       {
@@ -170,6 +173,9 @@
           "detail": "Avantage simulé, à confirmer avec le festival.",
           "url": "https://www.vieillescharrues.asso.fr/"
         }
+      },
+      "ids": {
+        "ministry": "FEST_29024_1267"
       }
     },
     "stages": [
@@ -301,6 +307,9 @@
           "detail": "Avantage simulé, à confirmer avec le festival.",
           "url": "https://www.eurockeennes.fr/"
         }
+      },
+      "ids": {
+        "ministry": "FEST_90093_6334"
       }
     },
     "stages": [
@@ -462,6 +471,9 @@
           "detail": "Avantage simulé, à confirmer avec le festival.",
           "url": "https://www.francofolies.fr/"
         }
+      },
+      "ids": {
+        "ministry": "FEST_17300_2832"
       }
     },
     "stages": [
@@ -621,7 +633,10 @@
         "Éclectique"
       ],
       "pageURL": "https://esprit-festivalier.fr/festival/trans-musicales/",
-      "ticketURL": "https://www.lestrans.com/le-festival/billetterie_trans/"
+      "ticketURL": "https://www.lestrans.com/le-festival/billetterie_trans/",
+      "ids": {
+        "ministry": "FEST_35238_5396"
+      }
     },
     "stages": [
       {
