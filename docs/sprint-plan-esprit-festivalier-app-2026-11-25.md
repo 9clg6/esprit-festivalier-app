@@ -80,9 +80,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] `data/build_snapshot.py` télécharge la liste des festivals en France (data.gouv.fr) et garde les festivals de musique.
-- [ ] Fusion avec `data/mocks/` par identifiant stable ; validation contre les schémas.
-- [ ] Tests pytest sur la fusion et la validation.
+- [x] `data/build_snapshot.py` télécharge la liste des festivals en France (data.gouv.fr) et garde les festivals de musique.
+- [x] Fusion avec les données de démo de l'app (`ios/EFKit/Sources/EFData/Resources`) par identifiant du ministère ou nom ; validation contre les schémas.
+- [x] Tests pytest sur la fusion et la validation.
 
 **Dépendances :** STORY-004
 
