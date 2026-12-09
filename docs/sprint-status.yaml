@@ -56,7 +56,7 @@ sprints:
       - story_id: "STORY-004"
         title: "Contrats de l'instantané"
         points: 3
-        status: "in_progress"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-033"
         title: "Chaîne TestFlight"
@@ -109,7 +109,7 @@ sprints:
       - story_id: "STORY-005"
         title: "Pipeline de l'instantané"
         points: 5
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-006"
         title: "Artistes MusicBrainz et publication nocturne"
