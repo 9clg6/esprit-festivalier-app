@@ -69,11 +69,13 @@ struct AppEnvironment: Sendable {
     }
 
     /// Debug builds only: `-resetDemoState YES` erases the app's whole data folder (social, going, favorites,
-    /// picks, reactions, reads, account) before any store reads it, so a UI test starts from the scenario.
+    /// picks, reactions, reads, account) and the app's UserDefaults before any store reads them, so a UI test starts
+    /// from the scenario. Launch arguments live in the argument domain, which stays.
     private static func resetDemoState(_ directory: URL) {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "resetDemoState") {
             try? FileManager.default.removeItem(at: directory)
+            if let id = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: id) }
         }
         #endif
     }

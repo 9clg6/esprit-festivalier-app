@@ -147,9 +147,18 @@ final class NotificationsModel {
         reschedule()
     }
 
+    /// Debug builds only: `-notificationStatus notDetermined|denied|authorized` fakes the iOS status (UI tests).
     static func status() async -> UNAuthorizationStatus {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "notificationStatus") {
+        case "notDetermined": return .notDetermined
+        case "denied": return .denied
+        case "authorized": return .authorized
+        default: break
+        }
+        #endif
         // Only the status crosses the callback: older SDKs do not mark the settings Sendable.
-        await withCheckedContinuation { done in
+        return await withCheckedContinuation { done in
             UNUserNotificationCenter.current().getNotificationSettings { @Sendable in
                 done.resume(returning: $0.authorizationStatus)
             }
