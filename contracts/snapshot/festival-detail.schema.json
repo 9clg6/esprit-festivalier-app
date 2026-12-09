@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://esprit-festivalier.fr/contracts/snapshot/festival-detail.schema.json",
+  "title": "Festival detail (v1/festivals/{id}.json)",
+  "description": "One festival with its stages, performances and practical information. Shared definitions live in $defs.",
+  "type": "object",
+  "required": ["festival", "stages", "performances"],
+  "additionalProperties": false,
+  "properties": {
+    "festival": { "$ref": "#/$defs/festival" },
+    "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" } },
+    "performances": { "type": "array", "items": { "$ref": "#/$defs/performance" } },
+    "summary": { "type": "string" },
+    "practicalInfo": { "type": "array", "items": { "$ref": "#/$defs/practicalInfo" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "text": { "type": "string", "minLength": 1 },
+    "dateTime": { "type": "string", "format": "date-time" },
+    "url": { "type": "string", "format": "uri" },
+    "period": {
+      "description": "Season from the open-data list, used when exact dates are unknown.",
+      "enum": ["avant-saison", "saison", "apres-saison"]
+    },
+    "edition": {
+      "type": "object",
+      "required": ["year", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "year": { "type": "integer", "minimum": 2000, "maximum": 2100 },
+        "status": { "enum": ["announced", "cancelled", "postponed"] }
+      }
+    },
+    "datesOrPeriod": {
+      "description": "Either both exact dates, or a period.",
+      "oneOf": [
+        { "required": ["startDate", "endDate"], "not": { "required": ["period"] } },
+        { "required": ["period"], "not": { "anyOf": [{ "required": ["startDate"] }, { "required": ["endDate"] }] } }
+      ]
+    },
+    "source": {
+      "description": "Where the data comes from; DATAtourisme requires the producer and the update date to be shown.",
+      "type": "object",
+      "required": ["name", "updatedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/text" },
+        "producer": { "$ref": "#/$defs/text" },
+        "updatedAt": { "$ref": "#/$defs/dateTime" },
+        "url": { "$ref": "#/$defs/url" }
+      }
+    },
+    "ids": {
+      "description": "Identifiers of the festival in each source, used to merge them.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ministry": { "$ref": "#/$defs/text" },
+        "wikidata": { "type": "string", "pattern": "^Q[0-9]+$" },
+        "datatourisme": { "$ref": "#/$defs/text" },
+        "openagenda": { "$ref": "#/$defs/text" }
+      }
+    },
+    "festival": {
+      "type": "object",
+      "required": ["id", "name", "city", "latitude", "longitude", "genres"],
+      "additionalProperties": false,
+      "allOf": [{ "$ref": "#/$defs/datesOrPeriod" }],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" },
+        "city": { "$ref": "#/$defs/text" },
+        "region": { "$ref": "#/$defs/text" },
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "startDate": { "$ref": "#/$defs/dateTime" },
+        "endDate": { "$ref": "#/$defs/dateTime" },
+        "period": { "$ref": "#/$defs/period" },
+        "website": { "$ref": "#/$defs/url" },
+        "description": { "type": "string" },
+        "imageURL": { "$ref": "#/$defs/url" },
+        "imageCredit": { "type": "string" },
+        "genres": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+        "pageURL": { "$ref": "#/$defs/url" },
+        "ticketURL": { "$ref": "#/$defs/url" },
+        "edition": { "$ref": "#/$defs/edition" },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/source" } },
+        "ids": { "$ref": "#/$defs/ids" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "festivalId", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "festivalId": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/text" }
+      }
+    },
+    "performance": {
+      "type": "object",
+      "required": ["id", "festivalId", "stageId", "artistId", "start", "end"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "festivalId": { "$ref": "#/$defs/id" },
+        "stageId": { "$ref": "#/$defs/id" },
+        "artistId": { "$ref": "#/$defs/id" },
+        "start": { "$ref": "#/$defs/dateTime" },
+        "end": { "$ref": "#/$defs/dateTime" }
+      }
+    },
+    "practicalInfo": {
+      "type": "object",
+      "required": ["title", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "$ref": "#/$defs/text" },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}

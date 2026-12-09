@@ -2,7 +2,7 @@
 
 **Date :** 2026-11-25
 **Architecte :** clement
-**Version :** 1.2 (ADR-008 : social, 2026-12-03)
+**Version :** 1.3 (ADR-010 : sources de données réelles, 2026-12-09)
 **Type de projet :** mobile-app
 **Niveau de projet :** 3
 **Statut :** Validé (ADR-003 : option A, 2026-11-25)
@@ -51,7 +51,7 @@ Ce document décrit comment construire l'app pour satisfaire le PRD. Il couvre c
 Quatre blocs :
 
 1. **App iOS** : écrans SwiftUI, modèles de vue, package `EFKit` (domaine, sources, cache, design system).
-2. **Pipeline de données** (`data/`) : script Python lancé chaque nuit par GitHub Actions. Il lit les données ouvertes et les mocks, résout les artistes sur MusicBrainz, valide le résultat contre les schémas, puis publie les JSON sur R2.
+2. **Pipeline de données** (`data/`) : script Python lancé chaque nuit, sur le Mac de Clément pour l'instant (launchd, ADR-010), hébergé ensuite. Il lit les données ouvertes (liste du ministère, DATAtourisme, OpenAgenda, Wikidata), lit les programmations sur les sites des festivals avec un modèle Claude, résout les artistes sur MusicBrainz, valide le résultat contre les schémas, puis publie les JSON sur R2.
 3. **API** (`api/`) : Cloudflare Worker. Authentification, synchronisation des données personnelles, enregistrement des appareils, notifications push, mesure d'audience ; puis premium et concours en phase 2.
 4. **Contrats** (`contracts/`) : JSON Schema de l'instantané et OpenAPI de l'API, sources de vérité pour iOS, Android et le futur back-office.
 
@@ -62,14 +62,21 @@ flowchart LR
   subgraph Sources ouvertes
     DG[Liste des festivals en France<br/>data.gouv.fr]
     MB[MusicBrainz]
-    MK[mocks/ programmations,<br/>timetables, dates]
+    DT[API DATAtourisme]
+    OA[API OpenAgenda]
+    WD[Wikidata]
+    SITES[Sites des festivals]
   end
-  subgraph CI[GitHub Actions, chaque nuit]
+  subgraph CI[Mac de Clément, launchd, chaque nuit — ADR-010]
     PIPE[data/build_snapshot.py]
+    ROBOT[Robot programmation<br/>API Claude]
   end
   DG --> PIPE
+  DT --> PIPE
+  OA --> PIPE
+  WD --> PIPE
   MB --> PIPE
-  MK --> PIPE
+  SITES --> ROBOT --> PIPE
   PIPE -->|JSON validés| R2[(R2 + cache CDN<br/>instantané v1)]
 
   RSS[esprit-festivalier.fr/feed/]
@@ -147,6 +154,10 @@ flowchart LR
 |---|---|---|
 | Liste des festivals en France (data.gouv.fr, Licence Ouverte 2.0) | Annuaire de base | 1 |
 | MusicBrainz | Identifiants des artistes (dans le pipeline, pas dans l'app) | 1 |
+| API DATAtourisme (Licence Ouverte, clé gratuite) | Événements « Festival » en France, mis à jour chaque jour (ADR-010) | 1 |
+| API OpenAgenda (clé gratuite) | Agendas des festivals (ADR-010) | 1 |
+| Wikidata (CC0, SPARQL) | Festivals d'Europe, site officiel, identifiant commun (ADR-010) | 1 |
+| API Claude (Anthropic, payante) | Lecture des programmations sur les sites des festivals (ADR-010) | 1 |
 | Flux RSS du site | Liste des articles | 1 |
 | Pages du site (articles, auteurs, listes) | Texte complet, auteurs (ADR-007) | 1 |
 | Apple MapKit | Carte, itinéraire | 1 |
@@ -263,12 +274,16 @@ public protocol ArtistSource: Sendable {
 
 **Responsabilités :**
 1. Télécharger la liste des festivals (data.gouv.fr) et filtrer les festivals de musique.
-2. Fusionner avec `data/mocks/` (dates exactes, programmations, timetables, liens billetterie, thèmes partenaires) par identifiant stable.
-3. Résoudre les artistes sur MusicBrainz (1 requête par seconde au plus, avec un User-Agent générique du projet), avec un cache.
-4. Valider contre `contracts/snapshot/*.schema.json`.
-5. Publier sur R2 : `v1/festivals.json` (index léger), `v1/festivals/{id}.json` (détail), `v1/lineups.json`, `v1/artists.json`, `v1/manifest.json` (versions et dates).
+2. Ajouter les festivals et les dates de DATAtourisme, OpenAgenda et Wikidata ; repérer les doublons (nom, commune, dates) ; garder les identifiants de chaque source dans `ids` (ADR-010).
+3. Lire les programmations sur les sites des festivals (robot, ADR-010) ; ne garder que les artistes cités dans la page ; noter l'année d'édition.
+4. Fusionner avec `data/mocks/` (programmations, timetables, liens billetterie, thèmes partenaires) par identifiant stable ; les mocks gagnent sur les données lues.
+5. Résoudre les artistes sur MusicBrainz (1 requête par seconde au plus, avec un User-Agent générique du projet), avec un cache.
+6. Valider contre `contracts/snapshot/*.schema.json` ; un fichier invalide bloque la publication.
+7. Publier sur R2 : `v1/festivals.json` (index léger), `v1/festivals/{id}.json` (détail), `v1/lineups.json`, `v1/artists.json`, `v1/manifest.json` (versions et dates).
 
 **Règle :** aucune donnée premium (programmation en avance) dans l'instantané. Elles passent par l'API authentifiée.
+
+**Règle :** les clés des sources et de l'API Claude restent hors du dépôt (`~/.config/esprit-festivalier/`, droits 600) ; le dépôt est public (NFR-004).
 
 **FR couvertes :** FR-001 à FR-006 ; NFR-008, NFR-012.
 
@@ -299,12 +314,13 @@ public protocol ArtistSource: Sendable {
 ### Modèle
 
 **Instantané public (JSON) :**
-- `Festival` (id, slug, nom, dates de début et de fin ou période, ville, département, région, latitude, longitude, genres, image, site, billetterie, réseaux, infos pratiques, `partner` facultatif)
+- `Festival` (id, slug, nom, dates de début et de fin ou période, édition (année, statut : annoncée, annulée, reportée), sources (nom, producteur, date de mise à jour), identifiants par source, ville, département, région, latitude, longitude, genres, image, site, billetterie, réseaux, infos pratiques, `partner` facultatif)
   - a plusieurs `Stage`, `Performance`, `Lineup`
 - `Stage` (id, festivalId, nom)
 - `Performance` (id, festivalId, stageId, artistId, début, fin)
-- `Lineup` (festivalId, annoncée le, artistIds)
+- `Lineup` (festivalId, annoncée le, artistIds, année d'édition)
 - `Artist` (id, mbid, nom, image)
+- Format exact : `contracts/snapshot/*.schema.json` (JSON Schema 2020-12), contrôlé par `data/tests/test_contracts.py`.
 - `PartnerTheme` (couleurs, blocs : bannière, vidéo, plan, FAQ, sponsors ; dates de mise en avant)
 
 **API (D1) :**
@@ -644,6 +660,17 @@ Python reste utilisé pour le pipeline de données (option A comprise).
 
 - ✓ Retrouver ses amis dans la foule sans réseau : Bluetooth (rôle « trouvable » en arrière-plan, écran Radar au premier plan), jeton tournant de 15 min, UWB en option. La position GPS peut aller à un ami, chiffrée, par Bluetooth seulement, jamais vers un serveur. Détail : `docs/radar-de-potes-cadrage-2026-12-09.md`.
 - ✗ Deux iPhone en arrière-plan ne se trouvent pas de façon fiable ; mode Bluetooth en arrière-plan à justifier à la revue App Store ; coût en batterie à mesurer (spike STORY-086).
+
+### ADR-010 : sources de données réelles et robot de programmation — **acceptée (2026-12-09)**
+
+Constat (2026-12-09) : aucune source libre ne donne à la fois les festivals, les dates, les programmations, les horaires et les annulations. Les API qui ont les programmations (JamBase, Songkick, Bandsintown) sont payantes ou réservées aux partenaires.
+
+- **Sources :** liste du ministère (annuaire de base), API DATAtourisme (pas la plateforme Diffuseur, qui ferme en octobre 2027 ; quota de 1 000 requêtes par heure), API OpenAgenda, Wikidata, MusicBrainz. Les services commerciaux passent par leur API officielle ou par un accord, jamais par aspiration.
+- **Robot de programmation :** un seul robot pour tous les sites. Il lit la page programmation et un modèle Claude (Haiku) la convertit en JSON. Il ne garde que les artistes dont le nom figure dans la page, et note l'année d'édition : une ancienne édition n'est jamais présentée comme à venir. Essai du 2026-12-09 sur 20 festivals : 12 programmations lues, aucun nom inventé, 4 sites morts.
+- **Lancement :** chaque nuit sur le Mac de Clément (launchd) au lieu de GitHub Actions, le temps de valider le robot ; hébergé ensuite. Les fichiers restent sur le Mac tant que le compte Cloudflare R2 n'existe pas.
+- **Format :** dates exactes ou période du ministère (`period`), site et description facultatifs. Le modèle Swift `Festival` exige encore dates, site et description : à assouplir en STORY-007.
+- ✓ Des milliers de festivals réels au lieu de 5 ; petits festivals compris ; aucune source payante sauf l'API Claude.
+- ✗ Le robot dépend du HTML des sites (pages en JavaScript illisibles) et coûte des appels à l'API Claude ; le Mac doit être allumé la nuit ; un tiers des sites de la liste de 2019 sont morts (adresses à retrouver par Wikidata et DATAtourisme). Détail : PR 1 à 5 du plan, STORY-004, 005, 094, 095, 006.
 
 ### ADR-007 : application complète, contenu natif — **proposée (2026-11-25), décisions produit du même jour intégrées**
 

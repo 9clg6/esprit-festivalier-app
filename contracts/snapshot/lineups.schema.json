@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://esprit-festivalier.fr/contracts/snapshot/lineups.schema.json",
+  "title": "Lineups (v1/lineups.json)",
+  "description": "Announced artists per festival. Premium (early) lineups never appear here.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["festivalId", "announcedOn", "artistIds"],
+    "additionalProperties": false,
+    "properties": {
+      "festivalId": { "$ref": "festival-detail.schema.json#/$defs/id" },
+      "announcedOn": { "$ref": "festival-detail.schema.json#/$defs/dateTime" },
+      "artistIds": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "$ref": "festival-detail.schema.json#/$defs/id" }
+      },
+      "editionYear": { "type": "integer", "minimum": 2000, "maximum": 2100 }
+    }
+  }
+}

@@ -92,10 +92,32 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Critères :**
 - [ ] Résolution des artistes sur MusicBrainz, 1 requête par seconde au plus, User-Agent générique du projet, cache.
-- [ ] GitHub Actions publie chaque nuit sur R2 (`staging`) ; e-mail d'alerte en cas d'échec.
+- [ ] Lancement chaque nuit sur le Mac de Clément (launchd, ADR-010) ; publication sur R2 (`staging`) dès que le compte Cloudflare existe, fichiers sur le Mac en attendant ; alerte en cas d'échec.
 - [ ] `manifest.json` liste les fichiers et leurs versions.
 
 **Dépendances :** STORY-005
+
+#### STORY-094 : Sources DATAtourisme, OpenAgenda et Wikidata (ADR-010)
+
+**Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
+
+**Critères :**
+- [ ] Le pipeline lit l'API DATAtourisme (événements de type `Festival`), l'API OpenAgenda et Wikidata (festivals de musique d'Europe, site officiel), clés lues dans `~/.config/esprit-festivalier/`.
+- [ ] Doublons repérés par nom, commune et dates ; identifiants de chaque source gardés dans `ids` ; producteur et date de mise à jour gardés dans `sources`.
+- [ ] Quotas tenus (DATAtourisme : 1 000 requêtes par heure) ; tests pytest sur la fusion, sans appel réseau.
+
+**Dépendances :** STORY-005
+
+#### STORY-095 : Robot de programmation (ADR-010)
+
+**Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
+
+**Critères :**
+- [ ] Pour chaque festival qui a un site, le robot trouve la page programmation, la fait convertir en JSON par l'API Claude (Haiku) et ne garde que les artistes cités dans la page.
+- [ ] L'année d'édition est gardée ; une ancienne édition n'est jamais publiée comme à venir.
+- [ ] Erreurs de site ou d'API notées par festival, nouvelles tentatives, aucun plantage global ; tests pytest avec des pages enregistrées, sans appel réseau.
+
+**Dépendances :** STORY-094
 
 #### STORY-007 : Sources « instantané » et cache dans l'app
 

@@ -56,7 +56,7 @@ sprints:
       - story_id: "STORY-004"
         title: "Contrats de l'instantané"
         points: 3
-        status: "not_started"
+        status: "in_progress"
         assigned_to: null
       - story_id: "STORY-033"
         title: "Chaîne TestFlight"
@@ -113,6 +113,16 @@ sprints:
         assigned_to: null
       - story_id: "STORY-006"
         title: "Artistes MusicBrainz et publication nocturne"
+        points: 5
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-094"
+        title: "Sources DATAtourisme, OpenAgenda et Wikidata"
+        points: 5
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-095"
+        title: "Robot de programmation"
         points: 5
         status: "not_started"
         assigned_to: null
