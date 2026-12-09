@@ -413,6 +413,11 @@ sprints:
         points: 3
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-094"
+        title: "Festivals partenaires (données simulées)"
+        points: 3
+        status: "completed"
+        assigned_to: null
 
 velocity:
   sprint_1: null

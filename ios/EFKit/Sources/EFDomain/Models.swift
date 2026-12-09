@@ -20,12 +20,17 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
     /// The festival's page on esprit-festivalier.fr.
     public let pageURL: URL?
     public let ticketURL: URL?
+    /// Set for a festival that partners with the app (STORY-094); nil for a normal festival.
+    public let partner: PartnerExtras?
+
+    /// Only paid tiers count: `editorial` is a normal festival.
+    public var isPartner: Bool { partner?.tier.isPaid == true }
 
     public init(
         id: ID, name: String, city: String, region: String? = nil, latitude: Double, longitude: Double,
         startDate: Date, endDate: Date, website: URL, description: String,
         imageURL: URL? = nil, imageCredit: String? = nil, genres: [String] = [],
-        pageURL: URL? = nil, ticketURL: URL? = nil
+        pageURL: URL? = nil, ticketURL: URL? = nil, partner: PartnerExtras? = nil
     ) {
         self.id = id
         self.name = name
@@ -42,11 +47,12 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
         self.genres = genres
         self.pageURL = pageURL
         self.ticketURL = ticketURL
+        self.partner = partner
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, city, region, latitude, longitude, startDate, endDate, website, description
-        case imageURL, imageCredit, genres, pageURL, ticketURL
+        case imageURL, imageCredit, genres, pageURL, ticketURL, partner
     }
 
     /// Data published before the image, genre and link fields still decodes.
@@ -66,7 +72,8 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
             imageCredit: try values.decodeIfPresent(String.self, forKey: .imageCredit),
             genres: try values.decodeIfPresent([String].self, forKey: .genres) ?? [],
             pageURL: try values.decodeIfPresent(URL.self, forKey: .pageURL),
-            ticketURL: try values.decodeIfPresent(URL.self, forKey: .ticketURL)
+            ticketURL: try values.decodeIfPresent(URL.self, forKey: .ticketURL),
+            partner: try values.decodeIfPresent(PartnerExtras.self, forKey: .partner)
         )
     }
 }

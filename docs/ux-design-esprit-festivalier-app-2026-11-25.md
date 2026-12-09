@@ -267,6 +267,8 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 
 Maquette « A2 », validée par Clément le 2026-12-09 (STORY-093). Aucun bouton pleine largeur ; pas de liste « Réglages » à carrés d'icônes colorés ; pas de carte en dégradé ni à bordure dorée.
 
+Fiche partenaire (STORY-094) : variante sombre de la même fiche, libellé « Partenaire » sur la photo, offre en une ligne simple (icône, titre et détail, chevron s'il y a un lien). Sur l'écran Festivals, le bloc « À la une · Partenaires » (cartes photo, libellé « Partenaire », légende « Données de démonstration ») ne s'affiche que s'il y a un partenaire à venir.
+
 ```
 ┌───────────────────────────────┐
 │ (‹)                  (⤴) (♥)  │  boutons ronds en verre sur la photo ; barre système masquée

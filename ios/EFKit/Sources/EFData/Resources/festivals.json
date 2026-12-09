@@ -162,7 +162,15 @@
         "Pop"
       ],
       "pageURL": "https://esprit-festivalier.fr/festival/les-vieilles-charrues/",
-      "ticketURL": "https://www.vieillescharrues.asso.fr/billetterie/"
+      "ticketURL": "https://www.vieillescharrues.asso.fr/billetterie/",
+      "partner": {
+        "tier": "jeu-concours",
+        "offer": {
+          "title": "Offre de démonstration",
+          "detail": "Avantage simulé, à confirmer avec le festival.",
+          "url": "https://www.vieillescharrues.asso.fr/"
+        }
+      }
     },
     "stages": [
       {
@@ -285,7 +293,15 @@
         "Électro"
       ],
       "pageURL": "https://esprit-festivalier.fr/festival/les-eurockeennes-de-belfort/",
-      "ticketURL": "https://www.eurockeennes.fr/achat/"
+      "ticketURL": "https://www.eurockeennes.fr/achat/",
+      "partner": {
+        "tier": "mise-en-avant",
+        "offer": {
+          "title": "Offre de démonstration",
+          "detail": "Avantage simulé, à confirmer avec le festival.",
+          "url": "https://www.eurockeennes.fr/"
+        }
+      }
     },
     "stages": [
       {
@@ -438,7 +454,15 @@
         "Pop"
       ],
       "pageURL": "https://esprit-festivalier.fr/festival/francofolies/",
-      "ticketURL": "https://billetterie.francofolies.fr/"
+      "ticketURL": "https://billetterie.francofolies.fr/",
+      "partner": {
+        "tier": "reseaux",
+        "offer": {
+          "title": "Offre de démonstration",
+          "detail": "Avantage simulé, à confirmer avec le festival.",
+          "url": "https://www.francofolies.fr/"
+        }
+      }
     },
     "stages": [
       {

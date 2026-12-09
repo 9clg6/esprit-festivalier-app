@@ -51,6 +51,7 @@ struct FestivalDetailContent: View {
                 hero
                 VStack(alignment: .leading, spacing: 24) {
                     tiles
+                    if let offer = sheet.partner?.offer { offerRow(offer) }
                     if let text = sheet.invitationText, let card = invitation { invitationRow(text, card) }
                     if let whoGoes = sheet.whoGoes { whoGoesRow(whoGoes) }
                     if let invite {
@@ -59,9 +60,10 @@ struct FestivalDetailContent: View {
                             .foregroundStyle(EFTextColor.accentDark.color)
                             .frame(minHeight: 44)
                     }
-                    if let summary = detail.summary, !summary.isEmpty {
+                    if let summary = sheet.partner?.aboutText ?? detail.summary, !summary.isEmpty {
                         section("À propos") { Text(summary).font(.body).foregroundStyle(EFTextColor.ink.color) }
                     }
+                    if let photos = sheet.partner?.extraPhotos, !photos.isEmpty { extraPhotos(photos) }
                     if let count = sheet.artistCountText { lineup(count) }
                     if !sheet.dayCards.isEmpty { timetable }
                     getThere
@@ -89,6 +91,8 @@ struct FestivalDetailContent: View {
                 .padding(.bottom, 24)
             }
         }
+        // The partner sheet is the dark variant of the sheet.
+        .preferredColorScheme(sheet.partner == nil ? nil : .dark)
         .modifier(HeroScrollWatcher(threshold: heroHeight - 120, pastHero: $barIsVisible))
         .ignoresSafeArea(edges: .top)
         // The system bar (back, title, share, favourite) takes over once the hero is gone; up there the round
@@ -138,6 +142,21 @@ struct FestivalDetailContent: View {
     }
 
     private var heroText: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let partner = sheet.partner {
+                Text(partner.label)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8).padding(.vertical, 4)
+                    .background(.black.opacity(0.45), in: Capsule())
+                    .accessibilityIdentifier("festival.partner.label")
+            }
+            heroTitles
+        }
+        .padding(.horizontal, 16).padding(.bottom, 16)
+    }
+
+    private var heroTitles: some View {
         VStack(alignment: .leading, spacing: 4) {
             if !festival.genres.isEmpty {
                 Text(festival.genres.joined(separator: " · "))
@@ -160,7 +179,6 @@ struct FestivalDetailContent: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .padding(.horizontal, 16).padding(.bottom, 16)
     }
 
     // MARK: Lineup, timetable, route

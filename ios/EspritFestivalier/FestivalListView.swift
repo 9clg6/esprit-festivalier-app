@@ -208,6 +208,7 @@ struct FestivalListView: View {
             if model.upcoming.isEmpty {
                 noResult
             } else {
+                PartnerCards(festivals: model.partners, isDemo: environment.isDemo) { path.append(.festival($0)) }
                 ForEach(model.sections) { section in
                     SectionHeader(section.title).padding(.top, 20)
                     ForEach(section.festivals) { festival in

@@ -658,6 +658,19 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-093
 
+#### STORY-094 : Festivals partenaires (données simulées)
+
+**Epic :** EPIC-006 · **Priorité :** Should (maquettes « Cartes » et « Partenaire » validées par Clément le 2026-12-09) · **Points :** 3
+
+**Critères :**
+- [x] Un festival peut être partenaire : niveau (ids du site : `editorial`, `mise-en-avant`, `reseaux`, `jeu-concours`), offre courte facultative, photos en plus et « À propos » plus riche facultatifs. Seuls les niveaux payants comptent ; `editorial` = festival normal.
+- [x] Données simulées : Eurockéennes, Francofolies, Vieilles Charrues partenaires, légende « Données de démonstration » ; production sans partenaire par défaut.
+- [x] « À la une · Partenaires » sur l'écran Festivals : une carte par partenaire à venir, début le plus proche d'abord, libellé « Partenaire », toucher ouvre la fiche ; bloc masqué sans partenaire.
+- [x] Fiche partenaire (E5 sombre) : libellé « Partenaire », offre en une ligne simple qui ouvre le lien ; pas de dégradé, pas de bordure dorée.
+- [x] Fiche non partenaire identique à STORY-093.
+
+**Dépendances :** STORY-093
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -865,6 +878,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - STORY-084 Onglet Amis, bouton Profil (2)
 - STORY-085 Partager un festival (2)
 - STORY-093 Fiche festival : nouvelle mise en page (5)
+- STORY-094 Festivals partenaires, données simulées (3)
 
 **Note :** dates nominales. Clément a demandé le social le 2026-12-03 : la série commence tout de suite, en avance sur ce calendrier comme le reste du code. La version App Store (STORY-034) ne montre pas d'amis simulés (ADR-008, question 1).
 
@@ -905,10 +919,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-090 Radar : dernier mètre UWB (Could) | EPIC-008 | 5 | FR-049 |
 | STORY-091 Radar : faire sonner (Could) | EPIC-008 | 2 | FR-049 |
 | STORY-092 Radar : flèche par position (ADR-009) | EPIC-008 | 3 | FR-049 |
-| STORY-094 Festivals partenaires : carte « À la une » et fiche premium (données simulées) | EPIC-006 | à chiffrer | FR-019 |
 | STORY-095 Photos d'artistes (images du site, crédit Commons) | EPIC-005 | 3 | |
-
-**Pas prête (STORY-094) :** à cadrer avec Clément avant de la planifier. STORY-094 : pas de carte en dégradé ni de bordure dorée (règle du 2026-12-09), données simulées d'abord.
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 
