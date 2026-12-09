@@ -418,6 +418,11 @@ sprints:
         points: 3
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-096"
+        title: "Biographie des artistes"
+        points: 2
+        status: "completed"
+        assigned_to: null
 
 velocity:
   sprint_1: null

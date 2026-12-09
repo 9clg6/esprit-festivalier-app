@@ -98,11 +98,14 @@ public struct Artist: Sendable, Codable, Hashable, Identifiable {
     public let id: ID
     public let name: String
     public let photo: ArtistPhoto?
+    /// The site's bio (its own text), when it has one.
+    public let bio: String?
 
-    public init(id: ID, name: String, photo: ArtistPhoto? = nil) {
+    public init(id: ID, name: String, photo: ArtistPhoto? = nil, bio: String? = nil) {
         self.id = id
         self.name = name
         self.photo = photo
+        self.bio = bio
     }
 
     /// The site's `/artiste/<slug>/` slug is not the app's id: both sides are compared on the name with case,
