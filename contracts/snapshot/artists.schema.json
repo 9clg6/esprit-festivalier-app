@@ -11,7 +11,19 @@
       "id": { "$ref": "festival-detail.schema.json#/$defs/id" },
       "name": { "$ref": "festival-detail.schema.json#/$defs/text" },
       "mbid": { "type": "string", "format": "uuid", "description": "MusicBrainz artist id." },
-      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" }
+      "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" },
+      "photo": {
+        "description": "Artist photo with its credit (STORY-095).",
+        "type": "object",
+        "required": ["imageURL", "credit", "creditURL"],
+        "additionalProperties": false,
+        "properties": {
+          "imageURL": { "$ref": "festival-detail.schema.json#/$defs/url" },
+          "credit": { "$ref": "festival-detail.schema.json#/$defs/text" },
+          "creditURL": { "$ref": "festival-detail.schema.json#/$defs/url" }
+        }
+      },
+      "bio": { "$ref": "festival-detail.schema.json#/$defs/text", "description": "Editorial bio from the site (STORY-096)." }
     }
   }
 }

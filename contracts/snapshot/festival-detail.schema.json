@@ -18,6 +18,27 @@
     "text": { "type": "string", "minLength": 1 },
     "dateTime": { "type": "string", "format": "date-time" },
     "url": { "type": "string", "format": "uri" },
+    "partner": {
+      "description": "Partnership shown in the app (STORY-094). Tier ids come from the site; unknown ones read as editorial.",
+      "type": "object",
+      "required": ["tier"],
+      "additionalProperties": false,
+      "properties": {
+        "tier": { "type": "string", "examples": ["editorial", "mise-en-avant", "reseaux", "jeu-concours"] },
+        "offer": {
+          "type": "object",
+          "required": ["title", "detail"],
+          "additionalProperties": false,
+          "properties": {
+            "title": { "$ref": "#/$defs/text" },
+            "detail": { "$ref": "#/$defs/text" },
+            "url": { "$ref": "#/$defs/url" }
+          }
+        },
+        "extraPhotos": { "type": "array", "items": { "$ref": "#/$defs/url" } },
+        "about": { "$ref": "#/$defs/text" }
+      }
+    },
     "period": {
       "description": "Season from the open-data list, used when exact dates are unknown.",
       "enum": ["avant-saison", "saison", "apres-saison"]
@@ -71,6 +92,7 @@
         "name": { "$ref": "#/$defs/text" },
         "city": { "$ref": "#/$defs/text" },
         "region": { "$ref": "#/$defs/text" },
+        "partner": { "$ref": "#/$defs/partner" },
         "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
         "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
         "startDate": { "$ref": "#/$defs/dateTime" },
