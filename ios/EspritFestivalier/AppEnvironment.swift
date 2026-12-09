@@ -108,9 +108,12 @@ struct AppEnvironment: Sendable {
         festivals = OfflineFestivalSource(source: catalog, cache: offline)
         let favoritesStore = FavoritesStore(directory: directory)
         let picksStore = PicksStore(directory: directory)
+        // Like the reactions: `going.json` sits in the folder the account deletion erases.
+        let socialService = MockSocialService(directory: directory, auth: auth, festivals: catalog, now: { appNow() })
         notifications = NotificationsModel(
             directory: directory, picks: picksStore, favorites: favoritesStore, articles: articles,
-            scheduler: NotificationScheduler(festivals: festivals, artists: artists, offline: offline)
+            scheduler: NotificationScheduler(festivals: festivals, artists: artists, offline: offline),
+            socialNotifier: SocialNotifier(directory: directory, events: { try await socialService.events() })
         )
         favorites = FavoritesModel(
             store: favoritesStore, offline: offline, festivals: festivals, notifications: notifications
@@ -119,8 +122,6 @@ struct AppEnvironment: Sendable {
         // Demo counts only with the demo data; the account deletion erases both files with the folder.
         reactions = LocalReactionService(directory: directory, demoCounts: kind == .mock)
         reads = ReadCounter(directory: directory)
-        // Like the reactions: `going.json` sits in the folder the account deletion erases.
-        let socialService = MockSocialService(directory: directory, auth: auth, festivals: catalog, now: { appNow() })
         social = SocialModel(service: socialService, favorites: favorites, now: { appNow() })
         favorites.social = social
         self.socialService = socialService

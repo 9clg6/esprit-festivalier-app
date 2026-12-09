@@ -142,6 +142,7 @@ Lien d'ami (FR-040) : `espritfestivalier://ami/<code>` → onglet Amis, fiche de
 1. Inviter des amis (E21) : je coche un ou plusieurs amis → « Inviter ».
 2. L'ami reçoit « Léa t'invite : Hellfest » : notification, carte en haut de Mes festivals (E9), bandeau sur la fiche (E5).
 3. Il répond « J'y vais ! » → il paraît parmi les amis qui y vont ; je reçois « Karim y va aussi ».
+   Autres notifications du social (sans titre, le nom de l'app s'affiche) : « Léa t'a demandé en ami » (ouvre Amis), « Karim a accepté ta demande » (ouvre Amis). Festival inconnu : « Léa t'invite à un festival ». E12 : réglages « Invitations » et « Amis », activés par défaut.
 4. Ou « Pas cette fois » → la carte disparaît chez lui ; chez moi, rien ne change (« Invité »).
 
 ---

@@ -386,7 +386,7 @@ sprints:
       - story_id: "STORY-077"
         title: "Notifications du social (locales)"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-078"
         title: "Social : export, suppression, confidentialité"
