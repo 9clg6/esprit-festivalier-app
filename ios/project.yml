@@ -33,6 +33,7 @@ targets:
       path: EspritFestivalier/EspritFestivalier.entitlements
       properties:
         com.apple.developer.applesignin: [Default]
+        aps-environment: development
     dependencies:
       - package: EFKit
         product: EFDomain

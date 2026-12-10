@@ -1,13 +1,26 @@
+import EFData
 import EFDesign
 import SwiftUI
 import UIKit
 
+/// Receives the APNs token and sends it to the Worker (STORY-009); a failure is ignored, the next launch retries.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    @MainActor static var registrar: HTTPDeviceRegistrar?
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+        guard let registrar = Self.registrar else { return }
+        Task { try? await registrar.register(token) }
+    }
+}
+
 @main
 struct EspritFestivalierApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
     private let environment = AppEnvironment()
 
     init() {
         EFFonts.register()
+        AppDelegate.registrar = environment.deviceRegistrar
         environment.notifications.install()
         Self.styleTabBar()
         // Large titles in Chivo, like the design system's titles.

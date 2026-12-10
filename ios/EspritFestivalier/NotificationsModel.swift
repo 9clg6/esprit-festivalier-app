@@ -3,6 +3,7 @@ import EFData
 import EFDomain
 import Foundation
 import Observation
+import UIKit
 import UserNotifications
 
 /// Every local notification, no server (STORY-020, 024, 025, 027): the permission, the Profil
@@ -70,6 +71,7 @@ final class NotificationsModel {
         let handler = NotificationTapHandler(model: self)
         tapHandler = handler
         UNUserNotificationCenter.current().delegate = handler
+        Task { await registerForPush() }
         BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshIdentifier, using: .main) { [self] task in
             MainActor.assumeIsolated {
                 scheduleRefresh()
@@ -145,6 +147,14 @@ final class NotificationsModel {
     func requestAuthorization() async {
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         reschedule()
+        await registerForPush()
+    }
+
+    /// Asks APNs for a token (once allowed); `AppDelegate` sends it. Only with real data.
+    func registerForPush() async {
+        guard AppDelegate.registrar != nil else { return }
+        let status = await Self.status()
+        if status == .authorized || status == .provisional { UIApplication.shared.registerForRemoteNotifications() }
     }
 
     /// Debug builds only: `-notificationStatus notDetermined|denied|authorized` fakes the iOS status (UI tests).
