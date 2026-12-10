@@ -9,30 +9,30 @@ import XCTest
 /// Launch arguments: `-hasSeenWelcome YES` skips E15, `-initialTab festivals` opens the tab.
 @MainActor
 final class FestivalsMapFlowTests: XCTestCase {
-    private var app: XCUIApplication!
+    var app: XCUIApplication!
 
     // No setUp override: an isolated override of the nonisolated XCTestCase.setUp needs an isolation crossing
     // that Swift 6.1 rejects. Each test starts with this main-actor helper instead.
-    private func launchApp() {
+    func launchApp(extra: [String] = []) {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", "festivals"]
+        app.launchArguments = ["-resetDemoState", "YES", "-hasSeenWelcome", "YES", "-initialTab", "festivals"] + extra
         app.launch()
     }
 
-    private var header: XCUIElement {
+    var header: XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Carte des festivals, '")).firstMatch
     }
 
-    private var carteBar: XCUIElement { app.navigationBars["Carte"] }
+    var carteBar: XCUIElement { app.navigationBars["Carte"] }
 
-    private func waitUntil(_ element: XCUIElement, _ format: String, timeout: TimeInterval = uiWait) {
+    func waitUntil(_ element: XCUIElement, _ format: String, timeout: TimeInterval = uiWait) {
         let met = XCTNSPredicateExpectation(predicate: NSPredicate(format: format), object: element)
         XCTAssertEqual(XCTWaiter().wait(for: [met], timeout: timeout), .completed, "\(element) never met \(format)")
     }
 
     /// The map settles for a moment after it opens; a tap on a moving pin misses.
-    private func waitUntilStill(_ element: XCUIElement) {
+    func waitUntilStill(_ element: XCUIElement) {
         let last = LastFrame(element.frame)
         // XCTest evaluates the predicate on the main thread; the check below makes that a runtime guarantee.
         let still = NSPredicate { _, _ in
@@ -45,7 +45,7 @@ final class FestivalsMapFlowTests: XCTestCase {
         XCTAssertEqual(XCTWaiter().wait(for: [done], timeout: uiWait), .completed, "pin never stopped moving")
     }
 
-    private func openFullMap() {
+    func openFullMap() {
         XCTAssertTrue(header.waitForExistence(timeout: uiWait), "map header reachable as a button")
         // CI log (run 47369332211): in the failing runs XCTest had to "scroll element to visible" and computed hit
         // point {-1, -1} (header not yet on screen, list still laying out), so the tap landed nowhere. Tap a header
@@ -182,5 +182,37 @@ final class FestivalsMapFlowTests: XCTestCase {
         waitUntil(filters, "isHittable == true", timeout: uiWait)
         filters.tap()
         XCTAssertTrue(app.navigationBars["Filtres"].waitForExistence(timeout: uiWait), "filter sheet over the map")
+    }
+}
+
+// TestFlight feedback 2026-12-10, round 2.
+// Assumed by these specs (the worker adds them):
+// - the button « Recentrer sur ma position » (label unchanged) is always on the full map;
+// - launch argument `-colocatedFestivals YES` (debug builds) adds two upcoming festivals at identical coordinates,
+//   far from the five bundled ones, so that they form their own cluster;
+// - the cluster tap opens a sheet whose navigation bar is titled « Festivals ici » and lists name + dates per row.
+extension FestivalsMapFlowTests {
+    func testTheCenterOnMeButtonIsOnTheFullMapBeforeLocationIsKnown() {
+        launchApp()
+        openFullMap()
+        XCTAssertTrue(app.buttons["Recentrer sur ma position"].waitForExistence(timeout: uiWait),
+                      "centre button visible although location is not authorized")
+    }
+
+    func testTappingTheClusterOfCoLocatedFestivalsOpensTheirList() {
+        launchApp(extra: ["-colocatedFestivals", "YES"])
+        openFullMap()
+        let cluster = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH '2 festivals' AND label CONTAINS 'touche pour zoomer'")).firstMatch
+        XCTAssertTrue(cluster.waitForExistence(timeout: uiWait), "cluster of the two co-located festivals")
+        waitUntilStill(cluster)
+        cluster.tap()
+        XCTAssertTrue(app.navigationBars["Festivals ici"].waitForExistence(timeout: uiWait),
+                      "list sheet instead of a zoom")
+        // A SwiftUI sheet is not an XCUIElementTypeSheet: look for the rows from the app.
+        for name in ["Ajaccio Sound", "Ajaccio Jazz"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: uiWait), "tappable row for \(name)")
+        }
     }
 }

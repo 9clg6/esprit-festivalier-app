@@ -9,6 +9,8 @@ struct FestivalMapView: UIViewRepresentable {
     let festivals: [Festival]
     let favoriteIDs: Set<Festival.ID>
     @Binding var selection: Festival.ID?
+    /// Set to the member festivals when a cluster of festivals at one place is touched.
+    @Binding var clusterList: [Festival.ID]
     let userCoordinate: Coordinate?
     /// Incremented by the "recentrer sur moi" button.
     let recenter: Int
@@ -84,6 +86,7 @@ struct FestivalMapView: UIViewRepresentable {
         var lastRecenter: Int
         private var shown: [Festival.ID] = []
         private var favorites: Set<Festival.ID> = []
+        private var hasFitted = false
 
         init(_ parent: FestivalMapView) {
             self.parent = parent
@@ -99,6 +102,9 @@ struct FestivalMapView: UIViewRepresentable {
             let pins = festivals.map(Pin.init)
             map.addAnnotations(pins)
             guard !pins.isEmpty else { return }
+            // Arriving with a known position, the map is centred on it (recenter), not on all pins.
+            defer { hasFitted = true }
+            guard hasFitted || parent.userCoordinate == nil else { return }
             let rect = pins.reduce(MKMapRect.null) {
                 $0.union(MKMapRect(origin: MKMapPoint($1.coordinate), size: MKMapSize(width: 0, height: 0)))
             }
@@ -155,7 +161,14 @@ struct FestivalMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
             if let cluster = view.annotation as? MKClusterAnnotation {
                 mapView.deselectAnnotation(cluster, animated: false)
-                mapView.showAnnotations(cluster.memberAnnotations, animated: true)
+                let pins = cluster.memberAnnotations.compactMap { $0 as? Pin }
+                let coordinates = pins.map {
+                    Coordinate(latitude: $0.coordinate.latitude, longitude: $0.coordinate.longitude)
+                }
+                switch FestivalCluster.tap(for: coordinates) {
+                case .list: parent.clusterList = pins.map(\.festival.id)
+                case .zoom: mapView.showAnnotations(cluster.memberAnnotations, animated: true)
+                }
             } else if let pin = view.annotation as? Pin {
                 parent.selection = pin.festival.id
             }

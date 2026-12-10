@@ -90,12 +90,24 @@ struct AppEnvironment: Sendable {
                 directory.appending(path: "Offline/Articles")))
     }
 
+    /// Debug builds only: `-colocatedFestivals YES` serves two upcoming festivals at one place instead of the demo
+    /// ones (UI tests of the cluster list).
+    private static func colocatedFestivals(_ source: any FestivalSource) -> any FestivalSource {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "colocatedFestivals") {
+            return ColocatedFestivals()
+        }
+        #endif
+        return source
+    }
+
     /// Snapshot reads the nightly snapshot and refreshes it once at launch (offline or failing, the copy on the
     /// device stays); mock and backoffice (not built yet) serve the demo.
     private static func catalog(_ kind: DataSourceKind) -> CatalogSources {
         guard kind == .snapshot else {
             return CatalogSources(
-                festivals: MockFestivalSource(), lineups: MockLineupSource(), artists: MockArtistSource())
+                festivals: colocatedFestivals(MockFestivalSource()), lineups: MockLineupSource(),
+                artists: MockArtistSource())
         }
         let store = snapshotStore()
         Task { _ = try? await store.refresh() }
@@ -277,3 +289,25 @@ struct LineupData {
     let lineups: [Lineup]
     let artists: [Artist]
 }
+
+#if DEBUG
+/// Only two festivals, in Ajaccio, on the same coordinates. The demo ones are left out: at the zoom of the whole map
+/// they would form clusters of their own, and a test could not tell which cluster it touches.
+private struct ColocatedFestivals: FestivalSource {
+    private static let extra: [Festival] = ["Ajaccio Sound", "Ajaccio Jazz"].enumerated().map { index, name in
+        Festival(
+            id: "colocated-\(index)", name: name, city: "Ajaccio", latitude: 41.9192, longitude: 8.7386,
+            startDate: Date(timeIntervalSince1970: 1_812_000_000 + Double(index) * 86_400),
+            endDate: Date(timeIntervalSince1970: 1_812_086_400 + Double(index) * 86_400))
+    }
+
+    func festivals(updatedSince: Date?) async throws -> [Festival] {
+        Self.extra
+    }
+
+    func festival(id: Festival.ID) async throws -> FestivalDetail {
+        guard let festival = Self.extra.first(where: { $0.id == id }) else { throw SourceError.festivalNotFound(id) }
+        return FestivalDetail(festival: festival, stages: [], performances: [])
+    }
+}
+#endif
