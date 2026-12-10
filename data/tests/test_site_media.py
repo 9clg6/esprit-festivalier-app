@@ -454,3 +454,64 @@ def test_the_nightly_runs_the_site_media_step_after_musicbrainz_and_before_publi
 
     assert at("musicbrainz") < at("site_media") < at("publish")
     assert "--snapshot" in lines[at("site_media")] and '"$OUT"' in lines[at("site_media")]
+
+
+# --- cache saved while the run goes ----------------------------------------------
+
+def test_an_interrupted_run_keeps_in_the_cache_the_pages_fetched_before(snap, site, tmp_path, monkeypatch):
+    pages = []
+
+    def fetch(url):
+        if url.endswith("sitemap.xml"):
+            return PAGES[url]
+        pages.append(url)
+        if len(pages) == 3:
+            raise KeyboardInterrupt
+        return PAGES[url]
+
+    monkeypatch.setattr(sm, "fetch", fetch)
+    cache = tmp_path / "cache" / "site-media.json"
+    with pytest.raises(KeyboardInterrupt):
+        sm.main(["--snapshot", str(snap), "--cache", str(cache)])
+    assert set(read(cache)) == set(pages[:2])
+
+
+def test_the_cache_is_written_to_disk_every_50_fetched_pages_not_only_at_the_end(snap, site, tmp_path, monkeypatch):
+    n = 120
+    slugs = [f"artiste-{i:03d}" for i in range(n)]
+    sitemap = ('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+               + "".join(f"<url><loc>{SITE}/artiste/{s}/</loc></url>" for s in slugs) + "</urlset>")
+    write(v1_of(snap) / "artists.json", [{"id": s, "name": s.replace("-", " ")} for s in slugs])
+    cache = tmp_path / "cache" / "site-media.json"
+    on_disk, fetched = [], []
+
+    def fetch(url):
+        if url.endswith("sitemap.xml"):
+            return sitemap
+        on_disk.append(len(read(cache)) if cache.exists() else 0)  # what a kill right now would keep
+        fetched.append(url)
+        return page("artist-1000-rabbits")
+
+    monkeypatch.setattr(sm, "fetch", fetch)
+    assert sm.main(["--snapshot", str(snap), "--cache", str(cache)]) == 0
+    assert len(fetched) == n
+    assert on_disk[50] >= 50  # before the 51st page, the first 50 were already on disk
+    assert on_disk[100] >= 100
+    assert len(read(cache)) == n
+
+
+def test_an_image_the_index_and_the_detail_disagree_on_is_left_alone_when_the_site_offers_another(snap, site, tmp_path, capsys):
+    v1 = v1_of(snap)
+    index = read(v1 / "festivals.json")
+    for e in index:
+        if e["id"] == "bobital":
+            e["imageURL"] = "https://index.example/a.jpg"
+    write(v1 / "festivals.json", index)
+    d = read(v1 / "festivals" / "bobital.json")
+    d["festival"]["imageURL"] = "https://detail.example/b.jpg"
+    write(v1 / "festivals" / "bobital.json", d)
+
+    run_main(snap, tmp_path, capsys)
+
+    assert {e["id"]: e for e in read(v1 / "festivals.json")}["bobital"]["imageURL"] == "https://index.example/a.jpg"
+    assert read(v1 / "festivals" / "bobital.json")["festival"]["imageURL"] == "https://detail.example/b.jpg"
