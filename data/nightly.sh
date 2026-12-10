@@ -1,7 +1,7 @@
 #!/bin/bash
-# Nightly snapshot: build, lineup robot, MusicBrainz ids, then publish locally.
-# R2 upload is added when the Cloudflare account exists (ADR-010).
+# Nightly snapshot: build, lineup robot, MusicBrainz ids, publish locally, then upload the changes to R2 (ADR-010).
 set -euo pipefail
+export PATH="/opt/homebrew/bin:$PATH"  # launchd has a minimal PATH; npx/node live here
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 LOG="$HOME/Library/Logs/esprit-festivalier-nightly.log"
 mkdir -p "$(dirname "$LOG")"
@@ -14,4 +14,5 @@ PY="$ROOT/data/.venv/bin/python"
 "$PY" "$ROOT/data/lineup_robot.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/musicbrainz.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/publish.py" --src "$OUT" --dest "${DEST:-$HOME/esprit-festivalier/snapshot}"
+"$PY" "$ROOT/data/upload_r2.py" --src "${DEST:-$HOME/esprit-festivalier/snapshot}"
 echo "nightly done"
