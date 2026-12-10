@@ -1,12 +1,12 @@
 # Confidentialité : brouillon (STORY-032)
 
-Brouillon du 2026-12-10, à faire relire avant publication sur esprit-festivalier.fr. Les passages `[À COMPLÉTER]` attendent une information que le code ne donne pas.
+Brouillon du 2026-12-10, à faire relire avant publication sur esprit-festivalier.fr. L'identité, le contact et les sous-traitants viennent des mentions légales du site (mise à jour du 17 octobre 2026). Le reste suit l'usage courant (CNIL), marqué « usage courant ».
 
 ## 1. Politique de confidentialité (texte pour le site)
 
 ### Qui est responsable
 
-`[À COMPLÉTER : nom de la structure, adresse, e-mail de contact pour la vie privée]`
+Esprit Festivalier, association loi 1901 (n° W291014235, SIREN 879 260 602), 7 impasse de Kermeur, 29490 Guipavas. Contact, y compris pour tes données : contact@esprit-festivalier.fr.
 
 ### Ce que l'app garde sur ton téléphone seulement
 
@@ -34,21 +34,22 @@ Nous comptons, sans aucun identifiant d'utilisateur ni d'appareil, les vues de f
 
 ### Où vont les données
 
-Les données du compte sont hébergées par `[À COMPLÉTER : Cloudflare (D1, R2, Workers), région]`. Les e-mails de code partent par `[À COMPLÉTER : Resend]`.
+Les données du compte sont hébergées par Cloudflare (Workers, D1, R2), dans l'Union européenne quand le service le permet. Les e-mails de code partent par Resend. Les notifications passent par Apple (APNs). La boîte de l'association est chez Google (Google Workspace).
 
 ### Combien de temps
 
-- Compte : jusqu'à sa suppression. `[À COMPLÉTER : délai d'effacement des sauvegardes]`
+- Compte : jusqu'à sa suppression ; effacé des sauvegardes sous 30 jours (usage courant). Un compte inactif pendant 3 ans est supprimé, après un e-mail d'avertissement (usage courant, CNIL).
 - Sessions : 30 jours.
-- Mesure d'audience : `[À COMPLÉTER : durée de conservation des agrégats]`
+- Mesure d'audience : les événements n'ont aucun identifiant ; les totaux par jour sont gardés 25 mois (usage courant, CNIL).
+- Messages envoyés à l'association : le temps de te répondre (comme sur le site).
 
 ### Tes droits
 
-Depuis Profil, tu peux exporter tes données (fichier JSON) et supprimer ton compte, avec toutes ses données. Pour tout autre droit (rectification, opposition, réclamation), écris à `[À COMPLÉTER : e-mail]`. Tu peux aussi saisir la CNIL.
+Depuis Profil, tu peux exporter tes données (fichier JSON) et supprimer ton compte, avec toutes ses données. Pour tout autre droit (accès, rectification, opposition, limitation), écris à contact@esprit-festivalier.fr ; réponse sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).
 
 ### Âge minimum
 
-`[À COMPLÉTER : décision sur la case « J'ai 15 ans ou plus » (architecture, point 4)]`
+Il faut avoir 15 ans ou plus pour créer un compte (âge du consentement numérique en France). La création du profil demande de le confirmer, sans date de naissance. Sans compte, l'app s'utilise à tout âge.
 
 ## 2. Infos de confidentialité pour App Store Connect
 
@@ -73,7 +74,14 @@ Non déclarées :
 - Export JSON et suppression du compte depuis Profil (mock jusqu'à STORY-021).
 - Textes d'autorisation de la position et des contacts (`ios/project.yml`).
 
-## 4. À mettre à jour quand le serveur arrive
+## 4. Écarts à trancher
+
+- **Hébergeur.** Le site est chez Microsoft Azure (France Centre) ; l'architecture de l'app prévoit Cloudflare. Si le serveur de l'app passe chez Azure, changer la section « Où vont les données ».
+- **E-mails.** Le site envoie par Azure Communication Services ; STORY-021 prévoit Resend.
+- **Case « 15 ans ou plus ».** Pas encore dans l'app : à ajouter à la création du profil (E22).
+- **Politique sur le site.** Le site n'a pas de page de politique de confidentialité (`/politique-de-confidentialite/` donne 404) ; celle-ci peut y être publiée et liée depuis le pied de page.
+
+## 5. À mettre à jour quand le serveur arrive
 
 - Manifeste et infos App Store, si une donnée nouvelle part vers le serveur.
 - Hébergeur, durées et sous-traitants réels (section 1).
