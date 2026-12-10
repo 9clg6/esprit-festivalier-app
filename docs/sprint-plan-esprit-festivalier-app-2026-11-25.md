@@ -124,9 +124,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] `Snapshot…Source` lit R2 ; `CachedFestivalSource` affiche le cache puis met à jour.
-- [ ] Seuls les fichiers changés dans le manifeste sont téléchargés.
-- [ ] Le même jeu de tests passe sur la source mock et la source instantané (NFR-008).
+- [x] `Snapshot…Source` lit R2 ; le cache local répond d'abord, une mise à jour part au lancement (`SnapshotStore`).
+- [x] Seuls les fichiers changés dans le manifeste sont téléchargés ; la fiche d'un festival l'est à son ouverture (premier lancement : 2,35 s).
+- [x] Le même jeu de tests passe sur la source mock et la source instantané (NFR-008).
 
 **Dépendances :** STORY-003, STORY-006
 
