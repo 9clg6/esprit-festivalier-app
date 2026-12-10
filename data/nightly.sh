@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nightly snapshot: build, lineup robot, MusicBrainz ids, publish locally, then upload the changes to R2 (ADR-010).
+# Nightly snapshot: build, lineup robot, MusicBrainz ids, site media, publish locally, then upload the changes to R2 (ADR-010).
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$PATH"  # launchd has a minimal PATH; npx/node live here
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,6 +13,7 @@ PY="$ROOT/data/.venv/bin/python"
 "$PY" "$ROOT/data/build_snapshot.py" --out "$OUT"
 "$PY" "$ROOT/data/lineup_robot.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/musicbrainz.py" --snapshot "$OUT"
+"$PY" "$ROOT/data/site_media.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/publish.py" --src "$OUT" --dest "${DEST:-$HOME/esprit-festivalier/snapshot}"
 "$PY" "$ROOT/data/upload_r2.py" --src "${DEST:-$HOME/esprit-festivalier/snapshot}"
 echo "nightly done"
