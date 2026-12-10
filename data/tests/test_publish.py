@@ -117,4 +117,7 @@ def test_main_publishes_and_prints_the_number_of_files(tmp_path, capsys):
     src = make(tmp_path / "src", SNAP)
     publish.main(["--src", str(src), "--dest", str(tmp_path / "dest")])
     assert (tmp_path / "dest" / "v1" / "manifest.json").exists()
-    assert "3" in capsys.readouterr().out
+    # 3 data files + manifest.json itself
+    out = capsys.readouterr().out
+    assert out.startswith("published 4 files to ")
+    assert str(tmp_path / "dest") in out
