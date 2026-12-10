@@ -48,11 +48,17 @@ actor FakeSnapshotServer {
         return data
     }
 
-    var manifestFiles: [(path: String, sha256: String, bytes: Int)] { Self.entries(of: files) }
+    var manifestFiles: [ManifestEntry] { Self.entries(of: files) }
 
-    private static func entries(of files: [String: Data]) -> [(path: String, sha256: String, bytes: Int)] {
+    struct ManifestEntry {
+        let path: String
+        let sha256: String
+        let bytes: Int
+    }
+
+    private static func entries(of files: [String: Data]) -> [ManifestEntry] {
         files.filter { $0.key != "v1/manifest.json" }.sorted { $0.key < $1.key }
-            .map { ($0.key, sha256Hex($0.value), $0.value.count) }
+            .map { ManifestEntry(path: $0.key, sha256: sha256Hex($0.value), bytes: $0.value.count) }
     }
 
     func clearRequests() { requests = [] }
@@ -61,7 +67,7 @@ actor FakeSnapshotServer {
     func replace(_ path: String, with data: Data) { files[path] = data; publish() }
 
     func replace(_ path: String, _ old: String, with new: String) {
-        let text = String(decoding: files[path] ?? Data(), as: UTF8.self)
+        let text = String(bytes: files[path, default: Data()], encoding: .utf8) ?? ""
         precondition(text.contains(old), "\(old) is not in \(path)")
         replace(path, with: Data(text.replacingOccurrences(of: old, with: new).utf8))
     }

@@ -71,7 +71,7 @@ private let manifestPath = "v1/manifest.json"
         let sandbox = try SnapshotSandbox()
         let store = try await sandbox.filledStore()
         // Both files change; the first one is served right, the second one is corrupted.
-        await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Francofolies\"", with: "\"name\": \"Franco 2027\"")
+        await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Les Francofolies de La Rochelle\"", with: "\"name\": \"Les Francofolies 2027\"")
         await sandbox.server.replace("v1/lineups.json", "hellfest", with: "hellfest")
         await sandbox.server.replace("v1/artists.json", "\"name\": \"Bring Me the Horizon\"", with: "\"name\": \"BMTH\"")
         await sandbox.server.serveWrongBytes(for: "v1/artists.json")
@@ -80,7 +80,7 @@ private let manifestPath = "v1/manifest.json"
 
         // The copy on the phone is still the previous snapshot, the valid file included.
         let source = SnapshotFestivalSource(store: sandbox.store(fetch: noSnapshotNetwork))
-        #expect(try await source.festival(id: "francofolies").festival.name == "Francofolies")
+        #expect(try await source.festival(id: "francofolies").festival.name == "Les Francofolies de La Rochelle")
         let artists = try await SnapshotArtistSource(store: sandbox.store(fetch: noSnapshotNetwork)).artists(ids: ["bring-me-the-horizon"])
         #expect(artists.first?.name == "Bring Me the Horizon")
     }
