@@ -40,6 +40,7 @@ import EFData
 
     @Test func aSessionFileWrittenBeforeStillLoads() async throws {
         let directory = temporaryDirectory()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let old = #"{"userId":"apple-1","provider":"apple","createdAt":"2026-11-25T09:30:00Z"}"#
         try Data(old.utf8).write(to: directory.appending(path: "session.json"))
         let session = await MockAuthService(directory: directory).session
