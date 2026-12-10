@@ -191,7 +191,7 @@ Les maquettes sont dessinées pour un iPhone de 390 pt de large. Marges latéral
 ```
 ┌───────────────────────────────┐
 │ Festivals                     │  grand titre (Chivo)
-│ [🔍 Rechercher un festival  ] │
+│ [🔍 Rechercher              ] │  un mot : l'audit coupe plus long
 │ [Filtres · 2] [Ce week-end]   │  pastilles rapides
 │ [Autour de moi] [Électro] …   │
 │ ┌───────────────────────────┐ │

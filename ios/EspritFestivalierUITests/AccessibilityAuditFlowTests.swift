@@ -25,12 +25,16 @@ final class AccessibilityAuditFlowTests: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    private func audit(ax3: Bool) throws {
+    private func audit(ax3: Bool, onMap: Bool = false) throws {
         let types: XCUIAccessibilityAuditType = ax3 ? [.textClipped, .dynamicType] : .all
         try app.performAccessibilityAudit(for: types) { issue in
             // Keeps the element in the log so the fix list names it; returning false still fails the test.
             let who = issue.element.map { "\($0.elementType.rawValue) '\($0.label)' \($0.identifier)" } ?? "no element"
             NSLog("A11Y-ISSUE [\(issue.auditType.rawValue)] \(issue.compactDescription) | \(who)")
+            // MapKit owns its legal link (81x11 pt, no public API to resize it).
+            if onMap, issue.auditType == .hitRegion, issue.element?.label == "Mentions légales" { return true }
+            // MapKit owns its baked-in place labels: « Potentially inaccessible text », no element.
+            if onMap, issue.auditType == .elementDetection, issue.element == nil { return true }
             return false
         }
     }
@@ -77,13 +81,13 @@ final class AccessibilityAuditFlowTests: XCTestCase {
     func testFestivalsMapPassesTheAudit() throws {
         launchApp(tab: "festivals", ax3: false)
         openFullMap()
-        try audit(ax3: false)
+        try audit(ax3: false, onMap: true)
     }
 
     func testFestivalsMapHasNoClippedTextAtAX3() throws {
         launchApp(tab: "festivals", ax3: true)
         openFullMap()
-        try audit(ax3: true)
+        try audit(ax3: true, onMap: true)
     }
 
     func testFestivalSheetPassesTheAudit() throws {

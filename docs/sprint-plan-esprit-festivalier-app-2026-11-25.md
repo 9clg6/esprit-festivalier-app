@@ -759,8 +759,8 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Priorité :** Must · **Points :** 3
 
 **Critères :**
-- [ ] `performAccessibilityAudit()` sans erreur sur E2, E5, E6, E9.
-- [ ] Taille AX3 sans texte coupé ; « Réduire les animations » respecté.
+- [x] `performAccessibilityAudit()` sans erreur sur E2, E5, E6, E9.
+- [x] Taille AX3 sans texte coupé ; « Réduire les animations » respecté.
 
 #### STORY-032 : Confidentialité
 

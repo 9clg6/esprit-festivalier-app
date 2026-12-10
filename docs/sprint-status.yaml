@@ -250,7 +250,7 @@ sprints:
       - story_id: "STORY-031"
         title: "Accessibilité et finitions"
         points: 3
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-032"
         title: "Confidentialité"
