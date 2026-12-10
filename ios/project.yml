@@ -18,6 +18,7 @@ targets:
       path: EspritFestivalier/Info.plist
       properties:
         EF_DATA_SOURCE: $(EF_DATA_SOURCE)
+        EF_API_URL: https://esprit-festivalier-api-staging.yellowstone-apps.workers.dev
         EF_SNAPSHOT_URL: https://pub-a693466d3bbb4b3e9067eb61bfceeb88.r2.dev
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [fr]

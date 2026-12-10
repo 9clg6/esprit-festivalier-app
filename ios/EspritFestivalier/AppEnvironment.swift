@@ -148,7 +148,7 @@ struct AppEnvironment: Sendable {
             scheduler: NotificationScheduler(festivals: festivals, artists: artists, offline: offline),
             socialNotifier: SocialNotifier(directory: directory, events: { try await socialService.events() })
         )
-        let (reads, audience) = Self.audienceMeter(directory)
+        let (reads, audience) = Self.audienceMeter(directory, kind: kind)
         self.audience = audience
         favorites = FavoritesModel(
             store: favoritesStore, offline: offline, festivals: festivals, notifications: notifications,
@@ -179,9 +179,17 @@ struct AppEnvironment: Sendable {
     }
 
     /// The article reads and the meter that sends them with the festival events (STORY-030).
-    private static func audienceMeter(_ directory: URL) -> (ReadCounter, AudienceMeter) {
+    /// Only real data (`.snapshot`) reaches the server: mock, demo and UI tests never do.
+    private static func audienceMeter(_ directory: URL, kind: DataSourceKind) -> (ReadCounter, AudienceMeter) {
         let reads = ReadCounter(directory: directory)
-        return (reads, AudienceMeter(directory: directory, reads: reads, sender: UnconfiguredAudienceSender()))
+        let api = (Bundle.main.object(forInfoDictionaryKey: "EF_API_URL") as? String).flatMap { URL(string: $0) }
+        let sender: any AudienceSender
+        if kind == .snapshot, let api, api.scheme != nil {
+            sender = HTTPAudienceSender(endpoint: api, post: { try await URLSession.shared.data(for: $0) })
+        } else {
+            sender = UnconfiguredAudienceSender()
+        }
+        return (reads, AudienceMeter(directory: directory, reads: reads, sender: sender))
     }
 
     /// A copy of public data: it can be downloaded again, so it stays out of iCloud backups.
