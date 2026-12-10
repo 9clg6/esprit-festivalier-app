@@ -175,16 +175,6 @@ def cap_long_ranges(details):
     return out
 
 
-def published(details, lineups, artists):
-    """Keeps festivals with a start date or a lineup, the lineups of kept ones, and the artists they list."""
-    with_lineup = {x["festivalId"] for x in lineups}
-    kept = [d for d in details if "startDate" in d["festival"] or d["festival"]["id"] in with_lineup]
-    ids = {d["festival"]["id"] for d in kept}
-    kept_lineups = [x for x in lineups if x["festivalId"] in ids]
-    listed = {a for x in kept_lineups for a in x["artistIds"]}
-    return kept, kept_lineups, [a for a in artists if a["id"] in listed]
-
-
 def clean_genres(genres):
     """Strips quotes and spaces, capitalises the first letter only, drops repeats."""
     cleaned = (g.strip().strip("\"'").strip() for g in genres)
@@ -208,8 +198,7 @@ def build(out_dir, csv_text, mocks_dir, updated_at, others=(), wikidata=()):
     mocks = json.loads((mocks_dir / "festivals.json").read_text(encoding="utf-8"))
     details = _enrich(merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks), wikidata)
     extra = {n: json.loads((mocks_dir / f"{n}.json").read_text(encoding="utf-8")) for n in ("lineups", "artists")}
-    details, extra["lineups"], extra["artists"] = published(cap_long_ranges(details), extra["lineups"], extra["artists"])
-    details = normalize_genres(details)
+    details = normalize_genres(cap_long_ranges(details))
     index = [index_entry(d) for d in details]
     v = validators()
     ids = [e["id"] for e in index]

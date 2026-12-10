@@ -1,6 +1,7 @@
 """STORY-006: writes the manifest and replaces the publication folder in one rename."""
 import argparse
 import hashlib
+import json
 import shutil
 import sys
 import tempfile
@@ -8,6 +9,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from build_snapshot import _errors, _write, validators
+
+
+def _read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def manifest(root, generated_at):
@@ -18,6 +23,22 @@ def manifest(root, generated_at):
     return {"schemaVersion": 1, "generatedAt": generated_at, "files": sorted(files, key=lambda f: f["path"])}
 
 
+def keep_published(v1):
+    """Keeps festivals with a start date or a lineup, the lineups of kept ones, and the artists they list."""
+    index, lineups, artists = (_read(v1 / f"{n}.json") for n in ("festivals", "lineups", "artists"))
+    with_lineup = {x["festivalId"] for x in lineups}
+    kept = [e for e in index if "startDate" in e or e["id"] in with_lineup]
+    ids = {e["id"] for e in kept}
+    for e in index:
+        if e["id"] not in ids:
+            (v1 / "festivals" / f"{e['id']}.json").unlink(missing_ok=True)
+    kept_lineups = [x for x in lineups if x["festivalId"] in ids]
+    listed = {a for x in kept_lineups for a in x["artistIds"]}
+    _write(v1 / "festivals.json", kept)
+    _write(v1 / "lineups.json", kept_lineups)
+    _write(v1 / "artists.json", [a for a in artists if a["id"] in listed])
+
+
 def publish(src, dest, generated_at):
     """Builds next to dest, then swaps; raises ValueError (dest untouched) if the manifest breaks the contract."""
     dest = Path(dest)
@@ -25,6 +46,7 @@ def publish(src, dest, generated_at):
     new = Path(tempfile.mkdtemp(prefix=f".{dest.name}-", dir=dest.parent))
     try:
         shutil.copytree(src, new, dirs_exist_ok=True)
+        keep_published(new / "v1")
         doc = manifest(new, generated_at)
         errors = _errors(validators(), "manifest", doc)
         if errors:
