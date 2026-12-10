@@ -718,6 +718,28 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-019, STORY-093
 
+#### STORY-100 : Se connecter avec Apple (bouton natif)
+
+**Epic :** EPIC-003 · **Priorité :** Should (validé par Clément le 2026-12-10) · **Points :** 3
+
+**Critères :**
+- [ ] Feuille de connexion (E13) : vrai bouton `SignInWithAppleButton` (AuthenticationServices), nom et e-mail demandés ; la capacité « Sign in with Apple » est dans les entitlements.
+- [ ] Le `AppleCredential` obtenu passe par `AuthService.signInWithApple` (mock tant que STORY-021 n'est pas là) ; annulation silencieuse, autre erreur = message de P6.
+- [ ] À l'ouverture, `getCredentialState` : identifiant révoqué → déconnexion locale.
+
+**Dépendances :** STORY-022 (STORY-021 pour la vérification du jeton sur le serveur)
+
+#### STORY-101 : « Écouter sur… » depuis la page artiste
+
+**Epic :** EPIC-002 · **Priorité :** Should (validé par Clément le 2026-12-10) · **Points :** 2
+
+**Critères :**
+- [ ] Page artiste (E8) : liens « Apple Music », « Spotify », « Deezer », sans API ni clé : URL de recherche sur le nom de l'artiste, encodée (ouvre l'app si elle est installée, sinon le site).
+- [ ] Construction des URL dans `EFDomain`, testée (accents, espaces, « & »).
+- [ ] Liens discrets (pas de gros bouton), cibles de 44 pt, libellés VoiceOver « Écouter <artiste> sur <service> ».
+
+**Dépendances :** STORY-017
+
 #### STORY-077 : Notifications du social (locales)
 
 **Epic :** EPIC-008 · **Priorité :** Must (FR-045) · **Points :** 3
@@ -969,6 +991,8 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 | STORY-095 Photos d'artistes (images du site, crédit Commons) | EPIC-005 | 3 | |
 | STORY-096 Biographie des artistes (texte du site, « Lire la suite ») | EPIC-005 | 2 | |
 | STORY-097 Timetable : nouvelle mise en page (maquette B) | EPIC-005 | 3 | |
+| STORY-100 Se connecter avec Apple (bouton natif) | EPIC-003 | 3 | |
+| STORY-101 « Écouter sur… » Apple Music, Spotify, Deezer (liens, sans API) | EPIC-002 | 2 | |
 
 **Après le serveur :** STORY-061 et STORY-079 à 083 supposent STORY-021 et STORY-023 en vrai (aujourd'hui, compte et synchronisation sont des mocks).
 

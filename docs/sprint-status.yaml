@@ -438,6 +438,16 @@ sprints:
         points: 3
         status: "completed"
         assigned_to: null
+      - story_id: "STORY-100"
+        title: "Se connecter avec Apple (bouton natif)"
+        points: 3
+        status: "not_started"
+        assigned_to: null
+      - story_id: "STORY-101"
+        title: "Écouter sur… (Apple Music, Spotify, Deezer)"
+        points: 2
+        status: "not_started"
+        assigned_to: null
 
 velocity:
   sprint_1: null
