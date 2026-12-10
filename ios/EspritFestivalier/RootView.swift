@@ -130,6 +130,7 @@ struct RootView: View {
                 // The next reminders take the places of those already shown (64 at most).
                 environment.notifications.reschedule()
                 Task { await environment.notifications.checkArticles() }
+                Task { try? await environment.audience.flush() }
             case .background:
                 environment.notifications.scheduleRefresh()
             default:

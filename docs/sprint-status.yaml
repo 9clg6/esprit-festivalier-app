@@ -231,7 +231,7 @@ sprints:
       - story_id: "STORY-030"
         title: "Mesure d'audience anonyme"
         points: 3
-        status: "not_started"
+        status: "in_progress"
         assigned_to: null
       - story_id: "STORY-053"
         title: "Lecteur HTML tolérant et modèle en blocs"

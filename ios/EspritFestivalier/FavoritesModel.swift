@@ -20,6 +20,8 @@ final class FavoritesModel: FavoriteSetting {
     var removalAsked: Festival.ID?
     /// Set by `AppEnvironment`; weak because the social model holds the favorites.
     weak var social: SocialModel?
+    /// Called with the festival each time the user adds it (audience measurement, STORY-030).
+    private let onAdded: ((Festival.ID) -> Void)?
     private let store: FavoritesStore
     private let offline: OfflineCache
     private let festivals: any FestivalSource
@@ -34,8 +36,10 @@ final class FavoritesModel: FavoriteSetting {
     private var hideError: Task<Void, Never>?
 
     init(
-        store: FavoritesStore, offline: OfflineCache, festivals: any FestivalSource, notifications: NotificationsModel
+        store: FavoritesStore, offline: OfflineCache, festivals: any FestivalSource, notifications: NotificationsModel,
+        onAdded: ((Festival.ID) -> Void)? = nil
     ) {
+        self.onAdded = onAdded
         self.store = store
         self.offline = offline
         self.festivals = festivals
@@ -96,6 +100,7 @@ final class FavoritesModel: FavoriteSetting {
     private func flip(_ id: Festival.ID) {
         let target = !contains(id)
         if target {
+            onAdded?(id)
             additions += 1
             notifications.offerPermission()
         }
