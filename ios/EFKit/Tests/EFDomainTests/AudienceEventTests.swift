@@ -10,6 +10,7 @@ import EFDomain
 //     enum Kind: String, Sendable, Codable, CaseIterable {   // raw values are the wire names
 //       case festivalView = "festival_view", favoriteAdd = "favorite_add", ticketClick = "ticket_click",
 //            discountUse = "discount_use", articleView = "article_view" }
+//     let type: Kind; let festivalId: Festival.ID?; let articleId: ArticleKey?; let day: String
 //     static func festival(_ kind: Kind, _ id: Festival.ID, day: String) -> AudienceEvent
 //     static func article(_ key: ArticleKey, day: String) -> AudienceEvent   // kind .articleView
 //     static func encodeBatch(_ events: [AudienceEvent]) throws -> Data     // {"events":[...]}
