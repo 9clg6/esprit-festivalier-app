@@ -145,7 +145,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Worker Hono avec D1, migrations, Vitest, déploiement `staging` depuis la CI.
+- [x] Worker Hono avec D1, migrations, Vitest, déploiement `staging` depuis la CI. (le déploiement attend le compte Cloudflare)
 - [ ] Essai : une notification envoyée à un iPhone depuis le Worker (HTTP/2, jeton ES256).
 - [ ] Décision notée dans l'architecture : APNs direct ou repli FCM.
 
