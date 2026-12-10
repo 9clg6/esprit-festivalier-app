@@ -19,6 +19,7 @@ struct ProfileView: View {
     @State private var confirmsDeletion = false
     @State private var accountError: String?
     @State private var safariURL: SafariItem?
+    @State private var measuresAudience = true
 
     var body: some View {
         NavigationStack {
@@ -51,6 +52,7 @@ struct ProfileView: View {
             .onChange(of: lead) { notificationsModel.reschedule() }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("OK") { dismiss() } } }
         }
+        .task { measuresAudience = await environment.audience.isEnabled }
         .task(id: scenePhase) {
             // Back from Réglages: the status may have changed.
             if scenePhase == .active { status = await NotificationsModel.status() }
@@ -160,10 +162,28 @@ struct ProfileView: View {
                 Text("Exporter mes données")
             }
             LabeledContent("Synchronisation", value: syncText)
+            // The switch alone is the control (label hidden): a tap on the row's text does not flip it.
+            HStack {
+                Text("Mesure d'audience anonyme").accessibilityHidden(true)
+                Spacer()
+                Toggle("Mesure d'audience anonyme", isOn: audienceBinding).labelsHidden()
+                    .accessibilityIdentifier("profile.audience.toggle")
+            }
+            Text("Anonyme, sans identifiant : elle aide la rédaction à savoir ce qui vous plaît.")
+                .font(.footnote)
+                .foregroundStyle(EFTextColor.muted.color)
+                .accessibilityIdentifier("profile.audience.caption")
             // Only with a profile: the screen of the friends says which state it is in.
             if environment.friends.screen == .list || environment.friends.screen == .noFriends {
                 FindabilityRows(model: environment.findability, isDemo: environment.isDemo)
             }
+        }
+    }
+
+    private var audienceBinding: Binding<Bool> {
+        Binding { measuresAudience } set: { isOn in
+            measuresAudience = isOn
+            Task { try? await environment.audience.setEnabled(isOn) }
         }
     }
 

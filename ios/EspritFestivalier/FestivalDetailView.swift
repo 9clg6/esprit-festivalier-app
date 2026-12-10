@@ -114,6 +114,9 @@ struct FestivalDetailView: View {
                     isFavorite: favorites.contains(id), toggleFavorite: { favorites.toggle(id) },
                     shareText: shareText(detail.festival),
                     toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } },
+                    track: { [audience = environment.audience, id] kind in
+                        Task { try? await audience.record(kind, festival: id, at: .now) }
+                    },
                     answer: { [invitations] card, accepts in
                         Task { if accepts { await invitations.accept(card) } else { await invitations.decline(card) } }
                     },
@@ -138,6 +141,9 @@ struct FestivalDetailView: View {
         }
         .task {
             await model.load()
+            if case .loaded = model.state {
+                try? await environment.audience.record(.festivalView, festival: id, at: .now)
+            }
             #if DEBUG
             // Debug builds only: `-openInvite YES` opens E21 on this festival (screenshots).
             if UserDefaults.standard.bool(forKey: "openInvite"), case .loaded(let detail, _) = model.state {

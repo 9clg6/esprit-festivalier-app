@@ -145,7 +145,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Worker Hono avec D1, migrations, Vitest, déploiement `staging` depuis la CI.
+- [x] Worker Hono avec D1, migrations, Vitest, déploiement `staging` depuis la CI. (le déploiement attend le compte Cloudflare)
 - [ ] Essai : une notification envoyée à un iPhone depuis le Worker (HTTP/2, jeton ES256).
 - [ ] Décision notée dans l'architecture : APNs direct ou repli FCM.
 
@@ -772,7 +772,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Critères :**
 - [ ] `POST /v1/events` vers Analytics Engine ; aucun identifiant d'utilisateur ni d'appareil.
-- [ ] Envoi par lots depuis l'app ; respect du consentement.
+- [x] Envoi par lots depuis l'app ; respect du consentement.
+
+*Note :* côté app seulement : l'envoi échoue (`UnconfiguredAudienceSender`) et les événements restent en file ; `POST /v1/events` reste pour STORY-009.
 
 **Dépendances :** STORY-009, STORY-016
 

@@ -2,7 +2,7 @@ import EFDomain
 import Foundation
 
 /// Article reads counted anonymously (FR-036, ADR-007): at most one per article per Paris day on this
-/// device, queued in `reads.json` until STORY-030 sends them (`POST /v1/events`). No user or device
+/// device, queued in `reads.json`, sent by the `AudienceMeter` (STORY-030). No user or device
 /// identifier, no time of day. The file keeps 30 Paris days and stays out of the device backup.
 /// Asking for consent is the caller's job (NFR-005).
 public actor ReadCounter {
@@ -88,7 +88,7 @@ public actor ReadCounter {
 
     private static let paris = TimeZone(identifier: "Europe/Paris") ?? .current
 
-    private static func parisDay(_ date: Date) -> String {
+    static func parisDay(_ date: Date) -> String {
         date.formatted(Date.ISO8601FormatStyle(timeZone: paris).year().month().day())
     }
 }

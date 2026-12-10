@@ -1,0 +1,16 @@
+name = "esprit-festivalier-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[env.staging]
+name = "esprit-festivalier-api-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "esprit-festivalier-staging"
+# TODO(cloudflare-account): replace with the id printed by `wrangler d1 create esprit-festivalier-staging`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[env.staging.analytics_engine_datasets]]
+binding = "EVENTS"

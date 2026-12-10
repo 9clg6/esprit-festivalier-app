@@ -37,6 +37,8 @@ struct FestivalDetailContent: View {
     let toggleFavorite: () -> Void
     let shareText: String
     let toggleGoing: () -> Void
+    /// An anonymous audience event of this festival (STORY-030).
+    let track: (AudienceEvent.Kind) -> Void
     /// « J'y vais » / « Non » of the invitation row.
     let answer: (InvitationCardContent, Bool) -> Void
     /// « Inviter des amis »: nil unless I go and have a profile.

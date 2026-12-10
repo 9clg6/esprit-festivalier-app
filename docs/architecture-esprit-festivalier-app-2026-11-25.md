@@ -264,6 +264,7 @@ public protocol ArtistSource: Sendable {
 **Responsabilités :**
 - Rappels de timetable en **notifications locales**. Limite iOS : 64 notifications locales en attente. On programme donc les 64 plus proches, et on complète à chaque ouverture de l'app.
 - Push : le Worker envoie à APNs (nouvel article par rubrique, programmation publiée, changement d'horaire d'un favori, J-7 et J-1, messages jour J).
+- APNs : l'émetteur existe (`api/src/apns.ts`, jeton ES256 via WebCrypto) et est testé en unitaire. L'essai sur un vrai iPhone (HTTP/2 depuis un Worker) reste à faire ; repli FCM s'il échoue. Décision à noter après l'essai.
 - « Festival autour de moi » (FR-017) : calcul **sur l'appareil**. L'app utilise la surveillance des changements importants de position et l'instantané déjà téléchargé, puis envoie une notification locale. La position n'est jamais envoyée au serveur.
 
 **FR couvertes :** FR-009, FR-010, FR-012, FR-017, FR-021.

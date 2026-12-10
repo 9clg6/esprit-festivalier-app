@@ -73,12 +73,12 @@ Non déclarées :
 - `ios/EspritFestivalier/PrivacyInfo.xcprivacy` : pas de pistage, UserDefaults (CA92.1).
 - Export JSON et suppression du compte depuis Profil (mock jusqu'à STORY-021).
 - Textes d'autorisation de la position et des contacts (`ios/project.yml`).
+- Case « J'ai 15 ans ou plus » à la création du profil (`ProfileFormModel.isOver15`, E22).
 
 ## 4. Écarts à trancher
 
 - **Hébergeur.** Le site est chez Microsoft Azure (France Centre) ; l'architecture de l'app prévoit Cloudflare. Si le serveur de l'app passe chez Azure, changer la section « Où vont les données ».
 - **E-mails.** Le site envoie par Azure Communication Services ; STORY-021 prévoit Resend.
-- **Case « 15 ans ou plus ».** Pas encore dans l'app : à ajouter à la création du profil (E22).
 - **Politique sur le site.** Le site n'a pas de page de politique de confidentialité (`/politique-de-confidentialite/` donne 404) ; celle-ci peut y être publiée et liée depuis le pied de page.
 
 ## 5. À mettre à jour quand le serveur arrive
