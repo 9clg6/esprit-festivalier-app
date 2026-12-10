@@ -13,6 +13,8 @@ struct FestivalListView: View {
     @State private var showFilters = Self.debugFlag("openFilters")
     @State private var selectedOnMap: Festival.ID?
     @State private var recenter = 0
+    /// The festivals of a touched cluster that sits on one place: shown as a list.
+    @State private var clusterList: [Festival.ID] = []
     /// Set by the home "Tout voir": the list opens on that period.
     @Binding private var requestedPeriod: FestivalFilter.Period?
     /// Set by a festival link (STORY-085): E5 is pushed on that festival.
@@ -152,7 +154,7 @@ struct FestivalListView: View {
         return Button { path.append(.map) } label: {
             FestivalMapView(
                 festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: .constant(nil),
-                userCoordinate: nil, recenter: 0
+                clusterList: .constant([]), userCoordinate: nil, recenter: 0
             )
             .allowsHitTesting(false)
             .frame(height: 180)
@@ -284,18 +286,17 @@ private extension FestivalListView {
         ZStack(alignment: .bottom) {
             FestivalMapView(
                 festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: $selectedOnMap,
+                clusterList: $clusterList,
                 userCoordinate: aroundMe.isAuthorized ? aroundMe.coordinate : nil, recenter: recenter
             )
             VStack(alignment: .trailing, spacing: 12) {
-                if aroundMe.isAuthorized, aroundMe.coordinate != nil {
-                    Button { recenter += 1 } label: {
-                        Image(systemName: "location.fill")
-                            .foregroundStyle(EFTextColor.onFill.color)
-                            .frame(width: 44, height: 44)
-                            .background(EFColorToken.accentFill.color, in: Circle())
-                    }
-                    .accessibilityLabel("Recentrer sur ma position")
+                Button { aroundMe.activate { _ in recenter += 1 } } label: {
+                    Image(systemName: "location.fill")
+                        .foregroundStyle(EFTextColor.onFill.color)
+                        .frame(width: 44, height: 44)
+                        .background(EFColorToken.accentFill.color, in: Circle())
                 }
+                .accessibilityLabel("Recentrer sur ma position")
                 if let festival = model.upcoming.first(where: { $0.id == selectedOnMap }) {
                     NavigationLink(value: Route.festival(festival.id)) { row(festival) }
                         .buttonStyle(.plain)
@@ -307,8 +308,28 @@ private extension FestivalListView {
         .safeAreaInset(edge: .top, spacing: 0) {
             chips.padding(.horizontal, 16).padding(.vertical, 8).background(.bar)
         }
+        // Permission already given: open on the user. Not decided: no prompt, the button asks.
+        .onAppear { if aroundMe.isAuthorized { aroundMe.activate { _ in recenter += 1 } } }
+        .sheet(isPresented: Binding(get: { !clusterList.isEmpty }, set: { if !$0 { clusterList = [] } })) {
+            clusterSheet
+        }
         .navigationTitle("Carte")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    var clusterSheet: some View {
+        NavigationStack {
+            List(model.upcoming.filter { clusterList.contains($0.id) }) { festival in
+                Button {
+                    clusterList = []
+                    path.append(.festival(festival.id))
+                } label: { row(festival) }
+                    .buttonStyle(.plain)
+            }
+            .navigationTitle("Festivals ici")
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
     }
 
     func openRequestedFestival() {
