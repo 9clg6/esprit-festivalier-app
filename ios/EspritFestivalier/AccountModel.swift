@@ -1,3 +1,4 @@
+import AuthenticationServices
 import CoreTransferable
 import EFData
 import EFDomain
@@ -20,6 +21,7 @@ final class AccountModel {
     private let reads: ReadCounter
     private let social: SocialModel
     private let socialService: MockSocialService
+    private var revocationWatch: Task<Void, Never>?
 
     init(
         auth: any AuthService, sync: any SyncService, favorites: FavoritesModel, picks: PicksModel,
@@ -64,7 +66,21 @@ final class AccountModel {
         #endif
         removeExportFile()
         session = await auth.session
+        await signOutIfAppleRevoked()
         syncStatus = try? await sync.sync()
+        guard revocationWatch == nil else { return }
+        revocationWatch = Task { [weak self] in
+            let revoked = ASAuthorizationAppleIDProvider.credentialRevokedNotification
+            for await _ in NotificationCenter.default.notifications(named: revoked) {
+                await self?.signOutIfAppleRevoked()
+            }
+        }
+    }
+
+    private func signOutIfAppleRevoked() async {
+        if await AppleCredentialCheck.shouldSignOut(session: session, provider: SystemAppleCredentialStateProvider()) {
+            try? await signOut()
+        }
     }
 
     func signInWithApple(_ credential: AppleCredential) async throws {
@@ -141,5 +157,20 @@ struct DataExportFile: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .json) { SentTransferredFile(try await $0.make()) }
+    }
+}
+
+/// Asks Apple; an unknown answer keeps the user signed in.
+struct SystemAppleCredentialStateProvider: AppleCredentialStateProvider {
+    func credentialState(forUserID userID: String) async -> AppleCredentialState {
+        guard let state = try? await ASAuthorizationAppleIDProvider().credentialState(forUserID: userID) else {
+            return .authorized
+        }
+        switch state {
+        case .revoked: return .revoked
+        case .notFound: return .notFound
+        case .transferred: return .transferred
+        default: return .authorized
+        }
     }
 }

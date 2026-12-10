@@ -196,7 +196,7 @@ struct SignInSheet: View {
                 return
             }
             let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
-            let apple = AppleCredential(idToken: token, nonce: nonce, authorizationCode: code)
+            let apple = AppleCredential(idToken: token, nonce: nonce, authorizationCode: code, userID: credential.user)
             Task {
                 do {
                     try await account.signInWithApple(apple)

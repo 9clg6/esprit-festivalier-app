@@ -24,7 +24,9 @@ public actor MockAuthService: AuthService {
     public func signInWithApple(_ credential: AppleCredential) throws -> AuthSession {
         guard !credential.idToken.isEmpty, !credential.nonce.isEmpty else { throw AuthError.invalidAppleToken }
         let subject = Self.subject(ofJWT: credential.idToken) ?? Self.hash(credential.idToken)
-        return try signIn(AuthSession(userId: "apple-\(subject)", provider: .apple, email: nil, createdAt: now()))
+        return try signIn(AuthSession(
+            userId: "apple-\(subject)", provider: .apple, email: nil, createdAt: now(), appleUserID: credential.userID
+        ))
     }
 
     /// ponytail: no e-mail is sent; the demo code works for any address.
