@@ -71,7 +71,7 @@ final class AccountModel {
         guard revocationWatch == nil else { return }
         revocationWatch = Task { [weak self] in
             let revoked = ASAuthorizationAppleIDProvider.credentialRevokedNotification
-            for await _ in NotificationCenter.default.notifications(named: revoked) {
+            for await _ in NotificationCenter.default.notifications(named: revoked).map({ _ in () }) {
                 await self?.signOutIfAppleRevoked()
             }
         }
