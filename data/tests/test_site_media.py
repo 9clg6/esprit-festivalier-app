@@ -1,4 +1,4 @@
-"""Site media: festival images + descriptions and artist photos + bios, read from esprit-festivalier.fr (the owner's site).
+"""Site media: festival images and artist photos + bios, read from esprit-festivalier.fr (the owner's site).
 No network: pages are saved under fixtures/site/, the fetcher and sleep are injected or patched."""
 import copy
 import io
@@ -18,8 +18,6 @@ import site_media as sm  # noqa: E402  (red: module missing)
 SITE = "https://esprit-festivalier.fr"
 FIX = Path(__file__).parent / "fixtures" / "site"
 BOBITAL_IMG = f"{SITE}/media/2026/10/bobital2025--guenoletrehorel-bc8d1959.jpg?w=1200&r=16x9"
-BOBITAL_TEXT = ("Bobital 2027 du 25 au 27 juin 2027 à Trélivan (près de Dinan, Côtes-d’Armor). "
-                "Programmation, infos et reportages d'Esprit Festivalier.")
 SANTANA_IMG = f"{SITE}/media/2026/10/artiste-santana-d3337cc9.jpg?w=1200&r=16x9"
 SANTANA_FILE = "https://commons.wikimedia.org/wiki/File:Carlos_Santana_2.jpg"
 SANTANA_CREDIT = "Photo : Carlos Santana.jpg : Jaud derivative work: Yarl · CC BY-SA 3.0 · Wikimedia Commons"
@@ -93,14 +91,12 @@ def test_a_name_with_no_page_gives_none():
 
 # --- parse_festival --------------------------------------------------------------
 
-def test_a_festival_page_gives_its_image_and_description():
-    assert sm.parse_festival(page("festival-bobital")) == {"imageURL": BOBITAL_IMG, "summary": BOBITAL_TEXT}
+def test_a_festival_page_gives_its_image_and_not_its_seo_description():
+    assert sm.parse_festival(page("festival-bobital")) == {"imageURL": BOBITAL_IMG}
 
 
 def test_the_site_default_card_is_not_a_festival_image():
-    found = sm.parse_festival(page("festival-kaivopuisto-blues"))
-    assert "imageURL" not in found
-    assert found["summary"].startswith("Kaivopuisto Blues 2027 du 30 au 31 juillet 2027")
+    assert sm.parse_festival(page("festival-kaivopuisto-blues")) == {}
 
 
 @pytest.mark.parametrize("html", ["", "<html><body>404</body></html>",
@@ -159,13 +155,13 @@ def detail(**festival):
                          "period": "saison", "genres": [], **festival}, "stages": [], "performances": []}
 
 
-FOUND = {"imageURL": BOBITAL_IMG, "summary": BOBITAL_TEXT}
+FOUND = {"imageURL": BOBITAL_IMG}
 
 
-def test_a_festival_gets_the_site_image_and_description(validator):
+def test_a_festival_gets_the_site_image_and_no_summary(validator):
     out = sm.merge_festival(detail(), FOUND)
     assert out["festival"]["imageURL"] == BOBITAL_IMG
-    assert out["summary"] == BOBITAL_TEXT
+    assert "summary" not in out
     assert list(validator("festival-detail").iter_errors(out)) == []
 
 
@@ -175,17 +171,12 @@ def test_a_festival_credit_is_set_when_the_site_gives_one(validator):
     assert list(validator("festival-detail").iter_errors(out)) == []
 
 
-def test_an_existing_festival_image_and_summary_are_never_overwritten():
+def test_an_existing_festival_image_and_credit_are_never_overwritten():
     base = {**detail(imageURL="https://other.example/a.jpg", imageCredit="Photo : X"), "summary": "Ours."}
     out = sm.merge_festival(base, {**FOUND, "imageCredit": "Photo : Y"})
     assert out["festival"]["imageURL"] == "https://other.example/a.jpg"
     assert out["festival"]["imageCredit"] == "Photo : X"
-    assert out["summary"] == "Ours."
-
-
-def test_a_page_with_only_a_description_leaves_the_image_unset():
-    out = sm.merge_festival(detail(), {"summary": BOBITAL_TEXT})
-    assert "imageURL" not in out["festival"] and out["summary"] == BOBITAL_TEXT
+    assert out["summary"] == "Ours."  # untouched
 
 
 def test_nothing_found_changes_nothing():
@@ -336,7 +327,7 @@ def run_main(snap, tmp_path, capsys):
     return code, json.loads(out[-1])
 
 
-def test_main_fills_festival_index_and_details_with_the_site_image_and_description(snap, site, tmp_path, capsys, validator):
+def test_main_fills_festival_index_and_details_with_the_site_image(snap, site, tmp_path, capsys, validator):
     code, _ = run_main(snap, tmp_path, capsys)
     v1 = v1_of(snap)
     index = {e["id"]: e for e in read(v1 / "festivals.json")}
@@ -344,9 +335,10 @@ def test_main_fills_festival_index_and_details_with_the_site_image_and_descripti
     assert index["bobital"]["imageURL"] == BOBITAL_IMG
     assert "imageURL" not in index["kaivopuisto-blues"] and "imageURL" not in index["festival-inconnu"]
     detail_ = read(v1 / "festivals" / "bobital.json")
-    assert detail_["festival"]["imageURL"] == BOBITAL_IMG and detail_["summary"] == BOBITAL_TEXT
-    assert read(v1 / "festivals" / "kaivopuisto-blues.json")["summary"].startswith("Kaivopuisto Blues 2027")
-    assert "summary" not in read(v1 / "festivals" / "festival-inconnu.json")
+    assert detail_["festival"]["imageURL"] == BOBITAL_IMG
+    for id_ in index:  # the site description is SEO boilerplate: never imported
+        assert "summary" not in read(v1 / "festivals" / f"{id_}.json")
+        assert "description" not in read(v1 / "festivals" / f"{id_}.json")["festival"]
     assert list(validator("festivals").iter_errors(read(v1 / "festivals.json"))) == []
     for id_ in index:
         assert list(validator("festival-detail").iter_errors(read(v1 / "festivals" / f"{id_}.json"))) == []
@@ -448,7 +440,6 @@ def test_a_site_image_that_is_not_a_url_is_dropped_so_the_snapshot_stays_valid(s
     v1 = v1_of(snap)
     assert code == 0
     assert "imageURL" not in read(v1 / "festivals" / "bobital.json")["festival"]
-    assert read(v1 / "festivals" / "bobital.json")["summary"] == BOBITAL_TEXT
     assert list(validator("festival-detail").iter_errors(read(v1 / "festivals" / "bobital.json"))) == []
     assert list(validator("festivals").iter_errors(read(v1 / "festivals.json"))) == []
 
