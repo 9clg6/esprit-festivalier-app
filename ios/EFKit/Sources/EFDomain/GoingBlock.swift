@@ -16,7 +16,7 @@ public struct GoingBlock: Sendable, Equatable {
     public let showsDemoData: Bool
 
     public init?(festival: Festival, isGoing: Bool, participants: Participants?, now: Date) {
-        guard festival.endDate >= now else { return nil }
+        guard !festival.hasEnded(at: now) else { return nil }
         self.isGoing = isGoing
         let total = Self.text(total: participants?.total, isGoing: isGoing)
         let names = participants?.friends.map(\.displayName) ?? []

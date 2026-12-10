@@ -98,7 +98,7 @@ struct HomeView: View {
                     NavigationLink(value: Route.festivalLineup(card.festival.id)) {
                         FestivalCard(
                             imageURL: card.festival.imageURL, name: card.festival.name,
-                            startDate: card.festival.startDate, endDate: card.festival.endDate,
+                            when: card.festival.whenText,
                             artistCount: card.artistNames.count + card.remainingCount
                         )
                     }

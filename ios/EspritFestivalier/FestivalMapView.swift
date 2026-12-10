@@ -123,7 +123,7 @@ struct FestivalMapView: UIViewRepresentable {
         private func style(_ view: MKMarkerAnnotationView, for pin: Pin) {
             let isFavorite = favorites.contains(pin.festival.id)
             view.glyphImage = UIImage(systemName: isFavorite ? "heart.fill" : "music.note")
-            let dates = FestivalDates.text(from: pin.festival.startDate, to: pin.festival.endDate)
+            let dates = pin.festival.whenText
             view.accessibilityLabel = "\(pin.festival.name), \(dates)" + (isFavorite ? ", en favori" : "")
         }
 

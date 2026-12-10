@@ -53,7 +53,7 @@ private func demoDetails() async throws -> [FestivalDetail] {
 
     @Test func noDemoFestivalEndsBeforeItStarts() async throws {
         for festival in try await demoFestivals() {
-            #expect(festival.startDate <= festival.endDate, "\(festival.id)")
+            #expect(festival.startDate! <= festival.endDate!, "\(festival.id)")
         }
     }
 

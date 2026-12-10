@@ -165,7 +165,7 @@ struct FestivalDetailContent: View {
                 .efText(.title1)
                 .foregroundStyle(EFTextColor.onFill.color)
                 .accessibilityAddTraits(.isHeader)
-            Text("\(FestivalDates.text(from: festival.startDate, to: festival.endDate)) · \(festival.city)")
+            Text("\(festival.whenText) · \(festival.city)")
                 .font(.subheadline)
                 .foregroundStyle(EFTextColor.onFill.color)
             if let credit = festival.imageCredit {

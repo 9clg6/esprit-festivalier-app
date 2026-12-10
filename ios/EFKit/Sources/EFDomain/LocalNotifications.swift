@@ -89,8 +89,10 @@ public enum FestivalReminders {
         let kinds = FestivalReminderKind.allCases.filter(preferences.allows)
         return favorites.flatMap { festival in
             kinds.compactMap { kind -> FestivalReminder? in
-                let firstDay = calendar.startOfDay(for: festival.startDate)
-                guard let day = calendar.date(byAdding: .day, value: -kind.daysBefore, to: firstDay),
+                // No exact start (period only): no reminder.
+                guard let start = festival.startDate,
+                      let day = calendar.date(
+                          byAdding: .day, value: -kind.daysBefore, to: calendar.startOfDay(for: start)),
                       let fireDate = calendar.date(bySettingHour: 10, minute: 0, second: 0, of: day),
                       fireDate > now
                 else { return nil }

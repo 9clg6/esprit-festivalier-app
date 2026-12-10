@@ -10,10 +10,9 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
     public let region: String?
     public let latitude: Double
     public let longitude: Double
-    public let startDate: Date
-    public let endDate: Date
-    public let website: URL
-    public let description: String
+    public let timing: FestivalTiming
+    public let website: URL?
+    public let description: String?
     public let imageURL: URL?
     public let imageCredit: String?
     public let genres: [String]
@@ -26,9 +25,33 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
     /// Only paid tiers count: `editorial` is a normal festival.
     public var isPartner: Bool { partner?.tier.isPaid == true }
 
+    /// nil for a festival known only by its period.
+    public var startDate: Date? {
+        if case .dates(let start, _) = timing { start } else { nil }
+    }
+
+    public var endDate: Date? {
+        if case .dates(_, let end) = timing { end } else { nil }
+    }
+
+    /// A period-only festival is never over: nothing says it is.
+    public func hasEnded(at now: Date) -> Bool { endDate.map { $0 < now } ?? false }
+
+    /// The list order: dated festivals by start then name, then period-only ones by period then name.
+    public static func startOrder(_ lhs: Festival, _ rhs: Festival) -> Bool {
+        switch (lhs.timing, rhs.timing) {
+        case let (.dates(lhsStart, _), .dates(rhsStart, _)): (lhsStart, lhs.name) < (rhsStart, rhs.name)
+        case (.dates, .period): true
+        case (.period, .dates): false
+        case let (.period(lhsPeriod), .period(rhsPeriod)):
+            (FestivalTiming.Period.allCases.firstIndex(of: lhsPeriod)!, lhs.name)
+                < (FestivalTiming.Period.allCases.firstIndex(of: rhsPeriod)!, rhs.name)
+        }
+    }
+
     public init(
         id: ID, name: String, city: String, region: String? = nil, latitude: Double, longitude: Double,
-        startDate: Date, endDate: Date, website: URL, description: String,
+        timing: FestivalTiming, website: URL? = nil, description: String? = nil,
         imageURL: URL? = nil, imageCredit: String? = nil, genres: [String] = [],
         pageURL: URL? = nil, ticketURL: URL? = nil, partner: PartnerExtras? = nil
     ) {
@@ -38,8 +61,7 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
         self.region = region
         self.latitude = latitude
         self.longitude = longitude
-        self.startDate = startDate
-        self.endDate = endDate
+        self.timing = timing
         self.website = website
         self.description = description
         self.imageURL = imageURL
@@ -50,8 +72,22 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
         self.partner = partner
     }
 
+    /// A festival with exact dates.
+    public init(
+        id: ID, name: String, city: String, region: String? = nil, latitude: Double, longitude: Double,
+        startDate: Date, endDate: Date, website: URL? = nil, description: String? = nil,
+        imageURL: URL? = nil, imageCredit: String? = nil, genres: [String] = [],
+        pageURL: URL? = nil, ticketURL: URL? = nil, partner: PartnerExtras? = nil
+    ) {
+        self.init(
+            id: id, name: name, city: city, region: region, latitude: latitude, longitude: longitude,
+            timing: .dates(start: startDate, end: endDate), website: website, description: description,
+            imageURL: imageURL, imageCredit: imageCredit, genres: genres, pageURL: pageURL, ticketURL: ticketURL,
+            partner: partner)
+    }
+
     private enum CodingKeys: String, CodingKey {
-        case id, name, city, region, latitude, longitude, startDate, endDate, website, description
+        case id, name, city, region, latitude, longitude, website, description
         case imageURL, imageCredit, genres, pageURL, ticketURL, partner
     }
 
@@ -64,10 +100,9 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
             region: try values.decodeIfPresent(String.self, forKey: .region),
             latitude: try values.decode(Double.self, forKey: .latitude),
             longitude: try values.decode(Double.self, forKey: .longitude),
-            startDate: try values.decode(Date.self, forKey: .startDate),
-            endDate: try values.decode(Date.self, forKey: .endDate),
-            website: try values.decode(URL.self, forKey: .website),
-            description: try values.decode(String.self, forKey: .description),
+            timing: try FestivalTiming(from: decoder),
+            website: try values.decodeIfPresent(URL.self, forKey: .website),
+            description: try values.decodeIfPresent(String.self, forKey: .description),
             imageURL: try values.decodeIfPresent(URL.self, forKey: .imageURL),
             imageCredit: try values.decodeIfPresent(String.self, forKey: .imageCredit),
             genres: try values.decodeIfPresent([String].self, forKey: .genres) ?? [],
@@ -75,6 +110,25 @@ public struct Festival: Sendable, Codable, Hashable, Identifiable {
             ticketURL: try values.decodeIfPresent(URL.self, forKey: .ticketURL),
             partner: try values.decodeIfPresent(PartnerExtras.self, forKey: .partner)
         )
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: CodingKeys.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encode(city, forKey: .city)
+        try values.encodeIfPresent(region, forKey: .region)
+        try values.encode(latitude, forKey: .latitude)
+        try values.encode(longitude, forKey: .longitude)
+        try timing.encode(to: encoder)
+        try values.encodeIfPresent(website, forKey: .website)
+        try values.encodeIfPresent(description, forKey: .description)
+        try values.encodeIfPresent(imageURL, forKey: .imageURL)
+        try values.encodeIfPresent(imageCredit, forKey: .imageCredit)
+        try values.encode(genres, forKey: .genres)
+        try values.encodeIfPresent(pageURL, forKey: .pageURL)
+        try values.encodeIfPresent(ticketURL, forKey: .ticketURL)
+        try values.encodeIfPresent(partner, forKey: .partner)
     }
 }
 

@@ -21,8 +21,8 @@ public enum InvitationCards {
     /// then name. An invitation to a festival missing from `festivals` is dropped (nothing to show).
     public static func cards(from received: [Invitation], festivals: [Festival], now: Date) -> [InvitationCardContent] {
         let pending = received.filter { $0.status == .pending }.sorted { $0.sentAt < $1.sentAt }
-        return festivals.filter { $0.endDate >= now }
-            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+        return festivals.filter { !$0.hasEnded(at: now) }
+            .sorted(by: Festival.startOrder)
             .compactMap { festival in
                 let invitations = pending.filter { $0.festivalId == festival.id }
                 guard !invitations.isEmpty else { return nil }

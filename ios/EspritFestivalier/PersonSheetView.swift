@@ -160,7 +160,7 @@ struct PersonSheetView: View {
                 ForEach(upcoming) { festival in
                     NavigationLink(value: Route.festival(festival.id)) {
                         FestivalRow(
-                            name: festival.name, startDate: festival.startDate, endDate: festival.endDate,
+                            name: festival.name, when: festival.whenText,
                             city: festival.city, imageURL: festival.imageURL,
                             genres: Array(festival.genres.prefix(2)))
                     }
@@ -182,8 +182,8 @@ struct PersonSheetView: View {
         guard !model.festivals.isEmpty,
               let all = try? await environment.festivals.festivals(updatedSince: nil) else { upcoming = []; return }
         let now = appNow()
-        upcoming = all.filter { model.festivals.contains($0.id) && $0.endDate >= now }
-            .sorted { $0.startDate < $1.startDate }
+        upcoming = all.filter { model.festivals.contains($0.id) && !$0.hasEnded(at: now) }
+            .sorted(by: Festival.startOrder)
     }
 }
 

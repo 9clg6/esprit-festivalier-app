@@ -17,12 +17,16 @@ public enum FestivalList {
         formatter.dateFormat = "LLLL yyyy"
 
         let upcoming = festivals
-            .filter { $0.endDate >= now }
-            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
-        // Sorted by start, so festivals of one month are adjacent.
+            .filter { !$0.hasEnded(at: now) }
+            .sorted(by: Festival.startOrder)
+        // Sorted by start, so festivals of one month (or one period) are adjacent.
         var sections: [FestivalListSection] = []
         for festival in upcoming {
-            let title = formatter.string(from: festival.startDate).uppercased(with: calendar.locale)
+            let title: String
+            switch festival.timing {
+            case .dates(let start, _): title = formatter.string(from: start).uppercased(with: calendar.locale)
+            case .period(let period): title = period.label.uppercased(with: calendar.locale)
+            }
             if let last = sections.last, last.title == title {
                 sections[sections.count - 1] = FestivalListSection(title: title, festivals: last.festivals + [festival])
             } else {
@@ -35,7 +39,7 @@ public enum FestivalList {
     /// The partners not ended before `now`, soonest start first then name: the « À la une · Partenaires » cards.
     public static func partners(from festivals: [Festival], now: Date) -> [Festival] {
         festivals
-            .filter { $0.isPartner && $0.endDate >= now }
-            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+            .filter { $0.isPartner && !$0.hasEnded(at: now) }
+            .sorted(by: Festival.startOrder)
     }
 }

@@ -41,7 +41,7 @@ public final class SocialModel {
 
     /// « Inviter » (E5): I go, I have a profile and the festival is not over.
     public func canInvite(to festival: Festival) -> Bool {
-        hasProfile && isGoing(festival.id) && festival.endDate >= now()
+        hasProfile && isGoing(festival.id) && !festival.hasEnded(at: now())
     }
 
     /// E20: the festivals of `festivals` I can invite that friend to, by start date; [] when she is not my friend
@@ -53,8 +53,8 @@ public final class SocialModel {
         else { return [] }
         let invited = Set(sent.filter { $0.to.id == friend }.map(\.festivalId))
         return festivals
-            .filter { isGoing($0.id) && $0.endDate >= now() && !hers.contains($0.id) && !invited.contains($0.id) }
-            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+            .filter { isGoing($0.id) && !$0.hasEnded(at: now()) && !hers.contains($0.id) && !invited.contains($0.id) }
+            .sorted(by: Festival.startOrder)
     }
 
     public func isGoing(_ id: Festival.ID) -> Bool { going.contains(id) }

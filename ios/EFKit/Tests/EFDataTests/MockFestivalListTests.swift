@@ -13,9 +13,9 @@ import EFData
     let now = try Date("2026-11-25T12:00:00+01:00", strategy: .iso8601)
 
     let festivals = try await MockFestivalSource().festivals(updatedSince: nil)
-    let upcoming = festivals.filter { $0.endDate >= now }
+    let upcoming = festivals.filter { $0.endDate! >= now }
     try #require(!upcoming.isEmpty, "the demo has no upcoming festival")
-    let startMonths = Set(upcoming.map { paris.dateComponents([.year, .month], from: $0.startDate) })
+    let startMonths = Set(upcoming.map { paris.dateComponents([.year, .month], from: $0.startDate!) })
 
     let sections = FestivalList.sections(from: festivals, now: now, calendar: paris)
 

@@ -31,22 +31,25 @@ public enum MyFestivals {
     private static let nextWindow: TimeInterval = 48 * 3600
 
     public static func sections(favorites: [Festival], now: Date, calendar: Calendar) -> MyFestivalsSections {
-        let (past, notFinished) = favorites.partitioned { $0.endDate < now }
-        let ordered = notFinished.sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+        let (past, notFinished) = favorites.partitioned { $0.hasEnded(at: now) }
+        let ordered = notFinished.sorted(by: Festival.startOrder)
         // Earliest start first: a festival in progress always beats one that has not started.
-        let candidate = ordered.first.flatMap { $0.startDate <= now.addingTimeInterval(nextWindow) ? $0 : nil }
-        let next = candidate.map { NextFestival(festival: $0, when: when($0, now: now, calendar: calendar)) }
+        // A period-only festival has no start: it is never next.
+        let candidate = ordered.first.flatMap { festival in
+            festival.startDate.flatMap { $0 <= now.addingTimeInterval(nextWindow) ? (festival, $0) : nil }
+        }
+        let next = candidate.map { NextFestival(festival: $0.0, when: when(start: $0.1, now: now, calendar: calendar)) }
         return MyFestivalsSections(
             next: next,
-            upcoming: ordered.filter { $0.id != candidate?.id },
-            past: past.sorted { ($1.endDate, $0.name) < ($0.endDate, $1.name) }
+            upcoming: ordered.filter { $0.id != candidate?.0.id },
+            past: past.sorted { ($1.endDate ?? .distantPast, $0.name) < ($0.endDate ?? .distantPast, $1.name) }
         )
     }
 
-    private static func when(_ festival: Festival, now: Date, calendar: Calendar) -> NextFestival.When {
-        if festival.startDate <= now { return .inProgress }
+    private static func when(start: Date, now: Date, calendar: Calendar) -> NextFestival.When {
+        if start <= now { return .inProgress }
         let days = calendar.dateComponents(
-            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: festival.startDate)
+            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: start)
         ).day ?? 0
         return switch days {
         case ...0: .today
