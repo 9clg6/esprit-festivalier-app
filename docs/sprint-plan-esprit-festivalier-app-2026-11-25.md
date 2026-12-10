@@ -113,9 +113,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Pour chaque festival qui a un site, le robot trouve la page programmation, la fait convertir en JSON par l'API Claude (Haiku) et ne garde que les artistes cités dans la page.
-- [ ] L'année d'édition est gardée ; une ancienne édition n'est jamais publiée comme à venir.
-- [ ] Erreurs de site ou d'API notées par festival, nouvelles tentatives, aucun plantage global ; tests pytest avec des pages enregistrées, sans appel réseau.
+- [x] Pour chaque festival qui a un site, le robot trouve la page programmation, la fait convertir en JSON par l'API Claude (Haiku) et ne garde que les artistes cités dans la page.
+- [x] L'année d'édition est gardée ; une ancienne édition n'est jamais publiée comme à venir.
+- [x] Erreurs de site ou d'API notées par festival, nouvelles tentatives, aucun plantage global ; tests pytest avec des pages enregistrées, sans appel réseau.
 
 **Dépendances :** STORY-098
 
