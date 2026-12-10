@@ -15,6 +15,8 @@ struct FestivalListView: View {
     @State private var recenter = 0
     /// The festivals of a touched cluster that sits on one place: shown as a list.
     @State private var clusterList: [Festival.ID] = []
+    /// The full map centres on the user once, not again on coming back from a festival.
+    @State private var centredOnArrival = false
     /// Set by the home "Tout voir": the list opens on that period.
     @Binding private var requestedPeriod: FestivalFilter.Period?
     /// Set by a festival link (STORY-085): E5 is pushed on that festival.
@@ -309,7 +311,11 @@ private extension FestivalListView {
             chips.padding(.horizontal, 16).padding(.vertical, 8).background(.bar)
         }
         // Permission already given: open on the user. Not decided: no prompt, the button asks.
-        .onAppear { if aroundMe.isAuthorized { aroundMe.activate { _ in recenter += 1 } } }
+        .onAppear {
+            guard !centredOnArrival, aroundMe.isAuthorized else { return }
+            centredOnArrival = true
+            aroundMe.activate { _ in recenter += 1 }
+        }
         .sheet(isPresented: Binding(get: { !clusterList.isEmpty }, set: { if !$0 { clusterList = [] } })) {
             clusterSheet
         }
