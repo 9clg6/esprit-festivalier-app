@@ -32,6 +32,7 @@ enum AppTab: CaseIterable {
 struct RootView: View {
     let environment: AppEnvironment
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage(PicksModel.leadKey) private var lead = ReminderLead.default.rawValue
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     // ponytail: `-initialTab festivals|friends` launch argument lets simulator runs start on any tab.
@@ -63,7 +64,7 @@ struct RootView: View {
         }
         .background(EFColorToken.bg.color.ignoresSafeArea())
         .overlay(alignment: .top) { saveError.allowsHitTesting(false) }
-        .animation(.default, value: environment.favorites.saveError)
+        .animation(reduceMotion ? nil : .default, value: environment.favorites.saveError)
         .environment(environment.favorites)
         // One light haptic per favorite added, from the heart, a swipe or the VoiceOver action.
         .sensoryFeedback(.impact(weight: .light), trigger: environment.favorites.additions)
@@ -221,7 +222,7 @@ struct RootView: View {
                 .frame(minHeight: 44)
                 .background(EFColorToken.deep.color, in: Capsule())
                 .padding(.top, 8)
-                .transition(.move(edge: .top).combined(with: .opacity))
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 .onAppear { AccessibilityNotification.Announcement(message).post() }
         }
     }

@@ -63,7 +63,7 @@ struct FestivalListView: View {
                 .navigationBarTitleDisplayMode(.large)
                 .searchable(
                     text: $model.filter.searchText, placement: .navigationBarDrawer(displayMode: .always),
-                    prompt: "Rechercher un festival"
+                    prompt: "Rechercher"
                 )
                 .autocorrectionDisabled()
                 .routes(environment) { fullMap }

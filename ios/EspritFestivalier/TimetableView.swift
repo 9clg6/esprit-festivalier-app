@@ -162,7 +162,8 @@ struct TimetableView: View {
                         Text(slot.timeText)
                             .efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color).monospacedDigit()
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(slot.artistName).efText(.body).foregroundStyle(EFTextColor.ink.color).lineLimit(1)
+                            Text(slot.artistName).efText(.body).foregroundStyle(EFTextColor.ink.color)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let conflict = Self.conflictText(slot.conflictNames) {
                                 Text("⚠\u{FE0E} \(conflict)").efText(.caption).foregroundStyle(EFTextColor.ink2.color)
                             }
