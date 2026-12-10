@@ -37,6 +37,8 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>EF_API_URL</key>
+	<string>https://esprit-festivalier-api-staging.yellowstone-apps.workers.dev</string>
 	<key>EF_DATA_SOURCE</key>
 	<string>$(EF_DATA_SOURCE)</string>
 	<key>EF_SNAPSHOT_URL</key>

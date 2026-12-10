@@ -1,7 +1,7 @@
 import EFDomain
 
-/// The Worker's `POST /v1/events` (STORY-009) is not there yet: sending fails, so the events stay queued
-/// (a sender that "succeeds" would drop them). Replaced by the real client with STORY-009.
+/// The demo / unconfigured fallback (mock data, UI tests, missing `EF_API_URL`): sending fails, so the events
+/// stay queued (a sender that "succeeds" would drop them) and never reach the server.
 struct UnconfiguredAudienceSender: AudienceSender {
     struct NotConfigured: Error {}
 
