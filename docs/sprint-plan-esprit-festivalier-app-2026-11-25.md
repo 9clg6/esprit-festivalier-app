@@ -723,9 +723,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-003 · **Priorité :** Should (validé par Clément le 2026-12-10) · **Points :** 3
 
 **Critères :**
-- [ ] Feuille de connexion (E13) : vrai bouton `SignInWithAppleButton` (AuthenticationServices), nom et e-mail demandés ; la capacité « Sign in with Apple » est dans les entitlements.
-- [ ] Le `AppleCredential` obtenu passe par `AuthService.signInWithApple` (mock tant que STORY-021 n'est pas là) ; annulation silencieuse, autre erreur = message de P6.
-- [ ] À l'ouverture, `getCredentialState` : identifiant révoqué → déconnexion locale.
+- [x] Feuille de connexion (E13) : vrai bouton `SignInWithAppleButton` (AuthenticationServices), e-mail demandé ; la capacité « Sign in with Apple » est dans les entitlements.
+- [x] Le `AppleCredential` obtenu passe par `AuthService.signInWithApple` (mock tant que STORY-021 n'est pas là) ; annulation silencieuse, autre erreur = message de P6.
+- [x] À l'ouverture, `getCredentialState` : identifiant révoqué → déconnexion locale.
 
 **Dépendances :** STORY-022 (STORY-021 pour la vérification du jeton sur le serveur)
 

@@ -8,12 +8,15 @@ public struct AuthSession: Sendable, Codable, Hashable {
     public let provider: Provider
     public let email: String?
     public let createdAt: Date
+    /// Apple's stable user identifier, kept to ask Apple whether the credential is still valid.
+    public let appleUserID: String?
 
-    public init(userId: String, provider: Provider, email: String?, createdAt: Date) {
+    public init(userId: String, provider: Provider, email: String?, createdAt: Date, appleUserID: String? = nil) {
         self.userId = userId
         self.provider = provider
         self.email = email
         self.createdAt = createdAt
+        self.appleUserID = appleUserID
     }
 }
 
@@ -27,11 +30,30 @@ public struct AppleCredential: Sendable, Hashable {
     public let idToken: String
     public let nonce: String
     public let authorizationCode: String?
+    /// `ASAuthorizationAppleIDCredential.user`.
+    public let userID: String?
 
-    public init(idToken: String, nonce: String, authorizationCode: String?) {
+    public init(idToken: String, nonce: String, authorizationCode: String?, userID: String? = nil) {
         self.idToken = idToken
         self.nonce = nonce
         self.authorizationCode = authorizationCode
+        self.userID = userID
+    }
+}
+
+public enum AppleCredentialState: Sendable, Equatable { case authorized, revoked, notFound, transferred }
+
+/// The app target wraps `ASAuthorizationAppleIDProvider.credentialState(forUserID:)`.
+public protocol AppleCredentialStateProvider: Sendable {
+    func credentialState(forUserID: String) async -> AppleCredentialState
+}
+
+public enum AppleCredentialCheck {
+    /// True when an Apple session's credential was revoked or is unknown to Apple (STORY-100).
+    public static func shouldSignOut(session: AuthSession?, provider: some AppleCredentialStateProvider) async -> Bool {
+        guard let session, session.provider == .apple, let id = session.appleUserID else { return false }
+        let state = await provider.credentialState(forUserID: id)
+        return state == .revoked || state == .notFound
     }
 }
 
