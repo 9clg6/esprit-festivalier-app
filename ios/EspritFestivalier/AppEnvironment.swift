@@ -23,6 +23,8 @@ struct AppEnvironment: Sendable {
     let picks: PicksModel
     /// Every local notification: reminders, new articles, Profil switches.
     let notifications: NotificationsModel
+    /// Nil unless the data is real: mock, demo and UI tests never register for push.
+    let deviceRegistrar: HTTPDeviceRegistrar?
     /// Favorite sheets and images kept on the device (STORY-008).
     let offline: OfflineCache
     /// My reactions on articles, on the device until the server (STORY-058, STORY-061).
@@ -118,6 +120,9 @@ struct AppEnvironment: Sendable {
     }
 
     @MainActor init(kind: DataSourceKind) {
+        deviceRegistrar = Self.apiURL(kind: kind).map { api in
+            HTTPDeviceRegistrar(endpoint: api, post: { try await URLSession.shared.data(for: $0) })
+        }
         // Articles always come from the live site feed, whatever the data source.
         let feed = SiteFeed()
         articleFeed = feed
@@ -178,13 +183,19 @@ struct AppEnvironment: Sendable {
          NoopSyncService())
     }
 
+    /// The Worker's base URL; only real data (`.snapshot`) talks to it.
+    static func apiURL(kind: DataSourceKind) -> URL? {
+        let value = Bundle.main.object(forInfoDictionaryKey: "EF_API_URL") as? String
+        guard kind == .snapshot, let api = value.flatMap({ URL(string: $0) }), api.scheme != nil else { return nil }
+        return api
+    }
+
     /// The article reads and the meter that sends them with the festival events (STORY-030).
     /// Only real data (`.snapshot`) reaches the server: mock, demo and UI tests never do.
     private static func audienceMeter(_ directory: URL, kind: DataSourceKind) -> (ReadCounter, AudienceMeter) {
         let reads = ReadCounter(directory: directory)
-        let api = (Bundle.main.object(forInfoDictionaryKey: "EF_API_URL") as? String).flatMap { URL(string: $0) }
         let sender: any AudienceSender
-        if kind == .snapshot, let api, api.scheme != nil {
+        if let api = apiURL(kind: kind) {
             sender = HTTPAudienceSender(endpoint: api, post: { try await URLSession.shared.data(for: $0) })
         } else {
             sender = UnconfiguredAudienceSender()
