@@ -209,7 +209,10 @@ extension FestivalsMapFlowTests {
         cluster.tap()
         XCTAssertTrue(app.navigationBars["Festivals ici"].waitForExistence(timeout: uiWait),
                       "list sheet instead of a zoom")
-        let rows = app.sheets.firstMatch.buttons
-        XCTAssertGreaterThanOrEqual(rows.count, 2, "one tappable row per festival")
+        // A SwiftUI sheet is not an XCUIElementTypeSheet: look for the rows from the app.
+        for name in ["Ajaccio Sound", "Ajaccio Jazz"] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+            XCTAssertTrue(row.waitForExistence(timeout: uiWait), "tappable row for \(name)")
+        }
     }
 }
