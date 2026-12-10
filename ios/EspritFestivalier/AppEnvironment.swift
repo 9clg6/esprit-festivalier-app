@@ -83,7 +83,11 @@ struct AppEnvironment: Sendable {
     /// Like the feed, the text always comes from the site: the `mock` catalogue's articles are never
     /// listed, so `MockArticleContentSource` would fail every article of the live feed.
     private static func siteArticleContent(_ directory: URL) -> any ArticleContentSource {
-        CachedArticleContentSource(
+        #if DEBUG
+        // Debug builds only: `-articleContentSource mock` serves the demo articles' text (UI tests, no network).
+        if UserDefaults.standard.string(forKey: "articleContentSource") == "mock" { return MockArticleContentSource() }
+        #endif
+        return CachedArticleContentSource(
             wrapping: SitePageArticleContentSource(), directory: excludedFromBackup(
                 directory.appending(path: "Offline/Articles")))
     }

@@ -117,10 +117,18 @@ struct RootView: View {
                 set: { if !$0 { showsFestivalNotice = false; environment.festivalOpener.dismiss() } }),
             content: { FestivalLinkNoticeSheet(environment: environment) })
         #if DEBUG
-        // Debug builds only: `-openURL <url>` hands the URL to the app as `onOpenURL` does (UI tests, screenshots).
+        // Debug builds only: `-openURL <url>` hands the URL to the app as `onOpenURL` does, or opens a site article
+        // (UI tests, screenshots).
         .task {
             if let text = UserDefaults.standard.string(forKey: "openURL"), let url = URL(string: text) {
-                await openLink(url)
+                if ArticleKey(numbered: url) != nil {
+                    // A site article address opens its reader (E11).
+                    hasSeenWelcome = true
+                    tab = .articles
+                    openedArticle = .stub(url)
+                } else {
+                    await openLink(url)
+                }
             }
         }
         #endif

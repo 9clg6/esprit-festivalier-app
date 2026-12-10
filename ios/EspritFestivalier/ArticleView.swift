@@ -41,6 +41,9 @@ struct ArticleView: View {
                 if let heroURL { hero(heroURL) }
                 header.padding(.horizontal, 16)
                 text
+                if let ref = content?.festival {
+                    ArticleFestivalCard(ref: ref, environment: environment, openSite: open).padding(.horizontal, 16)
+                }
                 // Keep these three as ONE child. As separate children of the LazyVStack the reader hung at 100 % CPU
                 // at accessibility sizes (simulator: 3/3 hangs; 8/8 passes with one VStack). Why, inside SwiftUI,
                 // is unknown: do not split them again.
@@ -170,13 +173,6 @@ struct ArticleView: View {
             let category = (content?.category ?? article.category).rawValue
             if !category.isEmpty {
                 Text(category).efText(.sectionHeader).foregroundStyle(EFTextColor.accentDark.color)
-            }
-            if let festival = content?.festival,
-               let url = URL(string: "https://\(SiteLink.siteHost)/festival/\(festival.slug)/") {
-                Button("· \(festival.name) ↗\u{FE0E}") { open(url) }
-                    .efText(.sectionHeader)
-                    .foregroundStyle(EFTextColor.accentDark.color)
-                    .frame(minHeight: 44)
             }
             if content?.isSponsored ?? article.isSponsored { Badge("Sponsorisé") }
         }

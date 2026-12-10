@@ -68,10 +68,16 @@ public struct MockArticleContentSource: ArticleContentSource {
         let text = paragraphs.filter { !$0.isEmpty }
         return ArticleContent(
             key: key, url: article.link, title: article.title, chapo: nil, category: article.category,
-            author: nil, festival: nil, publishedAt: article.publishedAt, modifiedAt: nil, readingMinutes: nil,
+            author: nil, festival: Self.festival(of: key), publishedAt: article.publishedAt, modifiedAt: nil,
+            readingMinutes: nil,
             cover: article.imageURL.map { ArticleImage(url: $0, width: nil, height: nil, alt: nil, caption: nil) },
             blocks: (text.isEmpty ? ["Texte de démonstration."] : text).map { .paragraph([InlineRun(text: $0)]) },
             tags: [], related: [], isSponsored: article.isSponsored, parserVersion: SiteTemplate.v1.parserVersion)
+    }
+
+    /// UI fixture: the Terres du Son 2027 article cites Hellfest, which has a demo lineup.
+    private static func festival(of key: ArticleKey) -> FestivalRef? {
+        key.rawValue == "10672" ? FestivalRef(slug: "hellfest", name: "Hellfest") : nil
     }
 }
 
