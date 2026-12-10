@@ -85,7 +85,7 @@ struct MyFestivalsView: View {
         ForEach(invitations.cards) { card in
             InvitationCard(
                 names: card.inviters.map(\.displayName), festival: card.festival.name,
-                dates: FestivalDates.text(from: card.festival.startDate, to: card.festival.endDate),
+                dates: card.festival.whenText,
                 open: { path.append(.festival(card.festival.id)) },
                 accept: { Task { await invitations.accept(card) } },
                 decline: { Task { await invitations.decline(card) } })
@@ -139,7 +139,7 @@ struct MyFestivalsView: View {
             ForEach(festivals) { festival in
                 Button { path.append(.festival(festival.id)) } label: {
                     FestivalRow(
-                        name: festival.name, startDate: festival.startDate, endDate: festival.endDate,
+                        name: festival.name, when: festival.whenText,
                         city: festival.city, imageURL: festival.imageURL, genres: Array(festival.genres.prefix(2)),
                         favorite: (favorites.contains(festival.id), { favorites.toggle(festival.id) }),
                         isPast: isPast, isGoing: social.isGoing(festival.id),
@@ -161,7 +161,7 @@ struct MyFestivalsView: View {
                         .efText(.sectionHeader)
                     Text(festival.name)
                         .efText(.title2)
-                    Text("\(FestivalDates.text(from: festival.startDate, to: festival.endDate)) · \(festival.city)")
+                    Text("\(festival.whenText) · \(festival.city)")
                         .efText(.bodySecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

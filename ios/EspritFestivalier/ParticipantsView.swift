@@ -89,7 +89,7 @@ struct ParticipantsView: View {
             Section {
                 summary.listRowBackground(Color.clear)
             }
-            if model.canInvite, let festival, festival.endDate >= appNow() {
+            if model.canInvite, let festival, !festival.hasEnded(at: appNow()) {
                 Section {
                     SecondaryButton("Inviter des amis") { inviting = InviteTarget(festival: festival) }
                         .listRowBackground(Color.clear)

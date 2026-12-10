@@ -40,7 +40,7 @@ struct PartnerCards: View {
     }
 
     private func dates(_ festival: Festival) -> String {
-        "\(FestivalDates.text(from: festival.startDate, to: festival.endDate)) · \(festival.city)"
+        "\(festival.whenText) · \(festival.city)"
     }
 
     private func label(_ festival: Festival) -> String {

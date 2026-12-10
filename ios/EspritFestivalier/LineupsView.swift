@@ -231,7 +231,7 @@ extension FestivalRow {
     /// The row of a festival, with its heart.
     @MainActor init(_ festival: Festival, favorites: FavoritesModel) {
         self.init(
-            name: festival.name, startDate: festival.startDate, endDate: festival.endDate, city: festival.city,
+            name: festival.name, when: festival.whenText, city: festival.city,
             imageURL: festival.imageURL, genres: Array(festival.genres.prefix(2)),
             favorite: (favorites.contains(festival.id), { favorites.toggle(festival.id) })
         )

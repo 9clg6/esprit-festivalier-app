@@ -21,8 +21,8 @@ public struct HomeFeed: Sendable, Hashable {
         let newest = articles.sorted { $0.publishedAt > $1.publishedAt }
         func upcoming(_ period: FestivalFilter.Period) -> [Festival] {
             FestivalFilter(period: period).apply(to: festivals, now: now, calendar: calendar)
-                .filter { $0.endDate >= now }
-                .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+                .filter { !$0.hasEnded(at: now) }
+                .sorted(by: Festival.startOrder)
         }
         let thisWeekend = upcoming(.thisWeekend)
         let period: FestivalFilter.Period = thisWeekend.isEmpty ? .thisMonth : .thisWeekend

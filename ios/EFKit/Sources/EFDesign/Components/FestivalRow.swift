@@ -5,8 +5,7 @@ import SwiftUI
 public struct FestivalRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let name: String
-    private let startDate: Date
-    private let endDate: Date
+    private let when: String
     private let city: String
     private let imageURL: URL?
     private let genres: [String]
@@ -21,13 +20,12 @@ public struct FestivalRow: View {
     /// so every text keeps AA contrast.
     /// `isGoing`: "J'y vais" under the genres (E9), never by colour alone; `goingText` adds the friends.
     public init(
-        name: String, startDate: Date, endDate: Date, city: String,
+        name: String, when: String, city: String,
         imageURL: URL? = nil, genres: [String] = [], favorite: (isOn: Bool, toggle: () -> Void)? = nil,
         isPast: Bool = false, isGoing: Bool = false, goingText: String = "J'y vais"
     ) {
         self.name = name
-        self.startDate = startDate
-        self.endDate = endDate
+        self.when = when
         self.city = city
         self.imageURL = imageURL
         self.genres = genres
@@ -58,7 +56,7 @@ public struct FestivalRow: View {
     }
 
     private var accessibilityText: String {
-        let parts = [name, FestivalDates.text(from: startDate, to: endDate), city] + genres
+        let parts = [name, when, city] + genres
         return parts.joined(separator: ", ") + (favorite?.isOn == true ? ", en favori" : "")
             + (isGoing ? ", \(goingText.lowercased())" : "")
     }
@@ -74,7 +72,7 @@ public struct FestivalRow: View {
                 Text(name)
                     .efText(.title3)
                     .foregroundStyle(EFTextColor.ink.color)
-                Text("\(FestivalDates.text(from: startDate, to: endDate)) · \(city)")
+                Text("\(when) · \(city)")
                     .efText(.bodySecondary)
                     .foregroundStyle((isPast ? EFTextColor.muted : .ink2).color)
                 if isGoing {
@@ -131,10 +129,11 @@ private struct FestivalRowSample: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            FestivalRow(name: "Hellfest", startDate: start, endDate: start.addingTimeInterval(172_800), city: "Clisson",
+            FestivalRow(name: "Hellfest", when: FestivalDates.text(from: start, to: start.addingTimeInterval(172_800)),
+                        city: "Clisson",
                         genres: ["Metal", "Rock"])
-            FestivalRow(name: "Les Vieilles Charrues", startDate: start, endDate: start.addingTimeInterval(86_400),
-                        city: "Carhaix")
+            FestivalRow(name: "Les Vieilles Charrues",
+                        when: FestivalDates.text(from: start, to: start.addingTimeInterval(86_400)), city: "Carhaix")
         }
         .padding(16)
         .background(EFColorToken.bg.color)

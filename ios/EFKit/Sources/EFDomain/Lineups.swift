@@ -31,8 +31,8 @@ public enum Lineups {
             )
         }
         .sorted { lhs, rhs in
-            (rhs.announcedOn, lhs.festival.startDate, lhs.festival.name)
-                < (lhs.announcedOn, rhs.festival.startDate, rhs.festival.name)
+            lhs.announcedOn != rhs.announcedOn
+                ? lhs.announcedOn > rhs.announcedOn : Festival.startOrder(lhs.festival, rhs.festival)
         }
     }
 
@@ -43,10 +43,10 @@ public enum Lineups {
         let festivalIds = Set(lineups.filter { $0.artistIds.contains(artistId) }.map(\.festivalId))
         return upcomingById(festivals, now: now).values
             .filter { festivalIds.contains($0.id) }
-            .sorted { ($0.startDate, $0.name) < ($1.startDate, $1.name) }
+            .sorted(by: Festival.startOrder)
     }
 
     private static func upcomingById(_ festivals: [Festival], now: Date) -> [Festival.ID: Festival] {
-        Dictionary(festivals.filter { $0.endDate >= now }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        Dictionary(festivals.filter { !$0.hasEnded(at: now) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }

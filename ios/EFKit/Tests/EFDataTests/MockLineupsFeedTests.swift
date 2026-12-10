@@ -37,7 +37,7 @@ private struct Demo {
 @Suite struct MockLineupsFeedTests {
     @Test func theDemoFeedHasACardPerUpcomingDemoFestival() async throws {
         let demo = try await Demo.load()
-        let upcoming = demo.festivals.filter { $0.endDate >= now }.map(\.id)
+        let upcoming = demo.festivals.filter { $0.endDate! >= now }.map(\.id)
         try #require(!upcoming.isEmpty, "the demo has no upcoming festival")
 
         let feed = Lineups.feed(lineups: demo.lineups, festivals: demo.festivals, artists: demo.artists, now: now)

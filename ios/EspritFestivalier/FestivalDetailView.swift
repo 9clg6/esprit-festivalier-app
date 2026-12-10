@@ -86,7 +86,7 @@ struct FestivalDetailView: View {
 
     private func shareText(_ festival: Festival) -> String {
         FestivalShare.text(
-            for: festival, dates: FestivalDates.text(from: festival.startDate, to: festival.endDate),
+            for: festival, dates: festival.whenText,
             isGoing: social.isGoing(festival.id))
     }
 

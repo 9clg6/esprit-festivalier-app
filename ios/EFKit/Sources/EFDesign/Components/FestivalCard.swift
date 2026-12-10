@@ -4,15 +4,13 @@ import SwiftUI
 public struct FestivalCard: View {
     private let imageURL: URL?
     private let name: String
-    private let startDate: Date
-    private let endDate: Date
+    private let when: String
     private let artistCount: Int
 
-    public init(imageURL: URL?, name: String, startDate: Date, endDate: Date, artistCount: Int) {
+    public init(imageURL: URL?, name: String, when: String, artistCount: Int) {
         self.imageURL = imageURL
         self.name = name
-        self.startDate = startDate
-        self.endDate = endDate
+        self.when = when
         self.artistCount = artistCount
     }
 
@@ -21,7 +19,7 @@ public struct FestivalCard: View {
             FestivalVisual(imageURL: imageURL)
             VStack(alignment: .leading, spacing: 4) {
                 Text(name).efText(.strongLabel).foregroundStyle(EFTextColor.ink.color)
-                Text(FestivalDates.text(from: startDate, to: endDate))
+                Text(when)
                     .efText(.bodySecondary).foregroundStyle(EFTextColor.ink2.color)
                 Text(artists).efText(.caption).foregroundStyle(EFTextColor.muted.color)
             }
@@ -31,7 +29,7 @@ public struct FestivalCard: View {
         .background(EFColorToken.card.color)
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([name, FestivalDates.text(from: startDate, to: endDate), artists].joined(separator: ", "))
+        .accessibilityLabel([name, when, artists].joined(separator: ", "))
     }
 
     private var artists: String { artistCount == 1 ? "1 artiste" : "\(artistCount) artistes" }
@@ -68,8 +66,8 @@ private struct FestivalCardSample: View {
     private let start = Date(timeIntervalSince1970: 1_812_000_000)
 
     var body: some View {
-        FestivalCard(imageURL: nil, name: "Hellfest", startDate: start, endDate: start.addingTimeInterval(259_200),
-                     artistCount: 12)
+        FestivalCard(imageURL: nil, name: "Hellfest",
+                     when: FestivalDates.text(from: start, to: start.addingTimeInterval(259_200)), artistCount: 12)
             .frame(width: 240)
             .padding(16)
             .background(EFColorToken.bg.color)

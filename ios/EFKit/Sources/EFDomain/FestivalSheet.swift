@@ -63,14 +63,12 @@ public struct FestivalSheet: Sendable, Equatable {
         invitation: InvitationCardContent?, calendar: Calendar, now: Date
     ) {
         let festival = detail.festival
-        let isOver = festival.endDate < now
+        let isOver = festival.hasEnded(at: now)
         var tiles: [Tile] = []
         if let tickets = TicketLink.url(for: festival) { tiles.append(.tickets(tickets)) }
         if !isOver { tiles.append(.going(isOn: isGoing)) }
         tiles.append(.directions)
-        if ["http", "https"].contains(festival.website.scheme?.lowercased()) {
-            tiles.append(.website(festival.website))
-        }
+        if let website = festival.website, Self.isWeb(website) { tiles.append(.website(website)) }
         self.tiles = tiles
 
         invitationText = invitation.map { Self.invitationText(names: $0.inviters.map(\.displayName)) }

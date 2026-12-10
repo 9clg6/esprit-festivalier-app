@@ -75,7 +75,7 @@ public enum SocialRules {
     ) -> SocialError? {
         guard let pair = FriendPair(from, to), friends.contains(pair) else { return .notFriends }
         guard going[from]?.contains(festival.id) == true else { return .notGoing }
-        guard festival.endDate >= now else { return .festivalEnded }
+        guard !festival.hasEnded(at: now) else { return .festivalEnded }
         if going[to]?.contains(festival.id) == true { return .alreadyGoing }
         let asked = previous.contains { $0.from.id == from && $0.to.id == to && $0.festivalId == festival.id }
         return asked ? .alreadyInvited : nil

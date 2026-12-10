@@ -71,9 +71,9 @@ public struct FestivalFilter: Sendable, Hashable {
     private typealias Window = (interval: DateInterval, includesEnd: Bool)
 
     private static func overlaps(_ festival: Festival, _ window: Window) -> Bool {
-        festival.endDate >= window.interval.start
-            && (window.includesEnd
-                ? festival.startDate <= window.interval.end : festival.startDate < window.interval.end)
+        guard let start = festival.startDate, let end = festival.endDate else { return false }
+        return end >= window.interval.start
+            && (window.includesEnd ? start <= window.interval.end : start < window.interval.end)
     }
 
     private func periodWindow(now: Date, calendar: Calendar) -> Window? {
