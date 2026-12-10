@@ -54,54 +54,17 @@ def detail_files(v1):
     return {p.stem for p in (v1 / "festivals").glob("*.json")}
 
 
-# --- rule 1: only festivals with exact dates or a lineup -------------------
+# --- rule 1 is applied by publish() (see test_publish.py): build keeps everything ------------
 
-def test_a_festival_with_neither_dates_nor_lineup_is_not_published(tmp_path):
+def test_build_keeps_a_period_only_festival_without_lineup_so_the_robot_can_find_its_lineup(tmp_path):
     v1 = build(tmp_path, [fest("sans-rien", period="saison"), dated("avec-dates")])
-    assert set(index_by_id(v1)) == {"avec-dates"}
+    assert set(index_by_id(v1)) == {"sans-rien", "avec-dates"}
+    assert detail_files(v1) == {"sans-rien", "avec-dates"}
 
 
-def test_a_festival_with_neither_dates_nor_lineup_gets_no_detail_file(tmp_path):
-    v1 = build(tmp_path, [fest("sans-rien", period="saison"), dated("avec-dates")])
-    assert detail_files(v1) == {"avec-dates"}
-
-
-def test_a_dated_festival_without_lineup_is_published(tmp_path):
-    v1 = build(tmp_path, [dated("avec-dates")])
-    assert "avec-dates" in index_by_id(v1) and "avec-dates" in detail_files(v1)
-
-
-def test_a_period_only_festival_with_a_lineup_is_published(tmp_path):
-    v1 = build(tmp_path, [fest("programme", period="saison")], [lineup("programme")])
-    assert index_by_id(v1)["programme"]["period"] == "saison"
-    assert "programme" in detail_files(v1)
-
-
-def test_a_ministry_festival_known_only_by_its_period_is_dropped_unless_it_has_a_lineup(tmp_path):
-    csv_text = FIXTURE.read_text(encoding="utf-8")
-    v1 = build(tmp_path, [], [lineup("ete-electrique")], csv_text)
-    ids = set(index_by_id(v1))
-    assert "ete-electrique" in ids
-    assert "festival-celte-en-gevaudan" not in ids
-    assert detail_files(v1) == ids
-
-
-def test_no_lineup_points_to_a_festival_that_is_not_published(tmp_path):
-    v1 = build(tmp_path, [dated("avec-dates"), fest("sans-rien", period="saison")], [lineup("avec-dates"), lineup("absent")])
-    assert [x["festivalId"] for x in read(v1 / "lineups.json")] == ["avec-dates"]
-
-
-def test_every_artist_of_a_published_lineup_is_in_artists_json(tmp_path):
-    v1 = build(tmp_path, [dated("avec-dates")], [lineup("avec-dates")])
-    known = {a["id"] for a in read(v1 / "artists.json")}
-    assert {a for x in read(v1 / "lineups.json") for a in x["artistIds"]} <= known
-
-
-def test_every_published_lineup_festival_is_in_the_index_on_the_real_demo_data(tmp_path):
-    v1 = build(tmp_path, read(MOCKS / "festivals.json"), read(MOCKS / "lineups.json"), FIXTURE.read_text(encoding="utf-8"))
-    ids = set(index_by_id(v1))
-    assert {x["festivalId"] for x in read(v1 / "lineups.json")} <= ids
-    assert detail_files(v1) == ids
+def test_build_keeps_a_ministry_festival_known_only_by_its_period(tmp_path):
+    v1 = build(tmp_path, [], [], FIXTURE.read_text(encoding="utf-8"))
+    assert {"festival-celte-en-gevaudan", "ete-electrique"} <= set(index_by_id(v1))
 
 
 # --- rule 2: a date range longer than 31 days is only a period -------------
@@ -134,10 +97,9 @@ def test_a_range_of_32_days_is_a_period(tmp_path):
     assert e["period"] == "saison" and "startDate" not in e
 
 
-def test_a_long_range_without_a_lineup_counts_as_not_dated_and_is_dropped(tmp_path):
-    v1 = build(tmp_path, [dated("marciac", "2027-01-01T00:00:00+01:00", "2027-12-31T23:59:00+01:00"), dated("court")])
-    assert set(index_by_id(v1)) == {"court"}
-    assert detail_files(v1) == {"court"}
+def test_a_long_range_without_a_lineup_is_kept_by_build_as_a_period(tmp_path):
+    v1 = build(tmp_path, [dated("marciac", "2027-01-01T00:00:00+01:00", "2027-12-31T23:59:00+01:00")])
+    assert index_by_id(v1)["marciac"]["period"] == "avant-saison"
 
 
 def test_the_snapshot_with_a_long_range_still_validates(tmp_path, validator):
@@ -167,3 +129,11 @@ def test_genres_that_differ_only_by_case_or_quotes_are_listed_once(tmp_path):
 
 def test_only_the_first_letter_changes_and_the_rest_of_the_genre_is_left_alone(tmp_path):
     assert genres_of(tmp_path, ["rock / metal", "Musique celtique", "hip-hop"])[0] == ["Rock / metal", "Musique celtique", "Hip-hop"]
+
+
+def test_a_genre_keeps_the_capitals_after_its_first_letter(tmp_path):
+    assert genres_of(tmp_path, ["Musique Celtique", "rock'n'Roll"])[0] == ["Musique Celtique", "Rock'n'Roll"]
+
+
+def test_whitespace_before_a_quote_is_ignored(tmp_path):
+    assert genres_of(tmp_path, [' "rock"', '  "blues" '])[0] == ["Rock", "Blues"]
