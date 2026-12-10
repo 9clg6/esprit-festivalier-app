@@ -1,0 +1,212 @@
+{
+ "head": {
+  "vars": [
+   "item",
+   "itemLabel",
+   "coord",
+   "site",
+   "cityLabel"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3233329"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Les Indézikables"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3235726"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Les Terrasses du jeudi"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.terrassesdujeudi.fr"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Rouen"
+    },
+    "coord": {
+     "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+     "type": "literal",
+     "value": "Point(1.08941 49.4369)"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q2079699"
+    },
+    "coord": {
+     "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+     "type": "literal",
+     "value": "Point(2.21472 48.8375)"
+    },
+    "site": {
+     "type": "uri",
+     "value": "http://www.rockenseine.com"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Rock en Seine"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q2385843"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.chaise-dieu.com/"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Festival de musique de La Chaise-Dieu"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Le Puy-en-Velay"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q2385843"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.chaise-dieu.com/"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Festival de musique de La Chaise-Dieu"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "La Chaise-Dieu"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q3232517"
+    },
+    "coord": {
+     "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+     "type": "literal",
+     "value": "Point(4.8017 46.1736)"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Les Fanfarons"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Thoissey"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q2079699"
+    },
+    "coord": {
+     "datatype": "http://www.opengis.net/ont/geosparql#wktLiteral",
+     "type": "literal",
+     "value": "Point(2.21472 48.8375)"
+    },
+    "site": {
+     "type": "uri",
+     "value": "http://www.rockenseine.com"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Rock en Seine"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q131752459"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Mandopolis Festival"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Alpes-Maritimes"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.mandopolis.org"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q131752459"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Mandopolis Festival"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Provence-Alpes-Côte d'Azur"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.mandopolis.org"
+    }
+   },
+   {
+    "item": {
+     "type": "uri",
+     "value": "http://www.wikidata.org/entity/Q131752459"
+    },
+    "itemLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Mandopolis Festival"
+    },
+    "cityLabel": {
+     "xml:lang": "fr",
+     "type": "literal",
+     "value": "Briançonnet"
+    },
+    "site": {
+     "type": "uri",
+     "value": "https://www.mandopolis.org"
+    }
+   }
+  ]
+ }
+}

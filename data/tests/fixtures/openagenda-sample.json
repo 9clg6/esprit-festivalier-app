@@ -1,0 +1,409 @@
+[
+ {
+  "agenda": {
+   "uid": 63114883,
+   "title": "Tourcoing Jazz Festival",
+   "slug": "tourcoing-jazz",
+   "description": "Le Tourcoing Jazz est une saison qui présente une programmation riche et représentative de la scène actuelle du jazz, du blues et des musiques du monde.",
+   "official": true
+  },
+  "events": [
+   {
+    "uid": 21615249,
+    "slug": "alani-sunshine-music-2746358",
+    "title": {
+     "en": "ALA.NI",
+     "fr": "ALA.NI",
+     "nl": "ALA.NI"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2026-12-10T23:30:00.000+01:00",
+     "id": "TTGZJB",
+     "begin": "2026-12-10T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2026-12-10T23:30:00.000+01:00",
+     "id": "TTGZJB",
+     "begin": "2026-12-10T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 84578302,
+     "slug": "maison-folie-hospice-dhavre_5262622",
+     "name": "Maison Folie Hospice d'Havré",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.72067,
+     "longitude": 3.163185,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 7436162,
+    "slug": "alani-9453086",
+    "title": {
+     "fr": "ALA.NI"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2026-12-10T22:00:00.000+01:00",
+     "begin": "2026-12-10T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2026-12-10T22:00:00.000+01:00",
+     "begin": "2026-12-10T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 84578302,
+     "slug": "maison-folie-hospice-dhavre_5262622",
+     "name": "Maison Folie Hospice d'Havré",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.72067,
+     "longitude": 3.163185,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 12422174,
+    "slug": "david-linx-guillaume-de-chassy-matteo-pastorino-2236971",
+    "title": {
+     "en": "David LINX, Guillaume de CHASSY, Matteo PASTORINO",
+     "fr": "David LINX, Guillaume de CHASSY, Matteo PASTORINO",
+     "nl": "David LINX, Guillaume de CHASSY, Matteo PASTORINO"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-01-19T23:00:00.000+01:00",
+     "id": "Z56CHK",
+     "begin": "2027-01-19T20:00:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-01-19T23:00:00.000+01:00",
+     "id": "Z56CHK",
+     "begin": "2027-01-19T20:00:00.000+01:00"
+    },
+    "location": {
+     "uid": 68051215,
+     "slug": "muba-eugene-leroy239",
+     "name": "MUba Eugène Leroy",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.723203,
+     "longitude": 3.161972,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 59807255,
+    "slug": "david-linx-guillaume-de-chassy-matteo-pastorino",
+    "title": {
+     "fr": "David LINX, Guillaume de CHASSY, Matteo PASTORINO"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-01-19T21:30:00.000+01:00",
+     "id": "VVJ24M",
+     "begin": "2027-01-19T20:00:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-01-19T21:30:00.000+01:00",
+     "id": "VVJ24M",
+     "begin": "2027-01-19T20:00:00.000+01:00"
+    },
+    "location": {
+     "uid": 68051215,
+     "slug": "muba-eugene-leroy239",
+     "name": "MUba Eugène Leroy",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.723203,
+     "longitude": 3.161972,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 40007905,
+    "slug": "clement-janinet-garden-of-silences-7517330",
+    "title": {
+     "en": "Clément JANINET",
+     "fr": "Clément JANINET",
+     "nl": "Clément JANINET"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-01-27T23:30:00.000+01:00",
+     "id": "Y0VE67",
+     "begin": "2027-01-27T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-01-27T23:30:00.000+01:00",
+     "id": "Y0VE67",
+     "begin": "2027-01-27T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 84578302,
+     "slug": "maison-folie-hospice-dhavre_5262622",
+     "name": "Maison Folie Hospice d'Havré",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.72067,
+     "longitude": 3.163185,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 13704661,
+    "slug": "tourcoing-jazz-club-clement-janinet",
+    "title": {
+     "fr": "Tourcoing Jazz Club ● CLEMENT JANINET"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-01-27T22:30:00.000+01:00",
+     "begin": "2027-01-27T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-01-27T22:30:00.000+01:00",
+     "begin": "2027-01-27T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 84578302,
+     "slug": "maison-folie-hospice-dhavre_5262622",
+     "name": "Maison Folie Hospice d'Havré",
+     "city": "Tourcoing",
+     "postalCode": "59200",
+     "latitude": 50.72067,
+     "longitude": 3.163185,
+     "countryCode": "FR",
+     "department": "Nord",
+     "adminLevel1": "Hauts-de-France",
+     "timezone": "Europe/Paris"
+    }
+   }
+  ]
+ },
+ {
+  "agenda": {
+   "uid": 4513741,
+   "title": "Festival International de Marionnettes",
+   "slug": "festival-international-de-marionnettes",
+   "description": "Du 12 au 21 février 2027, le 35ᵉ Festival international de marionnettes de Belfort réunira 26 compagnies pour plus de 60 représentations. Cette édition célébrera les 30 ans du théâtre et les 45 ans de la compagnie qui fait vivre la marionnette toute l’année.\nLe festival investira plus de douze lieux, des centres culturels de quartier aux deux scènes nationales de Belfort et de Montbéliard.",
+   "official": true
+  },
+  "events": [
+   {
+    "uid": 47665690,
+    "slug": "lodyssee-de-moti",
+    "title": {
+     "fr": "L’Odyssée de Moti"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-02-10T10:50:00.000+01:00",
+     "id": "DV0WAV",
+     "begin": "2027-02-10T10:00:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-02-10T15:20:00.000+01:00",
+     "id": "QMZX35",
+     "begin": "2027-02-10T14:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 80805712,
+     "slug": "theatre-louis-jouvet_7332831",
+     "name": "Théâtre Louis Jouvet",
+     "city": "Belfort",
+     "postalCode": "90000",
+     "latitude": 47.639376,
+     "longitude": 6.8545,
+     "countryCode": "FR",
+     "department": "Territoire de Belfort",
+     "adminLevel1": "Bourgogne-Franche-Comté",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 58120728,
+    "slug": "une-maison-de-poupee-831138",
+    "title": {
+     "fr": "Une Maison de Poupée"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-02-12T21:20:00.000+01:00",
+     "id": "2ZXERM",
+     "begin": "2027-02-12T20:00:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-02-12T21:20:00.000+01:00",
+     "id": "2ZXERM",
+     "begin": "2027-02-12T20:00:00.000+01:00"
+    },
+    "location": {
+     "uid": 44996522,
+     "slug": "la-mals_5511100",
+     "name": "La Mals",
+     "city": "Sochaux",
+     "postalCode": "25600",
+     "latitude": 47.512666,
+     "longitude": 6.829873,
+     "countryCode": "FR",
+     "department": "Doubs",
+     "adminLevel1": "Bourgogne-Franche-Comté",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 90693290,
+    "slug": "jean-clone-2683227",
+    "title": {
+     "fr": "Jean-Clone"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-02-12T21:15:00.000+01:00",
+     "id": "GPSWNH",
+     "begin": "2027-02-12T20:00:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-02-12T21:15:00.000+01:00",
+     "id": "GPSWNH",
+     "begin": "2027-02-12T20:00:00.000+01:00"
+    },
+    "location": {
+     "uid": 7582371,
+     "slug": "viadanse_244390",
+     "name": "Viadanse",
+     "city": "Belfort",
+     "postalCode": "90000",
+     "latitude": 47.64135,
+     "longitude": 6.86247,
+     "countryCode": "FR",
+     "department": "Territoire de Belfort",
+     "adminLevel1": "Bourgogne-Franche-Comté",
+     "timezone": "Europe/Paris"
+    }
+   }
+  ]
+ },
+ {
+  "agenda": {
+   "uid": 79340174,
+   "title": "Musique Sacrée à Notre-Dame de Paris",
+   "slug": "musique-sacree-a-notre-dame-de-paris",
+   "description": "Musique Sacrée à Notre-Dame de Paris et la Maîtrise Notre-Dame de Paris proposent des concerts et récitals dans la Cathédrale tous les mardis,  de la musique médiévale à la création contemporaine.",
+   "official": true
+  },
+  "events": [
+   {
+    "uid": 21675067,
+    "slug": "concert-de-noel-8287069",
+    "title": {
+     "fr": "Concert de Noël"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2026-12-15T22:00:00.000+01:00",
+     "id": "0V9AK0",
+     "begin": "2026-12-15T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2026-12-15T22:00:00.000+01:00",
+     "id": "0V9AK0",
+     "begin": "2026-12-15T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 39074721,
+     "slug": "cathedrale-notre-dame-de-paris80",
+     "name": "Cathédrale Notre-Dame de Paris",
+     "city": "Paris",
+     "postalCode": "75004",
+     "latitude": 48.852968,
+     "longitude": 2.349904,
+     "countryCode": "FR",
+     "department": "Paris",
+     "adminLevel1": "Île-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 8380438,
+    "slug": "concert-de-noel-5758609",
+    "title": {
+     "fr": "Concert de Noël"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2026-12-16T22:00:00.000+01:00",
+     "id": "CF938D",
+     "begin": "2026-12-16T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2026-12-16T22:00:00.000+01:00",
+     "id": "CF938D",
+     "begin": "2026-12-16T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 39074721,
+     "slug": "cathedrale-notre-dame-de-paris80",
+     "name": "Cathédrale Notre-Dame de Paris",
+     "city": "Paris",
+     "postalCode": "75004",
+     "latitude": 48.852968,
+     "longitude": 2.349904,
+     "countryCode": "FR",
+     "department": "Paris",
+     "adminLevel1": "Île-de-France",
+     "timezone": "Europe/Paris"
+    }
+   },
+   {
+    "uid": 3860007,
+    "slug": "recital-dorgue-thierry-escaich-4593791",
+    "title": {
+     "fr": "Récital d’orgue : Thierry Escaich"
+    },
+    "timezone": "Europe/Paris",
+    "firstTiming": {
+     "end": "2027-01-19T22:00:00.000+01:00",
+     "id": "NNW7J8",
+     "begin": "2027-01-19T20:30:00.000+01:00"
+    },
+    "lastTiming": {
+     "end": "2027-01-19T22:00:00.000+01:00",
+     "id": "NNW7J8",
+     "begin": "2027-01-19T20:30:00.000+01:00"
+    },
+    "location": {
+     "uid": 39074721,
+     "slug": "cathedrale-notre-dame-de-paris80",
+     "name": "Cathédrale Notre-Dame de Paris",
+     "city": "Paris",
+     "postalCode": "75004",
+     "latitude": 48.852968,
+     "longitude": 2.349904,
+     "countryCode": "FR",
+     "department": "Paris",
+     "adminLevel1": "Île-de-France",
+     "timezone": "Europe/Paris"
+    }
+   }
+  ]
+ }
+]

@@ -97,18 +97,18 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 
 **Dépendances :** STORY-005
 
-#### STORY-094 : Sources DATAtourisme, OpenAgenda et Wikidata (ADR-010)
+#### STORY-098 : Sources DATAtourisme, OpenAgenda et Wikidata (ADR-010)
 
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Le pipeline lit l'API DATAtourisme (événements de type `Festival`), l'API OpenAgenda et Wikidata (festivals de musique d'Europe, site officiel), clés lues dans `~/.config/esprit-festivalier/`.
-- [ ] Doublons repérés par nom, commune et dates ; identifiants de chaque source gardés dans `ids` ; producteur et date de mise à jour gardés dans `sources`.
-- [ ] Quotas tenus (DATAtourisme : 1 000 requêtes par heure) ; tests pytest sur la fusion, sans appel réseau.
+- [x] Le pipeline lit l'API DATAtourisme (événements de type `Festival` de musique, sans ateliers, stages, marchés ni fêtes de Noël), l'API OpenAgenda (agendas « festival » de musique) et Wikidata (festivals de musique en France : identifiant et site officiel), clés lues dans `~/.config/esprit-festivalier/`.
+- [x] Doublons repérés par nom, commune et dates ; identifiants de chaque source gardés dans `ids` ; producteur et date de mise à jour gardés dans `sources`.
+- [x] Quotas tenus (DATAtourisme : 1 000 requêtes par heure) ; tests pytest sur la fusion, sans appel réseau.
 
 **Dépendances :** STORY-005
 
-#### STORY-095 : Robot de programmation (ADR-010)
+#### STORY-099 : Robot de programmation (ADR-010)
 
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
@@ -117,7 +117,7 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 - [ ] L'année d'édition est gardée ; une ancienne édition n'est jamais publiée comme à venir.
 - [ ] Erreurs de site ou d'API notées par festival, nouvelles tentatives, aucun plantage global ; tests pytest avec des pages enregistrées, sans appel réseau.
 
-**Dépendances :** STORY-094
+**Dépendances :** STORY-098
 
 #### STORY-007 : Sources « instantané » et cache dans l'app
 

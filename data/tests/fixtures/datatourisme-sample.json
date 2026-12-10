@@ -1,0 +1,694 @@
+[
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "COMITE DEPARTEMENTAL DU TOURISME DE LA HAUTE-GARONNE",
+   "uri": "https://data.datatourisme.fr/603b11b8-9a04-3ce4-ad2d-edd22cda9eb3"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 42.79097,
+     "longitude": 0.59117
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "31042",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "76",
+         "label": {
+          "@en": "Occitanie",
+          "@fr": "Occitanie"
+         }
+        },
+        "insee": "31",
+        "label": {
+         "@en": "Haute-Garonne",
+         "@fr": "Haute-Garonne"
+        }
+       },
+       "label": {
+        "@en": "Bagnères-de-Luchon",
+        "@fr": "Bagnères-de-Luchon"
+       }
+      },
+      "postalCode": "31110",
+      "addressLocality": "Bagnères-de-Luchon"
+     }
+    ],
+    "internetAccess": false,
+    "geoPoint": {
+     "lon": 0.59117,
+     "lat": 42.79097
+    }
+   }
+  ],
+  "lastUpdate": "2026-12-01",
+  "label": {
+   "@fr": "HÈSTA GASCONA - FÊTE GASCONNE"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Music",
+     "@fr": "Musique"
+    },
+    "key": "Music"
+   },
+   {
+    "label": {
+     "@en": "Singing and choir",
+     "@fr": "Chant et chorale"
+    },
+    "key": "SingingAndChoir"
+   }
+  ],
+  "type": [
+   "Market",
+   "Event",
+   "SaleEvent",
+   "EntertainmentAndEvent",
+   "CulturalEvent",
+   "Concert",
+   "ChildrensEvent",
+   "PointOfInterest",
+   "Festival",
+   "MusicEvent"
+  ],
+  "hasContact": [
+   {
+    "homepage": [
+     "http://lahesta.com/"
+    ]
+   }
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2027-08-15",
+    "startDate": "2027-08-13"
+   }
+  ],
+  "uuid": "14f949aa-6cd0-3313-b15d-ca14c316ef6a"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "HIT Aveyron (ADAT Aveyron)",
+   "uri": "https://data.datatourisme.fr/db224e7a-611f-379d-b03d-1cb615389a8d"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 44.38747355,
+     "longitude": 2.36946238
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "12199",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "76",
+         "label": {
+          "@en": "Occitanie",
+          "@fr": "Occitanie"
+         }
+        },
+        "insee": "12",
+        "label": {
+         "@en": "Aveyron",
+         "@fr": "Aveyron"
+        }
+       },
+       "label": {
+        "@en": "Rignac",
+        "@fr": "Rignac"
+       }
+      },
+      "streetAddress": [
+       "43 allée des mots"
+      ],
+      "postalCode": "12390",
+      "addressLocality": "Rignac"
+     }
+    ],
+    "geoPoint": {
+     "lon": 2.36946238,
+     "lat": 44.38747355
+    }
+   }
+  ],
+  "lastUpdate": "2026-12-03",
+  "label": {
+   "@fr": "Fête votive de Mayran"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Traditional music",
+     "@fr": "Musique traditionnelle"
+    },
+    "key": "TraditionalMusic"
+   }
+  ],
+  "type": [
+   "Festival",
+   "ChildrensEvent",
+   "CulturalEvent",
+   "PointOfInterest",
+   "EntertainmentAndEvent",
+   "Event"
+  ],
+  "hasContact": [
+   {
+    "homepage": [
+     "https://www.tourisme-pays-rignacois.com/"
+    ]
+   }
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2027-08-15",
+    "startDate": "2027-08-14"
+   }
+  ],
+  "uuid": "0838a7e7-eb97-37a8-9c67-e34dd20cba7f"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "COMITE DEPARTEMENTAL DU TOURISME DE LA HAUTE-GARONNE",
+   "uri": "https://data.datatourisme.fr/603b11b8-9a04-3ce4-ad2d-edd22cda9eb3"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 43.6046256,
+     "longitude": 1.444205
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "31555",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "76",
+         "label": {
+          "@en": "Occitanie",
+          "@fr": "Occitanie"
+         }
+        },
+        "insee": "31",
+        "label": {
+         "@en": "Haute-Garonne",
+         "@fr": "Haute-Garonne"
+        }
+       },
+       "label": {
+        "@en": "Toulouse",
+        "@fr": "Toulouse"
+       }
+      },
+      "streetAddress": [
+       "DIVERS LIEUX"
+      ],
+      "postalCode": "31000",
+      "addressLocality": "Toulouse"
+     }
+    ],
+    "internetAccess": false,
+    "geoPoint": {
+     "lon": 1.444205,
+     "lat": 43.6046256
+    }
+   }
+  ],
+  "lastUpdate": "2026-12-02",
+  "label": {
+   "@fr": "FESTIVAL SPIRALE #4"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Music",
+     "@fr": "Musique"
+    },
+    "key": "Music"
+   },
+   {
+    "label": {
+     "@en": "Dance",
+     "@fr": "Danse"
+    },
+    "key": "Dance"
+   }
+  ],
+  "type": [
+   "Festival",
+   "MusicEvent",
+   "CulturalEvent",
+   "Concert",
+   "EntertainmentAndEvent",
+   "PointOfInterest",
+   "Event"
+  ],
+  "hasContact": [
+   {
+    "homepage": [
+     "https://spiraleproduction.fr/festival-spirale/"
+    ]
+   },
+   {
+    "homepage": [
+     "http://spiraleproduction.fr/festival-spirale"
+    ]
+   }
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2027-01-30",
+    "startDate": "2027-01-07"
+   }
+  ],
+  "uuid": "103a9f5a-359d-31f1-99a6-4f56d63f557d"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "LES ANGLES LE VILLAGE STATION",
+   "uri": "https://data.datatourisme.fr/5e0af707-d18c-3d82-b53f-7c5bad2ef44c"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 42.576651,
+     "longitude": 2.07115707
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "66004",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "76",
+         "label": {
+          "@en": "Occitanie",
+          "@fr": "Occitanie"
+         }
+        },
+        "insee": "66",
+        "label": {
+         "@en": "Pyrénées-Orientales",
+         "@fr": "Pyrénées-Orientales"
+        }
+       },
+       "label": {
+        "@en": "Les Angles",
+        "@fr": "Les Angles"
+       }
+      },
+      "streetAddress": [
+       "Salle Angléo",
+       "Avenue de Mont-Louis"
+      ],
+      "postalCode": "66210",
+      "addressLocality": "Les Angles"
+     }
+    ],
+    "geoPoint": {
+     "lon": 2.07115707,
+     "lat": 42.576651
+    }
+   }
+  ],
+  "lastUpdate": "2026-12-01",
+  "label": {
+   "@fr": "GAROSNOW"
+  },
+  "type": [
+   "Festival",
+   "CulturalEvent",
+   "EntertainmentAndEvent",
+   "MusicEvent",
+   "PointOfInterest",
+   "Concert",
+   "Event"
+  ],
+  "hasContact": [
+   {
+    "homepage": [
+     "https://www.garosnow.com/les-angles/programmation",
+     "https://www.facebook.com/Garosnow"
+    ]
+   }
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2027-01-10",
+    "startTime": "21:30",
+    "startDate": "2027-01-08"
+   }
+  ],
+  "uuid": "0b5fea0a-873b-30d4-a5a0-e6f403774afc"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "HIT Aveyron (ADAT Aveyron)",
+   "uri": "https://data.datatourisme.fr/db224e7a-611f-379d-b03d-1cb615389a8d"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 44.42388862,
+     "longitude": 2.2190879
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "12008",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "76",
+         "label": {
+          "@en": "Occitanie",
+          "@fr": "Occitanie"
+         }
+        },
+        "insee": "12",
+        "label": {
+         "@en": "Aveyron",
+         "@fr": "Aveyron"
+        }
+       },
+       "label": {
+        "@en": "Anglars-Saint-Félix",
+        "@fr": "Anglars-Saint-Félix"
+       }
+      },
+      "streetAddress": [
+       "Route des écoliers"
+      ],
+      "postalCode": "12390",
+      "addressLocality": "Anglars-Saint-Félix"
+     }
+    ],
+    "geoPoint": {
+     "lon": 2.2190879,
+     "lat": 44.42388862
+    }
+   }
+  ],
+  "lastUpdate": "2026-12-07",
+  "label": {
+   "@fr": "Thés dansants et animations des Rives de l'Alzou"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Traditional music",
+     "@fr": "Musique traditionnelle"
+    },
+    "key": "TraditionalMusic"
+   }
+  ],
+  "type": [
+   "PointOfInterest",
+   "Festival",
+   "EntertainmentAndEvent",
+   "Event",
+   "CulturalEvent"
+  ],
+  "hasContact": [
+   {},
+   {}
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2027-01-12",
+    "startDate": "2027-01-12"
+   },
+   {
+    "endDate": "2027-03-09",
+    "startDate": "2027-03-09"
+   },
+   {
+    "endDate": "2026-12-08",
+    "startDate": "2026-12-08"
+   },
+   {
+    "endDate": "2027-02-09",
+    "startDate": "2027-02-09"
+   }
+  ],
+  "uuid": "45588286-3e40-336c-881c-e70def27d98c"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "Office de Tourisme de Lens-Liévin",
+   "uri": "https://data.datatourisme.fr/5befdc0b-31af-36e8-8ff3-1858c07b6b59"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "elevation": 74.87,
+     "latitude": 50.442861,
+     "longitude": 2.788462
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "62528",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "32",
+         "label": {
+          "@en": "Hauts-de-France",
+          "@fr": "Hauts-de-France"
+         }
+        },
+        "insee": "62",
+        "label": {
+         "@en": "Pas-de-Calais",
+         "@fr": "Pas-de-Calais"
+        }
+       },
+       "label": {
+        "@en": "Loos-en-Gohelle",
+        "@fr": "Loos-en-Gohelle"
+       }
+      },
+      "streetAddress": [
+       "Avenue Élie Reumaux"
+      ],
+      "postalCode": "62750",
+      "addressLocality": "Loos-en-Gohelle"
+     }
+    ],
+    "geoPoint": {
+     "lon": 2.788462,
+     "lat": 50.442861
+    }
+   }
+  ],
+  "lastUpdate": "2025-08-19",
+  "label": {
+   "@fr": "Les petits charbonniers - Festival Sainte-Barbe"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Music",
+     "@fr": "Musique"
+    },
+    "key": "Music"
+   }
+  ],
+  "type": [
+   "Festival",
+   "EntertainmentAndEvent",
+   "CulturalEvent",
+   "ShowEvent",
+   "PointOfInterest",
+   "Event",
+   "VisualArtsEvent"
+  ],
+  "hasContact": [
+   {
+    "homepage": [
+     "https://festivaldelasaintebarbe.com/programmation-vendredi-6-decembre/"
+    ]
+   }
+  ],
+  "takesPlaceAt": [
+   {
+    "openingDetails": {
+     "@en": "From 6pm",
+     "@fr": "A partir de 18h"
+    },
+    "endDate": "2024-12-08",
+    "startDate": "2024-12-08"
+   }
+  ],
+  "uuid": "03f73d10-f0b3-3a5e-a0d3-bf380fe1c81d"
+ },
+ {
+  "hasBeenCreatedBy": {
+   "legalName": "OT Cabourg",
+   "identifier": "3fef63af-9ef3-48e7-9b29-2da055b8f027",
+   "address": [
+    {
+     "hasAddressCity": {
+      "insee": "14117",
+      "isPartOfDepartment": {
+       "isPartOfRegion": {
+        "isPartOfCountry": {
+         "label": {
+          "@en": "France",
+          "@fr": "France"
+         }
+        },
+        "insee": "28",
+        "label": {
+         "@en": "Normandie",
+         "@fr": "Normandie"
+        }
+       },
+       "insee": "14",
+       "label": {
+        "@en": "Calvados",
+        "@fr": "Calvados"
+       }
+      },
+      "label": {
+       "@en": "Cabourg",
+       "@fr": "Cabourg"
+      }
+     },
+     "streetAddress": [
+      "Jardins de l'Hotel de Ville"
+     ],
+     "postalCode": "14390",
+     "addressLocality": "Cabourg"
+    }
+   ],
+   "uri": "https://data.datatourisme.fr/30/01ee7f4a-b5f4-32ee-a427-f6b88bc73bb4"
+  },
+  "isLocatedAt": [
+   {
+    "geo": {
+     "latitude": 49.2873754,
+     "longitude": -0.1165745
+    },
+    "address": [
+     {
+      "hasAddressCity": {
+       "insee": "14117",
+       "isPartOfDepartment": {
+        "isPartOfRegion": {
+         "isPartOfCountry": {
+          "label": {
+           "@en": "France",
+           "@fr": "France"
+          }
+         },
+         "insee": "28",
+         "label": {
+          "@en": "Normandie",
+          "@fr": "Normandie"
+         }
+        },
+        "insee": "14",
+        "label": {
+         "@en": "Calvados",
+         "@fr": "Calvados"
+        }
+       },
+       "label": {
+        "@en": "Cabourg",
+        "@fr": "Cabourg"
+       }
+      },
+      "streetAddress": [
+       "Dans toute la ville"
+      ],
+      "postalCode": "14390",
+      "addressLocality": "Cabourg"
+     }
+    ],
+    "geoPoint": {
+     "lon": -0.1165745,
+     "lat": 49.2873754
+    }
+   }
+  ],
+  "lastUpdate": "2026-11-12",
+  "label": {
+   "@en": "Tournée du Père Noël en calèche",
+   "@fr": "Tournée du Père Noël en calèche"
+  },
+  "hasTheme": [
+   {
+    "label": {
+     "@en": "Christmas",
+     "@fr": "Noël"
+    },
+    "key": "Christmas"
+   }
+  ],
+  "type": [
+   "TraditionalCelebration",
+   "PointOfInterest",
+   "CulturalEvent",
+   "SocialEvent",
+   "Event",
+   "Festival",
+   "EntertainmentAndEvent"
+  ],
+  "hasContact": [
+   {}
+  ],
+  "takesPlaceAt": [
+   {
+    "endDate": "2026-12-23",
+    "startTime": "15:00",
+    "endTime": "19:00",
+    "startDate": "2026-12-23"
+   }
+  ],
+  "uuid": "0020eb25-21e3-3eae-b014-ff1f35e2205f"
+ }
+]
