@@ -32,7 +32,7 @@ final class ListenOnFlowTests: XCTestCase {
     func testTheArtistPageOffersTheThreeListeningLinks() {
         launchOnArtist("iron-maiden")
 
-        XCTAssertTrue(element("artist.initials").waitForExistence(timeout: 10), "the page is loaded")
+        XCTAssertTrue(element("artist.listen.appleMusic").waitForExistence(timeout: 10), "the page is loaded")
         for (key, service) in [("appleMusic", "Apple Music"), ("spotify", "Spotify"), ("deezer", "Deezer")] {
             let link = element("artist.listen.\(key)")
             for _ in 0..<5 where !link.exists || !link.isHittable { app.swipeUp() }
