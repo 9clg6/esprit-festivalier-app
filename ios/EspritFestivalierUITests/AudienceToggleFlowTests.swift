@@ -37,7 +37,8 @@ final class AudienceToggleFlowTests: XCTestCase {
         XCTAssertEqual(toggle.value as? String, "1", "on by default")
         XCTAssertFalse(scrolled(to: "profile.audience.caption").label.isEmpty, "one line of explanation")
 
-        toggle.tap()
+        // A central tap hits the row's label; the switch is at the right end (as in SocialNotificationsFlowTests).
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
 
         XCTAssertEqual(toggle.value as? String, "0", "the user can turn it off")
     }
