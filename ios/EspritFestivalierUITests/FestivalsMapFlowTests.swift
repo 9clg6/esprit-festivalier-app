@@ -152,13 +152,15 @@ final class FestivalsMapFlowTests: XCTestCase {
         openFullMap()
         let (_, card) = selectPin()
         card.tap()
-        let back = app.navigationBars.buttons.firstMatch
-        XCTAssertTrue(back.waitForExistence(timeout: uiWait))
-        waitUntil(back, "isHittable == true", timeout: uiWait)
-        back.tap()
+        // The fiche hides the navigation bar over its hero: its back button is a round glass « Retour ».
+        let ficheBack = app.buttons["Retour"]
+        XCTAssertTrue(ficheBack.waitForExistence(timeout: uiWait))
+        waitUntil(ficheBack, "isHittable == true", timeout: uiWait)
+        ficheBack.tap()
         XCTAssertTrue(carteBar.waitForExistence(timeout: uiWait), "Back from the fiche returns to « Carte »")
-        waitUntil(back, "isHittable == true", timeout: uiWait)
-        back.tap()
+        let mapBack = app.navigationBars.buttons.firstMatch
+        waitUntil(mapBack, "isHittable == true", timeout: uiWait)
+        mapBack.tap()
         XCTAssertTrue(header.waitForExistence(timeout: uiWait),
                       "Back from « Carte » returns to the list with the header")
         waitUntil(header, "isHittable == true", timeout: uiWait)
