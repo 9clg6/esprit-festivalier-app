@@ -118,27 +118,32 @@ struct FestivalListView: View {
 
     private var controls: some View {
         VStack(alignment: .leading, spacing: 12) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    filtersChip
-                    GenreChip("Ce week-end", isSelected: model.filter.period == .thisWeekend) {
-                        model.filter.period = model.filter.period == .thisWeekend ? .any : .thisWeekend
-                    }
-                    GenreChip("Autour de moi", isSelected: isAround) { toggleAround() }
-                    ForEach(model.availableGenres, id: \.self) { genre in
-                        GenreChip(genre, isSelected: model.filter.genres.contains(genre)) {
-                            if model.filter.genres.contains(genre) {
-                                model.filter.genres.remove(genre)
-                            } else {
-                                model.filter.genres.insert(genre)
-                            }
+            chips
+            if showsRows, case .loaded = model.state { mapHeader }
+        }
+    }
+
+    /// The filter chips, shared by the list and the full-screen map.
+    private var chips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                filtersChip
+                GenreChip("Ce week-end", isSelected: model.filter.period == .thisWeekend) {
+                    model.filter.period = model.filter.period == .thisWeekend ? .any : .thisWeekend
+                }
+                GenreChip("Autour de moi", isSelected: isAround) { toggleAround() }
+                ForEach(model.availableGenres, id: \.self) { genre in
+                    GenreChip(genre, isSelected: model.filter.genres.contains(genre)) {
+                        if model.filter.genres.contains(genre) {
+                            model.filter.genres.remove(genre)
+                        } else {
+                            model.filter.genres.insert(genre)
                         }
                     }
                 }
             }
-            .scrollClipDisabled()
-            if showsRows, case .loaded = model.state { mapHeader }
         }
+        .scrollClipDisabled()
     }
 
     /// One button: the map is a preview (no touch of its own, so the list still scrolls over it).
@@ -255,10 +260,27 @@ struct FestivalListView: View {
             }
         }
     }
+}
 
+extension FestivalListView {
+    /// Debug builds only: `-openFestival <id>` opens a festival's detail at launch, `-openParticipants YES` then E17.
+    static var initialPath: [Route] {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        let festival = defaults.string(forKey: "openFestival")
+        return (defaults.bool(forKey: "mapMode") ? [.map] : [])
+            + (festival.map { [.festival($0)] + (defaults.bool(forKey: "openParticipants") ? [.participants($0)] : []) }
+                ?? [])
+        #else
+        []
+        #endif
+    }
+}
+
+private extension FestivalListView {
     // MARK: Map
 
-    private var fullMap: some View {
+    var fullMap: some View {
         ZStack(alignment: .bottom) {
             FestivalMapView(
                 festivals: model.upcoming, favoriteIDs: Set(favorites.ids), selection: $selectedOnMap,
@@ -282,27 +304,13 @@ struct FestivalListView: View {
             }
             .padding(16)
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            chips.padding(.horizontal, 16).padding(.vertical, 8).background(.bar)
+        }
         .navigationTitle("Carte")
         .navigationBarTitleDisplayMode(.inline)
     }
-}
 
-extension FestivalListView {
-    /// Debug builds only: `-openFestival <id>` opens a festival's detail at launch, `-openParticipants YES` then E17.
-    static var initialPath: [Route] {
-        #if DEBUG
-        let defaults = UserDefaults.standard
-        let festival = defaults.string(forKey: "openFestival")
-        return (defaults.bool(forKey: "mapMode") ? [.map] : [])
-            + (festival.map { [.festival($0)] + (defaults.bool(forKey: "openParticipants") ? [.participants($0)] : []) }
-                ?? [])
-        #else
-        []
-        #endif
-    }
-}
-
-private extension FestivalListView {
     func openRequestedFestival() {
         guard let id = requestedFestival else { return }
         path = [.festival(id)]
