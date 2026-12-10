@@ -17,6 +17,8 @@ from sources import slug
 
 SITE = "https://esprit-festivalier.fr"
 PAGE = re.compile(rf"{re.escape(SITE)}/(festival|artiste)/([^/]+)/")
+MAX_TRIES = 5
+SAVE_EVERY = 50
 URL = re.compile(r"https?://[^\s\"<>]+")
 
 
@@ -105,10 +107,20 @@ def merge_artist(artist, found):
     return _fill(artist, found, ("photo", "bio"))
 
 
-def fetch(url):
+def _get(url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=20) as r:
+    with urllib.request.urlopen(request, timeout=10) as r:
         return r.read().decode("utf-8")
+
+
+def fetch(url):
+    """The site often hangs on the TLS handshake (about 2 connections in 3 in the real run): a short timeout, then retries."""
+    for _ in range(MAX_TRIES - 1):
+        try:
+            return _get(url)
+        except OSError:
+            time.sleep(1)
+    return _get(url)
 
 
 def fetch_parsed(url, parse, fetch, cache, sleep):
@@ -124,7 +136,7 @@ def fetch_parsed(url, parse, fetch, cache, sleep):
     return found, "fetched"
 
 
-def _enrich(items, kind, slugs, rules, cache, counts):
+def _enrich(items, kind, slugs, rules, cache, counts, save):
     """rules = (parse, merge, name_of, wanted); only wanted items with a page on the site are fetched."""
     parse, merge, name_of, wanted = rules
     out = []
@@ -133,6 +145,8 @@ def _enrich(items, kind, slugs, rules, cache, counts):
         if s:
             found, status = fetch_parsed(f"{SITE}/{kind}/{s}/", parse, fetch, cache, time.sleep)
             counts[status] += 1
+            if status == "fetched" and counts["fetched"] % SAVE_EVERY == 0:
+                save()  # a nightly killed mid-way keeps its progress
             item = merge(item, found)
         out.append(item)
     return out
@@ -166,11 +180,17 @@ def main(argv):
     counts = Counter(fetched=0, cached=0, error=0)
     files = sorted((v1 / "festivals").glob("*.json"))
     old = [_read(p) for p in files]
-    details = _enrich(old, "festival", sitemap["festival"], FESTIVAL_RULES, cache, counts)
-    artists = _enrich(_read(v1 / "artists.json"), "artiste", sitemap["artiste"], ARTIST_RULES, cache, counts)
+
+    def save():
+        args.cache.parent.mkdir(parents=True, exist_ok=True)
+        args.cache.write_text(json.dumps(cache), encoding="utf-8")
+
+    try:
+        details = _enrich(old, "festival", sitemap["festival"], FESTIVAL_RULES, cache, counts, save)
+        artists = _enrich(_read(v1 / "artists.json"), "artiste", sitemap["artiste"], ARTIST_RULES, cache, counts, save)
+    finally:
+        save()  # kept even on failure: the requests took time
     index = _index(_read(v1 / "festivals.json"), details)
-    args.cache.parent.mkdir(parents=True, exist_ok=True)  # kept even on failure: the requests took time
-    args.cache.write_text(json.dumps(cache), encoding="utf-8")
     changed = [(p, d) for p, o, d in zip(files, old, details) if d != o]
     check = validators()
     errors = [e for _, d in changed for e in _errors(check, "festival-detail", d)]
