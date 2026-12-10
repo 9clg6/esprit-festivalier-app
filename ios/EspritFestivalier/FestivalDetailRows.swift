@@ -50,6 +50,7 @@ extension FestivalDetailContent {
         switch tile {
         case .tickets(let url):
             tileButton("ticket", "Billets", id: "tickets", filled: true, label: "Billets, site externe") {
+                track(.ticketClick)
                 safariURL = SafariItem(url: url)
             }
         case .going(let isOn):
@@ -118,7 +119,7 @@ extension FestivalDetailContent {
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         return Group {
             if let url = offer.url {
-                Button { safariURL = SafariItem(url: url) } label: { row }.buttonStyle(.plain)
+                Button { track(.discountUse); safariURL = SafariItem(url: url) } label: { row }.buttonStyle(.plain)
             } else {
                 row
             }

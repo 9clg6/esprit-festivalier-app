@@ -85,11 +85,9 @@ struct ArticleView: View {
         .task(id: model.fullTextDisplayed) {
             // Anonymous: the article and the Paris day only (FR-036), once per day on this device.
             // Only the full text counts: never the excerpt, never a failure.
-            // swiftlint:disable:next todo
-            // TODO(STORY-030): skip when the audience-measurement setting is off; counted by default until it exists.
             guard model.fullTextDisplayed, !counted, let key else { return }
             counted = true
-            try? await environment.reads.articleShown(key, fullText: true, at: .now)
+            try? await environment.audience.articleShown(key, fullText: true, at: .now)
         }
         .onDisappear {
             lookup?.task.cancel()

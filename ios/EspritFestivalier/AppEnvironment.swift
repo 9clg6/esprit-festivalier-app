@@ -27,8 +27,8 @@ struct AppEnvironment: Sendable {
     let offline: OfflineCache
     /// My reactions on articles, on the device until the server (STORY-058, STORY-061).
     let reactions: LocalReactionService
-    /// Anonymous article reads, queued until STORY-030 sends them (STORY-066).
-    let reads: ReadCounter
+    /// Anonymous audience events and their consent switch (STORY-030).
+    let audience: AudienceMeter
     /// "J'y vais" and the favorite rule (STORY-071), on the device until the server.
     let social: SocialModel
     /// The service behind `social`, for the friends screens (STORY-072).
@@ -111,10 +111,7 @@ struct AppEnvironment: Sendable {
             lineups = MockLineupSource()
             artists = MockArtistSource()
             isDemo = true
-            // ponytail: mock account for every kind until the Better Auth client (STORY-021) and the
-            // `/v1/me/sync` client (STORY-023) replace them. The deletion erases this whole folder.
-            auth = MockAuthService(directory: directory.appending(path: "Account"), userDataDirectories: [directory])
-            sync = NoopSyncService()
+            (auth, sync) = Self.mockAccount(directory)
         }
         // Every screen reads a favorite's sheet through the offline copy (STORY-008).
         festivals = OfflineFestivalSource(source: catalog, cache: offline)
@@ -127,13 +124,14 @@ struct AppEnvironment: Sendable {
             scheduler: NotificationScheduler(festivals: festivals, artists: artists, offline: offline),
             socialNotifier: SocialNotifier(directory: directory, events: { try await socialService.events() })
         )
+        let (reads, audience) = Self.audienceMeter(directory)
+        self.audience = audience
         favorites = FavoritesModel(
-            store: favoritesStore, offline: offline, festivals: festivals, notifications: notifications
-        )
+            store: favoritesStore, offline: offline, festivals: festivals, notifications: notifications,
+            onAdded: { id in Task { try? await audience.record(.favoriteAdd, festival: id, at: .now) } })
         picks = PicksModel(store: picksStore, notifications: notifications)
         // Demo counts only with the demo data; the account deletion erases both files with the folder.
         reactions = LocalReactionService(directory: directory, demoCounts: kind == .mock)
-        reads = ReadCounter(directory: directory)
         social = SocialModel(service: socialService, favorites: favorites, now: { appNow() })
         favorites.social = social
         self.socialService = socialService
@@ -147,6 +145,19 @@ struct AppEnvironment: Sendable {
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
             reactions: reactions, reads: reads, social: social, socialService: socialService
         )
+    }
+
+    /// ponytail: mock account for every kind until the Better Auth client (STORY-021) and the
+    /// `/v1/me/sync` client (STORY-023) replace them. The deletion erases this whole folder.
+    private static func mockAccount(_ directory: URL) -> (any AuthService, any SyncService) {
+        (MockAuthService(directory: directory.appending(path: "Account"), userDataDirectories: [directory]),
+         NoopSyncService())
+    }
+
+    /// The article reads and the meter that sends them with the festival events (STORY-030).
+    private static func audienceMeter(_ directory: URL) -> (ReadCounter, AudienceMeter) {
+        let reads = ReadCounter(directory: directory)
+        return (reads, AudienceMeter(directory: directory, reads: reads, sender: UnconfiguredAudienceSender()))
     }
 
     /// A copy of public data: it can be downloaded again, so it stays out of iCloud backups.
