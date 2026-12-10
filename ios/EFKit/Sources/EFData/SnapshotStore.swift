@@ -14,11 +14,14 @@ private struct Manifest: Decodable {
     let files: [Entry]
 }
 
-/// A local copy of the nightly snapshot (`v1/manifest.json` and the files it lists). A refresh downloads only the
-/// files whose sha256 changed, checks each one, and replaces nothing unless all are good. The local manifest is
-/// written last, so an interrupted refresh is simply redone.
+/// A local copy of the nightly snapshot (`v1/manifest.json` and the files it lists). A refresh downloads the three
+/// top-level files and the cached festival details whose sha256 changed (a few at a time), checks each one, and
+/// replaces nothing unless all are good. Other details come one by one when opened. The local manifest is written
+/// last, so an interrupted refresh is simply redone.
 public actor SnapshotStore {
     private static let manifestPath = "v1/manifest.json"
+    private static let topLevel: Set = ["v1/festivals.json", "v1/lineups.json", "v1/artists.json"]
+    private static let maxConcurrentDownloads = 8
     private let baseURL: URL
     private let directory: URL
     private let fetch: @Sendable (URL) async throws -> Data
@@ -39,32 +42,54 @@ public actor SnapshotStore {
         return try await task.value
     }
 
-    /// The bytes of a cached file, or nil if the snapshot does not hold it. An empty cache waits for a first refresh.
+    /// The bytes of a file the snapshot holds: cached, else downloaded alone (hash from the local manifest);
+    /// nil if the snapshot does not list it. An empty cache waits for a first refresh.
     func data(_ path: String) async throws -> Data? {
         if local(Self.manifestPath) == nil { _ = try await refresh() }
-        return local(path)
+        if let cached = local(path) { return cached }
+        guard let entry = localManifest().first(where: { $0.path == path }) else { return nil }
+        let data = try await verified(entry)
+        try write(data, to: path)
+        return data
     }
 
     private func local(_ path: String) -> Data? {
         try? Data(contentsOf: directory.appending(path: path))
     }
 
+    private func localManifest() -> [Manifest.Entry] {
+        local(Self.manifestPath).flatMap { try? catalogDecoder.decode(Manifest.self, from: $0) }?.files ?? []
+    }
+
+    private func verified(_ entry: Manifest.Entry) async throws -> Data {
+        let data = try await fetch(baseURL.appending(path: entry.path))
+        guard Self.sha256(data) == entry.sha256.lowercased() else { throw URLError(.cannotParseResponse) }
+        return data
+    }
+
     private func download() async throws -> Int {
         let remoteBytes = try await fetch(baseURL.appending(path: Self.manifestPath))
         let remote = try catalogDecoder.decode(Manifest.self, from: remoteBytes)
-        let known = Dictionary(
-            (local(Self.manifestPath).flatMap { try? catalogDecoder.decode(Manifest.self, from: $0) }?.files ?? [])
-                .map { ($0.path, $0.sha256) }, uniquingKeysWith: { $1 })
+        let known = Dictionary(localManifest().map { ($0.path, $0.sha256) }, uniquingKeysWith: { $1 })
         for entry in remote.files where !isInside(entry.path) { throw CocoaError(.fileWriteInvalidFileName) }
-        let wanted = remote.files.filter { known[$0.path] != $0.sha256 || local($0.path) == nil }
+        // The top-level files, and the details already cached; any other detail waits until it is opened.
+        let wanted = remote.files.filter {
+            let changed = known[$0.path] != $0.sha256
+            let cached = local($0.path) != nil
+            return Self.topLevel.contains($0.path) ? changed || !cached : changed && cached
+        }
 
-        // Everything is downloaded and checked in memory first: a bad file replaces nothing.
-        // ponytail: sequential, a first refresh of thousands of files is slow; batch it if that hurts.
-        var downloaded: [(path: String, data: Data)] = []
-        for entry in wanted {
-            let data = try await fetch(baseURL.appending(path: entry.path))
-            guard Self.sha256(data) == entry.sha256.lowercased() else { throw URLError(.cannotParseResponse) }
-            downloaded.append((entry.path, data))
+        // The few files wanted are downloaded and checked in memory first: a bad file replaces nothing.
+        let downloaded = try await withThrowingTaskGroup(of: (String, Data).self) { group in
+            var iterator = wanted.makeIterator()
+            var done: [(path: String, data: Data)] = []
+            func next() {
+                guard let entry = iterator.next() else { return }
+                group.addTask { (entry.path, try await self.verified(entry)) }
+            }
+            for _ in 0..<Self.maxConcurrentDownloads { next() }
+            while let file = try await group.next() { done.append(file); next() }
+            return done
         }
         for file in downloaded { try write(file.data, to: file.path) }
         for gone in Set(known.keys).subtracting(remote.files.map(\.path)) {

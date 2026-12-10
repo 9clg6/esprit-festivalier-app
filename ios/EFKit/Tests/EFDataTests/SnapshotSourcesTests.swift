@@ -74,6 +74,43 @@ import EFData
         #expect(await sandbox.server.requests.first == "v1/manifest.json")
     }
 
+    @Test func aDetailNeverCachedIsDownloadedAloneThenCached() async throws {
+        let sandbox = try SnapshotSandbox()
+        let store = try await sandbox.filledStore()
+        let source = SnapshotFestivalSource(store: store)
+
+        let detail = try await source.festival(id: "hellfest")
+
+        #expect(detail.festival.name == "Hellfest")
+        #expect(await sandbox.server.requests == ["v1/festivals/hellfest.json"], "no manifest, no other file")
+        await sandbox.server.clearRequests()
+        #expect(try await source.festival(id: "hellfest").festival.name == "Hellfest")
+        #expect(await sandbox.server.requests.isEmpty)
+    }
+
+    @Test func aDetailWhoseBytesDoNotMatchTheManifestHashIsRefusedAndNotCached() async throws {
+        let sandbox = try SnapshotSandbox()
+        let source = SnapshotFestivalSource(store: try await sandbox.filledStore())
+        await sandbox.server.serveWrongBytes(for: "v1/festivals/hellfest.json")
+
+        await #expect(throws: (any Error).self) { _ = try await source.festival(id: "hellfest") }
+
+        await sandbox.server.stopServingWrongBytes()
+        await sandbox.server.clearRequests()
+        #expect(try await source.festival(id: "hellfest").festival.name == "Hellfest")
+        #expect(await sandbox.server.requests == ["v1/festivals/hellfest.json"], "the bad bytes were not kept")
+    }
+
+    @Test func aDetailThatCannotBeDownloadedIsAnErrorAndTheOtherFestivalsStillWork() async throws {
+        let sandbox = try SnapshotSandbox()
+        let source = SnapshotFestivalSource(store: try await sandbox.filledStore())
+        await sandbox.server.makeUnreachable("v1/festivals/hellfest.json")
+
+        await #expect(throws: (any Error).self) { _ = try await source.festival(id: "hellfest") }
+
+        #expect(try await source.festivals(updatedSince: nil).count == 3)
+    }
+
     @Test func anEmptyCacheAndNoNetworkIsAnError() async throws {
         let sandbox = try SnapshotSandbox()
 
@@ -82,9 +119,9 @@ import EFData
         }
     }
 
-    @Test func aFilledCacheAnswersWithoutAnyNetworkCall() async throws {
+    @Test func aCachedDetailAnswersWithoutAnyNetworkCall() async throws {
         let sandbox = try SnapshotSandbox()
-        _ = try await sandbox.filledStore()
+        _ = try await sandbox.filledStore(cachingDetailsOf: ["hellfest"])
         let source = SnapshotFestivalSource(store: sandbox.store())
 
         #expect(try await source.festivals(updatedSince: nil).count == 3)

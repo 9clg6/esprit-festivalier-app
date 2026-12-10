@@ -8,18 +8,17 @@ import EFData
 private let manifestPath = "v1/manifest.json"
 
 @Suite struct SnapshotStoreTests {
-    @Test func theFirstRefreshDownloadsTheManifestThenEveryListedFile() async throws {
+    @Test func theFirstRefreshDownloadsTheManifestThenOnlyTheThreeTopLevelFiles() async throws {
         let sandbox = try SnapshotSandbox()
-        let listed = await sandbox.server.manifestFiles.map(\.path)
-        try #require(listed.count == 6, "fixture: festivals, lineups, artists and 3 festival details")
+        let topLevel = ["v1/festivals.json", "v1/lineups.json", "v1/artists.json"]
 
         let downloaded = try await sandbox.store().refresh()
 
-        #expect(downloaded == listed.count)
+        #expect(downloaded == 3, "the manifest is not counted, the festival details are not downloaded")
         let requests = await sandbox.server.requests
         #expect(requests.first == manifestPath)
-        #expect(Set(requests.dropFirst()) == Set(listed))
-        #expect(requests.count == listed.count + 1, "each file once")
+        #expect(Set(requests.dropFirst()) == Set(topLevel))
+        #expect(requests.count == 4, "each file once")
     }
 
     @Test func aSecondRefreshOfTheSameSnapshotDownloadsOnlyTheManifest() async throws {
@@ -43,33 +42,78 @@ private let manifestPath = "v1/manifest.json"
         #expect(await sandbox.server.requests == [manifestPath])
     }
 
-    @Test func onlyTheFilesWhoseHashChangedAreDownloaded() async throws {
+    @Test func aCachedDetailWhoseHashChangedIsDownloadedAgain() async throws {
         let sandbox = try SnapshotSandbox()
-        let store = try await sandbox.filledStore()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest"])
         await sandbox.server.replace("v1/festivals/hellfest.json", "\"name\": \"Hellfest\"", with: "\"name\": \"Hellfest 2027\"")
 
         let downloaded = try await store.refresh()
 
         #expect(downloaded == 1)
         #expect(await sandbox.server.requests == [manifestPath, "v1/festivals/hellfest.json"])
-        let detail = try await SnapshotFestivalSource(store: store).festival(id: "hellfest")
+        let detail = try await SnapshotFestivalSource(store: sandbox.store(fetch: noSnapshotNetwork)).festival(id: "hellfest")
         #expect(detail.festival.name == "Hellfest 2027")
     }
 
-    @Test func aFileNewInTheManifestIsDownloaded() async throws {
+    @Test func aTopLevelFileWhoseHashChangedIsDownloadedAgain() async throws {
+        let sandbox = try SnapshotSandbox()
+        let store = try await sandbox.filledStore()
+        await sandbox.server.replace("v1/artists.json", "\"name\": \"Bring Me the Horizon\"", with: "\"name\": \"BMTH\"")
+
+        let downloaded = try await store.refresh()
+
+        #expect(downloaded == 1)
+        #expect(await sandbox.server.requests == [manifestPath, "v1/artists.json"])
+    }
+
+    @Test func aChangedDetailThatWasNeverCachedIsNotDownloadedByARefresh() async throws {
+        let sandbox = try SnapshotSandbox()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest"])
+        await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Les Francofolies de La Rochelle\"", with: "\"name\": \"Les Francofolies 2027\"")
+
+        let downloaded = try await store.refresh()
+
+        #expect(downloaded == 0)
+        #expect(await sandbox.server.requests == [manifestPath])
+        // Opened later, it comes in its new version, checked against the new manifest.
+        let detail = try await SnapshotFestivalSource(store: store).festival(id: "francofolies")
+        #expect(detail.festival.name == "Les Francofolies 2027")
+    }
+
+    @Test func oneRefreshUpdatesEveryChangedCachedDetail() async throws {
+        let sandbox = try SnapshotSandbox()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest", "francofolies", "festival-celte-en-gevaudan"])
+        await sandbox.server.replace("v1/festivals/hellfest.json", "\"name\": \"Hellfest\"", with: "\"name\": \"Hellfest 2027\"")
+        await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Les Francofolies de La Rochelle\"", with: "\"name\": \"Les Francofolies 2027\"")
+        let celte = "v1/festivals/festival-celte-en-gevaudan.json"
+        let celteName = try #require(try await SnapshotFestivalSource(store: sandbox.store(fetch: noSnapshotNetwork)).festival(id: "festival-celte-en-gevaudan").festival.name)
+        await sandbox.server.replace(celte, "\"name\": \"\(celteName)\"", with: "\"name\": \"\(celteName) 2027\"")
+        await sandbox.server.clearRequests()
+
+        let downloaded = try await store.refresh()
+
+        #expect(downloaded == 3)
+        #expect(Set(await sandbox.server.requests) == [manifestPath, "v1/festivals/hellfest.json", "v1/festivals/francofolies.json", celte])
+        let offline = SnapshotFestivalSource(store: sandbox.store(fetch: noSnapshotNetwork))
+        #expect(try await offline.festival(id: "hellfest").festival.name == "Hellfest 2027")
+        #expect(try await offline.festival(id: "francofolies").festival.name == "Les Francofolies 2027")
+        #expect(try await offline.festival(id: "festival-celte-en-gevaudan").festival.name == "\(celteName) 2027")
+    }
+
+    @Test func aDetailNewInTheManifestIsNotDownloadedByARefresh() async throws {
         let sandbox = try SnapshotSandbox()
         let store = try await sandbox.filledStore()
         await sandbox.server.publishRaw(["v1/festivals/new-one.json": Data("{}".utf8)])
 
         let downloaded = try await store.refresh()
 
-        #expect(downloaded == 1)
-        #expect(await sandbox.server.requests == [manifestPath, "v1/festivals/new-one.json"])
+        #expect(downloaded == 0)
+        #expect(await sandbox.server.requests == [manifestPath])
     }
 
     @Test func aFileWhoseBytesDoNotMatchTheManifestHashFailsTheRefreshAndReplacesNothing() async throws {
         let sandbox = try SnapshotSandbox()
-        let store = try await sandbox.filledStore()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["francofolies"])
         // Both files change; the first one is served right, the second one is corrupted.
         await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Les Francofolies de La Rochelle\"", with: "\"name\": \"Les Francofolies 2027\"")
         await sandbox.server.replace("v1/lineups.json", "hellfest", with: "hellfest")
@@ -85,9 +129,23 @@ private let manifestPath = "v1/manifest.json"
         #expect(artists.first?.name == "Bring Me the Horizon")
     }
 
+    @Test func aCachedDetailWhoseBytesDoNotMatchTheManifestHashFailsTheRefreshAndReplacesNothing() async throws {
+        let sandbox = try SnapshotSandbox()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest", "francofolies"])
+        await sandbox.server.replace("v1/festivals/hellfest.json", "\"name\": \"Hellfest\"", with: "\"name\": \"Hellfest 2027\"")
+        await sandbox.server.replace("v1/festivals/francofolies.json", "\"name\": \"Les Francofolies de La Rochelle\"", with: "\"name\": \"Les Francofolies 2027\"")
+        await sandbox.server.serveWrongBytes(for: "v1/festivals/francofolies.json")
+
+        await #expect(throws: (any Error).self) { _ = try await store.refresh() }
+
+        let offline = SnapshotFestivalSource(store: sandbox.store(fetch: noSnapshotNetwork))
+        #expect(try await offline.festival(id: "hellfest").festival.name == "Hellfest")
+        #expect(try await offline.festival(id: "francofolies").festival.name == "Les Francofolies de La Rochelle")
+    }
+
     @Test func aFailedRefreshLeavesTheManifestAloneSoTheNextRefreshFetchesTheChangedFilesAgain() async throws {
         let sandbox = try SnapshotSandbox()
-        let store = try await sandbox.filledStore()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest"])
         await sandbox.server.replace("v1/festivals/hellfest.json", "\"name\": \"Hellfest\"", with: "\"name\": \"Hellfest 2027\"")
         await sandbox.server.replace("v1/artists.json", "\"name\": \"Bring Me the Horizon\"", with: "\"name\": \"BMTH\"")
         await sandbox.server.serveWrongBytes(for: "v1/artists.json")
@@ -103,7 +161,7 @@ private let manifestPath = "v1/manifest.json"
 
     @Test func aNetworkFailureWhileRefreshingKeepsTheExistingCache() async throws {
         let sandbox = try SnapshotSandbox()
-        let store = try await sandbox.filledStore()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["hellfest"])
         await sandbox.server.replace("v1/lineups.json", "2026-11-24T09:00:00Z", with: "2026-12-01T09:00:00Z")
         await sandbox.server.makeUnreachable("v1/lineups.json")
 
@@ -149,7 +207,7 @@ private let manifestPath = "v1/manifest.json"
 
     @Test func aFestivalDroppedFromTheSnapshotIsNoLongerServed() async throws {
         let sandbox = try SnapshotSandbox()
-        let store = try await sandbox.filledStore()
+        let store = try await sandbox.filledStore(cachingDetailsOf: ["francofolies"])
         await sandbox.server.remove("v1/festivals/francofolies.json")
 
         _ = try await store.refresh()

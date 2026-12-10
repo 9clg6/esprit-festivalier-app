@@ -115,10 +115,12 @@ final class SnapshotSandbox: @unchecked Sendable {
         SnapshotStore(baseURL: server.baseURL, directory: directory, fetch: fetch ?? server.fetch)
     }
 
-    /// A store whose cache is already filled by one refresh from the server.
-    func filledStore() async throws -> SnapshotStore {
+    /// A store whose cache is already filled by one refresh from the server, plus the festival details asked for
+    /// (a detail is cached only once someone opened it). The request log is cleared afterwards.
+    func filledStore(cachingDetailsOf ids: [String] = []) async throws -> SnapshotStore {
         let store = store()
         _ = try await store.refresh()
+        for id in ids { _ = try await SnapshotFestivalSource(store: store).festival(id: id) }
         await server.clearRequests()
         return store
     }
