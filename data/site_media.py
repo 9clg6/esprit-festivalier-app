@@ -40,12 +40,15 @@ def site_slug(name, slugs):
 
 
 def _ld(page):
-    m = re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S)
-    try:
-        data = json.loads(m[1]) if m else {}
-    except ValueError:
-        return {}
-    return data if isinstance(data, dict) else {}
+    """The ld+json block that describes the page (the real pages also carry a BreadcrumbList first)."""
+    for block in re.findall(r'<script type="application/ld\+json">(.*?)</script>', page, re.S):
+        try:
+            data = json.loads(block)
+        except ValueError:
+            continue
+        if isinstance(data, dict) and ("image" in data or "description" in data):
+            return data
+    return {}
 
 
 def _url(value):
