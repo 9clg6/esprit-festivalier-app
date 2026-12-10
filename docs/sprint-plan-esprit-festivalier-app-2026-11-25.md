@@ -91,9 +91,9 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-001 · **Priorité :** Must · **Points :** 5
 
 **Critères :**
-- [ ] Résolution des artistes sur MusicBrainz, 1 requête par seconde au plus, User-Agent générique du projet, cache.
-- [ ] Lancement chaque nuit sur le Mac de Clément (launchd, ADR-010) ; publication sur R2 (`staging`) dès que le compte Cloudflare existe, fichiers sur le Mac en attendant ; alerte en cas d'échec.
-- [ ] `manifest.json` liste les fichiers et leurs versions.
+- [x] Résolution des artistes sur MusicBrainz, 1 requête par seconde au plus, User-Agent générique du projet, cache.
+- [x] Lancement chaque nuit sur le Mac de Clément (launchd, ADR-010) ; publication sur R2 (`staging`) dès que le compte Cloudflare existe, fichiers sur le Mac en attendant ; alerte en cas d'échec. (R2 : à brancher quand le compte existe.)
+- [x] `manifest.json` liste les fichiers et leurs versions.
 
 **Dépendances :** STORY-005
 

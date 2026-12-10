@@ -114,7 +114,7 @@ sprints:
       - story_id: "STORY-006"
         title: "Artistes MusicBrainz et publication nocturne"
         points: 5
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-098"
         title: "Sources DATAtourisme, OpenAgenda et Wikidata"
