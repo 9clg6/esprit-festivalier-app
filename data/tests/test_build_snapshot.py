@@ -285,8 +285,9 @@ def test_build_keeps_the_ministry_festivals_and_the_demo_ones(tmp_path, csv_text
     ids = {e["id"] for e in read(v1 / "festivals.json")}
     demo_ids = {d["festival"]["id"] for d in read(MOCKS / "festivals.json")}
     assert demo_ids <= ids
-    assert {"festival-celte-en-gevaudan", "ete-electrique"} <= ids
     assert "festival-variable" not in ids
+    # 2026-12-10 rule: period-only festivals without a lineup are no longer published
+    assert not {"festival-celte-en-gevaudan", "ete-electrique"} & ids
 
 
 def test_a_demo_festival_found_in_the_ministry_list_is_merged_once(tmp_path, csv_text):
