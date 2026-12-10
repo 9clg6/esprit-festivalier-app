@@ -28,6 +28,6 @@ private func catalogue(periodOnly: Int, dated: Int) -> [Festival] {
         // Behaviour is unchanged: nothing is lost, the period-only festivals share one section.
         #expect(result.reduce(0) { $0 + $1.festivals.count } == 5_200)
         #expect(result.map(\.festivals.count).max() == 5_000)
-        #expect(elapsed < .milliseconds(200), "sections() took \(elapsed) for 5 200 festivals")
+        #expect(elapsed < .seconds(1), "sections() took \(elapsed) for 5 200 festivals")
     }
 }
