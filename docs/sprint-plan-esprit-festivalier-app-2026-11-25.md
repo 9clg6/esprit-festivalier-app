@@ -734,8 +734,8 @@ Le MVP (epics 1 à 4) se construit en 9 sprints de deux semaines. La bêta TestF
 **Epic :** EPIC-002 · **Priorité :** Should (validé par Clément le 2026-12-10) · **Points :** 2
 
 **Critères :**
-- [ ] Page artiste (E8) : liens « Apple Music », « Spotify », « Deezer », sans API ni clé : URL de recherche sur le nom de l'artiste, encodée (ouvre l'app si elle est installée, sinon le site).
-- [ ] Construction des URL dans `EFDomain`, testée (accents, espaces, « & »).
+- [x] Page artiste (E8) : liens « Apple Music », « Spotify », « Deezer », sans API ni clé : URL de recherche sur le nom de l'artiste, encodée (ouvre l'app si elle est installée, sinon le site).
+- [x] Construction des URL dans `EFDomain`, testée (accents, espaces, « & »).
 - [ ] Liens discrets (pas de gros bouton), cibles de 44 pt, libellés VoiceOver « Écouter <artiste> sur <service> ».
 
 **Dépendances :** STORY-017

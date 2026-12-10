@@ -170,10 +170,13 @@ struct ArtistView: View {
         HStack(spacing: 0) {
             Text("Écouter").efText(.caption).foregroundStyle(EFTextColor.ink2.color).padding(.trailing, 8)
             ForEach(MusicService.allCases, id: \.self) { service in
-                Link(service.title, destination: service.searchURL(for: artist.name))
-                    .efText(.caption).foregroundStyle(EFTextColor.accentDark.color)
-                    .padding(.horizontal, 8)
-                    .frame(minWidth: 44, minHeight: 44)
+                Link(destination: service.searchURL(for: artist.name)) {
+                    Text(service.title)
+                        .efText(.caption).foregroundStyle(EFTextColor.accentDark.color)
+                        .padding(.horizontal, 8)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
                     .accessibilityLabel("Écouter \(artist.name) sur \(service.title)")
                     .accessibilityIdentifier("artist.listen.\(String(describing: service))")
             }
