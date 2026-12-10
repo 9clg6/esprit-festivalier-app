@@ -1,0 +1,22 @@
+[
+ {
+  "festivalId": "hellfest",
+  "announcedOn": "2026-11-24T09:00:00Z",
+  "artistIds": [
+   "bring-me-the-horizon",
+   "iron-maiden",
+   "limp-bizkit",
+   "the-offspring"
+  ]
+ },
+ {
+  "festivalId": "francofolies",
+  "announcedOn": "2026-11-06T09:00:00Z",
+  "artistIds": [
+   "gims",
+   "zaz",
+   "youssou-ndour",
+   "luiza"
+  ]
+ }
+]
