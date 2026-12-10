@@ -165,4 +165,22 @@ final class FestivalsMapFlowTests: XCTestCase {
                       "Back from « Carte » returns to the list with the header")
         waitUntil(header, "isHittable == true", timeout: uiWait)
     }
+
+    /// TestFlight feedback 2026-12-10: the full map has no filters. It shows the same chips as the list.
+    func testTheFullMapShowsTheFilterChips() {
+        launchApp()
+        openFullMap()
+        XCTAssertTrue(app.buttons["Filtres"].waitForExistence(timeout: uiWait), "« Filtres » chip on the full map")
+        XCTAssertTrue(app.buttons["Ce week-end"].exists, "« Ce week-end » chip on the full map")
+    }
+
+    func testTheFilterSheetOpensFromTheFullMap() {
+        launchApp()
+        openFullMap()
+        let filters = app.buttons["Filtres"]
+        XCTAssertTrue(filters.waitForExistence(timeout: uiWait), "« Filtres » chip on the full map")
+        waitUntil(filters, "isHittable == true", timeout: uiWait)
+        filters.tap()
+        XCTAssertTrue(app.navigationBars["Filtres"].waitForExistence(timeout: uiWait), "filter sheet over the map")
+    }
 }
