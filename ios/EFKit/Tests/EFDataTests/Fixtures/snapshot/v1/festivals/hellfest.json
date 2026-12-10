@@ -1,0 +1,91 @@
+{
+ "festival": {
+  "id": "hellfest",
+  "name": "Hellfest",
+  "city": "Clisson",
+  "region": "Pays de la Loire",
+  "latitude": 47.09583,
+  "longitude": -1.26806,
+  "startDate": "2027-06-17T00:00:00+02:00",
+  "endDate": "2027-06-20T23:59:00+02:00",
+  "website": "https://www.hellfest.fr/",
+  "description": "Festival rock et metal à Clisson, annoncé du 17 au 20 juin 2027. Programmation et horaires : données de démonstration.",
+  "imageURL": "https://esprit-festivalier.fr/media/2026/10/capture-d-ecran-2026-10-29-a-22.52.28-cf9efcb3.png?w=1280",
+  "imageCredit": "Mathilde Baës",
+  "genres": [
+   "Rock / Metal"
+  ],
+  "pageURL": "https://esprit-festivalier.fr/festival/hellfest/",
+  "ticketURL": "https://tickets.hellfest.fr/",
+  "ids": {
+   "ministry": "FEST_44043_1700",
+   "wikidata": "Q247500"
+  },
+  "sources": [
+   {
+    "name": "Liste des festivals en France",
+    "producer": "Ministère de la Culture",
+    "url": "https://www.data.gouv.fr/fr/datasets/liste-des-festivals-en-france/",
+    "updatedAt": "2026-12-10T08:52:26Z"
+   }
+  ]
+ },
+ "stages": [
+  {
+   "id": "hellfest-mainstage-1",
+   "festivalId": "hellfest",
+   "name": "Mainstage 1"
+  },
+  {
+   "id": "hellfest-mainstage-2",
+   "festivalId": "hellfest",
+   "name": "Mainstage 2"
+  },
+  {
+   "id": "hellfest-temple",
+   "festivalId": "hellfest",
+   "name": "Temple"
+  }
+ ],
+ "performances": [
+  {
+   "id": "hellfest-bring-me-the-horizon",
+   "festivalId": "hellfest",
+   "stageId": "hellfest-mainstage-1",
+   "artistId": "bring-me-the-horizon",
+   "start": "2027-06-17T18:00:00+02:00",
+   "end": "2027-06-17T19:15:00+02:00"
+  },
+  {
+   "id": "hellfest-iron-maiden",
+   "festivalId": "hellfest",
+   "stageId": "hellfest-mainstage-2",
+   "artistId": "iron-maiden",
+   "start": "2027-06-18T18:00:00+02:00",
+   "end": "2027-06-18T19:15:00+02:00"
+  },
+  {
+   "id": "hellfest-limp-bizkit",
+   "festivalId": "hellfest",
+   "stageId": "hellfest-temple",
+   "artistId": "limp-bizkit",
+   "start": "2027-06-17T22:00:00+02:00",
+   "end": "2027-06-17T23:15:00+02:00"
+  },
+  {
+   "id": "hellfest-the-offspring",
+   "festivalId": "hellfest",
+   "stageId": "hellfest-mainstage-1",
+   "artistId": "the-offspring",
+   "start": "2027-06-20T18:00:00+02:00",
+   "end": "2027-06-20T19:15:00+02:00"
+  }
+ ],
+ "summary": "Le Hellfest réunit à Clisson, en Loire-Atlantique, les fans de rock et de metal pour quatre jours de concerts.",
+ "practicalInfo": [
+  {
+   "title": "Billets",
+   "text": "Les pass 4 jours 2027 sont tous vendus et la revente officielle est ouverte. Les pass 1 jour sont mis en vente au premier trimestre 2027, limités à 2 pass par jour et par commande. Infos relevées le 2 novembre 2026 : vérifie sur le site officiel."
+  }
+ ]
+}

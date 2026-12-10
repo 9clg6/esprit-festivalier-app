@@ -88,6 +88,35 @@ struct AppEnvironment: Sendable {
                 directory.appending(path: "Offline/Articles")))
     }
 
+    /// Snapshot reads the nightly snapshot and refreshes it once at launch (offline or failing, the copy on the
+    /// device stays); mock and backoffice (not built yet) serve the demo.
+    private static func catalog(_ kind: DataSourceKind) -> CatalogSources {
+        guard kind == .snapshot else {
+            return CatalogSources(
+                festivals: MockFestivalSource(), lineups: MockLineupSource(), artists: MockArtistSource())
+        }
+        let store = snapshotStore()
+        Task { _ = try? await store.refresh() }
+        return CatalogSources(
+            festivals: SnapshotFestivalSource(store: store), lineups: SnapshotLineupSource(store: store),
+            artists: SnapshotArtistSource(store: store))
+    }
+
+    private struct CatalogSources {
+        let festivals: any FestivalSource
+        let lineups: any LineupSource
+        let artists: any ArtistSource
+    }
+
+    /// The nightly snapshot, kept in Caches: it can be downloaded again.
+    private static func snapshotStore() -> SnapshotStore {
+        let base = Bundle.main.object(forInfoDictionaryKey: "EF_SNAPSHOT_URL") as? String
+        return SnapshotStore(
+            baseURL: URL(string: base ?? "") ?? URL(string: "https://invalid.example")!,
+            directory: URL.cachesDirectory.appending(path: "EspritFestivalier/Snapshot"),
+            fetch: { url in try await URLSession.shared.data(from: url).0 })
+    }
+
     @MainActor init(kind: DataSourceKind) {
         // Articles always come from the live site feed, whatever the data source.
         let feed = SiteFeed()
@@ -102,17 +131,12 @@ struct AppEnvironment: Sendable {
         authorPages = SitePageAuthorSource()
         knownAuthors = KnownAuthorsStore()
         let catalog: any FestivalSource
-        let auth: any AuthService
-        let sync: any SyncService
-        switch kind {
-        case .mock, .snapshot, .backoffice:
-            // ponytail: only mock exists; snapshot and backoffice fall back to it until STORY-007.
-            catalog = MockFestivalSource()
-            lineups = MockLineupSource()
-            artists = MockArtistSource()
-            isDemo = true
-            (auth, sync) = Self.mockAccount(directory)
-        }
+        let sources = Self.catalog(kind)
+        catalog = sources.festivals
+        lineups = sources.lineups
+        artists = sources.artists
+        isDemo = kind != .snapshot
+        let (auth, sync) = Self.mockAccount(directory)
         // Every screen reads a favorite's sheet through the offline copy (STORY-008).
         festivals = OfflineFestivalSource(source: catalog, cache: offline)
         let favoritesStore = FavoritesStore(directory: directory)

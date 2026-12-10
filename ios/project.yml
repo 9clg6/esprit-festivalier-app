@@ -18,6 +18,7 @@ targets:
       path: EspritFestivalier/Info.plist
       properties:
         EF_DATA_SOURCE: $(EF_DATA_SOURCE)
+        EF_SNAPSHOT_URL: https://pub-a693466d3bbb4b3e9067eb61bfceeb88.r2.dev
         ITSAppUsesNonExemptEncryption: false
         CFBundleLocalizations: [fr]
         NSLocationWhenInUseUsageDescription: Ta position sert à trouver les festivals autour de toi. Elle reste sur ton téléphone.
@@ -52,6 +53,9 @@ targets:
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
         CODE_SIGN_STYLE: Automatic
+      configs:
+        Release:
+          EF_DATA_SOURCE: snapshot
   EspritFestivalierUITests:
     type: bundle.ui-testing
     platform: iOS

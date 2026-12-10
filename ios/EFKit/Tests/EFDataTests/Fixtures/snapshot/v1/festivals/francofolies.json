@@ -1,0 +1,100 @@
+{
+ "festival": {
+  "id": "francofolies",
+  "name": "Les Francofolies de La Rochelle",
+  "city": "La Rochelle",
+  "region": "Nouvelle-Aquitaine",
+  "latitude": 46.1555,
+  "longitude": -1.1525,
+  "startDate": "2027-07-10T00:00:00+02:00",
+  "endDate": "2027-07-14T23:59:00+02:00",
+  "website": "https://www.francofolies.fr/",
+  "description": "Festival de la chanson francophone à La Rochelle, en juillet. Programmation et horaires : données de démonstration.",
+  "imageURL": "https://esprit-festivalier.fr/media/2026/10/francofolies-photos1-8e47e19a.jpg?w=1280",
+  "imageCredit": "Esprit Festivalier",
+  "genres": [
+   "Éclectique",
+   "Rock / Metal",
+   "Pop"
+  ],
+  "pageURL": "https://esprit-festivalier.fr/festival/francofolies/",
+  "ticketURL": "https://billetterie.francofolies.fr/",
+  "partner": {
+   "tier": "reseaux",
+   "offer": {
+    "title": "Offre de démonstration",
+    "detail": "Avantage simulé, à confirmer avec le festival.",
+    "url": "https://www.francofolies.fr/"
+   }
+  },
+  "ids": {
+   "ministry": "FEST_17300_2832"
+  },
+  "sources": [
+   {
+    "name": "Liste des festivals en France",
+    "producer": "Ministère de la Culture",
+    "url": "https://www.data.gouv.fr/fr/datasets/liste-des-festivals-en-france/",
+    "updatedAt": "2026-12-10T08:52:26Z"
+   }
+  ]
+ },
+ "stages": [
+  {
+   "id": "francofolies-scene-jean-louis-foulquier",
+   "festivalId": "francofolies",
+   "name": "Scène Jean-Louis Foulquier"
+  },
+  {
+   "id": "francofolies-grand-theatre-de-la-passerelle",
+   "festivalId": "francofolies",
+   "name": "Grand Théâtre de la Passerelle"
+  },
+  {
+   "id": "francofolies-scene-verdiere",
+   "festivalId": "francofolies",
+   "name": "Scène Verdière"
+  }
+ ],
+ "performances": [
+  {
+   "id": "francofolies-gims",
+   "festivalId": "francofolies",
+   "stageId": "francofolies-scene-jean-louis-foulquier",
+   "artistId": "gims",
+   "start": "2027-07-10T18:00:00+02:00",
+   "end": "2027-07-10T19:15:00+02:00"
+  },
+  {
+   "id": "francofolies-zaz",
+   "festivalId": "francofolies",
+   "stageId": "francofolies-grand-theatre-de-la-passerelle",
+   "artistId": "zaz",
+   "start": "2027-07-11T18:00:00+02:00",
+   "end": "2027-07-11T19:15:00+02:00"
+  },
+  {
+   "id": "francofolies-youssou-ndour",
+   "festivalId": "francofolies",
+   "stageId": "francofolies-scene-verdiere",
+   "artistId": "youssou-ndour",
+   "start": "2027-07-12T18:00:00+02:00",
+   "end": "2027-07-12T19:15:00+02:00"
+  },
+  {
+   "id": "francofolies-luiza",
+   "festivalId": "francofolies",
+   "stageId": "francofolies-scene-jean-louis-foulquier",
+   "artistId": "luiza",
+   "start": "2027-07-13T18:00:00+02:00",
+   "end": "2027-07-13T19:15:00+02:00"
+  }
+ ],
+ "summary": "Les Francofolies animent La Rochelle chaque mois de juillet autour de la chanson francophone et de scènes variées.",
+ "practicalInfo": [
+  {
+   "title": "Eau",
+   "text": "Des points d'eau et des fontaines sont répartis sur le site, en accès gratuit (information de l'édition 2026)."
+  }
+ ]
+}

@@ -39,6 +39,8 @@
 	<string>1</string>
 	<key>EF_DATA_SOURCE</key>
 	<string>$(EF_DATA_SOURCE)</string>
+	<key>EF_SNAPSHOT_URL</key>
+	<string>https://pub-a693466d3bbb4b3e9067eb61bfceeb88.r2.dev</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSContactsUsageDescription</key>

@@ -22,16 +22,10 @@ struct MockCatalog: Sendable {
         }
     }()
 
-    private static let decoder: JSONDecoder = {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        return decoder
-    }()
-
     private static func load<T: Decodable>(_ name: String) throws -> T {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        return try decoder.decode(T.self, from: Data(contentsOf: url))
+        return try catalogDecoder.decode(T.self, from: Data(contentsOf: url))
     }
 }

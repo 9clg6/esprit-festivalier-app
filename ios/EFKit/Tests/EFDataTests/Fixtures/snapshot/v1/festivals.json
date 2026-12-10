@@ -1,0 +1,44 @@
+[
+ {
+  "id": "hellfest",
+  "name": "Hellfest",
+  "city": "Clisson",
+  "region": "Pays de la Loire",
+  "latitude": 47.09583,
+  "longitude": -1.26806,
+  "startDate": "2027-06-17T00:00:00+02:00",
+  "endDate": "2027-06-20T23:59:00+02:00",
+  "genres": [
+   "Rock / Metal"
+  ],
+  "imageURL": "https://esprit-festivalier.fr/media/2026/10/capture-d-ecran-2026-10-29-a-22.52.28-cf9efcb3.png?w=1280"
+ },
+ {
+  "id": "francofolies",
+  "name": "Les Francofolies de La Rochelle",
+  "city": "La Rochelle",
+  "region": "Nouvelle-Aquitaine",
+  "latitude": 46.1555,
+  "longitude": -1.1525,
+  "startDate": "2027-07-10T00:00:00+02:00",
+  "endDate": "2027-07-14T23:59:00+02:00",
+  "genres": [
+   "Éclectique",
+   "Rock / Metal",
+   "Pop"
+  ],
+  "imageURL": "https://esprit-festivalier.fr/media/2026/10/francofolies-photos1-8e47e19a.jpg?w=1280"
+ },
+ {
+  "id": "festival-celte-en-gevaudan",
+  "name": "Festival celte en Gevaudan",
+  "city": "Saugues",
+  "region": "Auvergne-Rhône-Alpes",
+  "latitude": 44.9482034569,
+  "longitude": 3.53883236387,
+  "period": "saison",
+  "genres": [
+   "Musique celtique"
+  ]
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "festival": {
+  "name": "Festival celte en Gevaudan",
+  "city": "Saugues",
+  "latitude": 44.9482034569,
+  "longitude": 3.53883236387,
+  "period": "saison",
+  "genres": [
+   "Musique celtique"
+  ],
+  "ids": {
+   "ministry": "FEST_43234_6254"
+  },
+  "sources": [
+   {
+    "name": "Liste des festivals en France",
+    "producer": "Ministère de la Culture",
+    "url": "https://www.data.gouv.fr/fr/datasets/liste-des-festivals-en-france/",
+    "updatedAt": "2026-12-10T08:52:26Z"
+   }
+  ],
+  "region": "Auvergne-Rhône-Alpes",
+  "website": "https://www.festivalengevaudan.com",
+  "id": "festival-celte-en-gevaudan"
+ },
+ "stages": [],
+ "performances": []
+}

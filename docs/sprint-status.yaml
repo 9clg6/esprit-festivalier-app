@@ -129,7 +129,7 @@ sprints:
       - story_id: "STORY-007"
         title: "Sources instantané et cache"
         points: 5
-        status: "not_started"
+        status: "completed"
         assigned_to: null
       - story_id: "STORY-018"
         title: "Favoris et Mes festivals"
