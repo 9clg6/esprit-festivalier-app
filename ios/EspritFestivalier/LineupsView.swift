@@ -127,7 +127,7 @@ struct FestivalLineupView: View {
     }
 }
 
-/// E8: the artist, their photo with its credit, and their upcoming festivals. No genres nor Apple Music link yet.
+/// E8: the artist, their photo with its credit, and their listening links and their upcoming festivals.
 struct ArtistView: View {
     @Environment(FavoritesModel.self) private var favorites
     let artistId: Artist.ID
@@ -165,6 +165,24 @@ struct ArtistView: View {
             .accessibilityIdentifier("artist.photoCredit")
     }
 
+    /// STORY-101: three discreet links, opened by the system (the app via universal link, else Safari).
+    private func listenOn(_ artist: Artist) -> some View {
+        HStack(spacing: 0) {
+            Text("Écouter").efText(.caption).foregroundStyle(EFTextColor.ink2.color).padding(.trailing, 8)
+            ForEach(MusicService.allCases, id: \.self) { service in
+                Link(destination: service.searchURL(for: artist.name)) {
+                    Text(service.title)
+                        .efText(.caption).foregroundStyle(EFTextColor.accentDark.color)
+                        .padding(.horizontal, 8)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                    .accessibilityLabel("Écouter \(artist.name) sur \(service.title)")
+                    .accessibilityIdentifier("artist.listen.\(String(describing: service))")
+            }
+        }
+    }
+
     private func content(_ artist: Artist, festivals: [Festival]) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -188,6 +206,7 @@ struct ArtistView: View {
                             .accessibilityIdentifier("artist.siteLink")
                     }
                 }
+                listenOn(artist)
                 VStack(alignment: .leading, spacing: 12) {
                     SectionHeader("En festival")
                     if festivals.isEmpty {

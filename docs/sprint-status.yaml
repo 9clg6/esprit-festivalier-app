@@ -446,7 +446,7 @@ sprints:
       - story_id: "STORY-101"
         title: "Écouter sur… (Apple Music, Spotify, Deezer)"
         points: 2
-        status: "not_started"
+        status: "completed"
         assigned_to: null
 
 velocity:
