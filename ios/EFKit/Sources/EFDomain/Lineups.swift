@@ -47,6 +47,7 @@ public enum Lineups {
     }
 
     private static func upcomingById(_ festivals: [Festival], now: Date) -> [Festival.ID: Festival] {
-        Dictionary(festivals.filter { !$0.hasEnded(at: now) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        Dictionary(
+            festivals.filter { !$0.hasEnded(at: now) }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }
