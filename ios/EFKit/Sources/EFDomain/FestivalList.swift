@@ -20,20 +20,23 @@ public enum FestivalList {
             .filter { !$0.hasEnded(at: now) }
             .sorted(by: Festival.startOrder)
         // Sorted by start, so festivals of one month (or one period) are adjacent.
-        var sections: [FestivalListSection] = []
+        // Titles and groups live in separate arrays: appending to a group inside an array of structs would copy it.
+        var titles: [String] = []
+        var groups: [[Festival]] = []
         for festival in upcoming {
             let title: String
             switch festival.timing {
             case .dates(let start, _): title = formatter.string(from: start).uppercased(with: calendar.locale)
             case .period(let period): title = period.label.uppercased(with: calendar.locale)
             }
-            if let last = sections.last, last.title == title {
-                sections[sections.count - 1] = FestivalListSection(title: title, festivals: last.festivals + [festival])
+            if titles.last == title {
+                groups[groups.count - 1].append(festival)
             } else {
-                sections.append(FestivalListSection(title: title, festivals: [festival]))
+                titles.append(title)
+                groups.append([festival])
             }
         }
-        return sections
+        return zip(titles, groups).map { FestivalListSection(title: $0, festivals: $1) }
     }
 
     /// The partners not ended before `now`, soonest start first then name: the « À la une · Partenaires » cards.

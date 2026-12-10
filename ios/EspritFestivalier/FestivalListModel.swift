@@ -11,8 +11,16 @@ final class FestivalListModel {
         case failed
     }
 
-    private(set) var state = State.loading
-    var filter = FestivalFilter()
+    private(set) var state = State.loading { didSet { refresh() } }
+    var filter = FestivalFilter() { didSet { refreshShown() } }
+    // Computed once per change of state or filter, not per SwiftUI render (3 000+ festivals).
+    private(set) var sections: [FestivalListSection] = []
+    /// Not finished festivals matching the filter: what the list, the map and "Voir N festivals" show.
+    private(set) var upcoming: [Festival] = []
+    /// The « À la une · Partenaires » cards: partners among the festivals shown.
+    private(set) var partners: [Festival] = []
+    private(set) var availableGenres: [String] = []
+    private(set) var availableRegions: [String] = []
     private let source: any FestivalSource
     let calendar: Calendar
 
@@ -35,21 +43,8 @@ final class FestivalListModel {
         if case .loaded(let festivals) = state { festivals } else { [] }
     }
 
-    /// The list sections: filtered, then upcoming festivals by month.
-    var sections: [FestivalListSection] { sections(for: filter) }
-
-    /// Not finished festivals matching the filter: what the list, the map and "Voir N festivals" show.
-    var upcoming: [Festival] { sections.flatMap(\.festivals) }
-
-    /// The « À la une · Partenaires » cards: partners among the festivals shown.
-    var partners: [Festival] { FestivalList.partners(from: upcoming, now: Date()) }
-
-    func count(for filter: FestivalFilter) -> Int { sections(for: filter).reduce(0) { $0 + $1.festivals.count } }
-
-    var availableGenres: [String] { FestivalFilter.availableGenres(in: festivals) }
-
-    var availableRegions: [String] {
-        Set(festivals.compactMap(\.region)).sorted { $0.compare($1, locale: calendar.locale) == .orderedAscending }
+    func count(for filter: FestivalFilter) -> Int {
+        filter == self.filter ? upcoming.count : sections(for: filter).reduce(0) { $0 + $1.festivals.count }
     }
 
     /// The date-interval end is the end of the last chosen day.
@@ -57,6 +52,19 @@ final class FestivalListModel {
         let first = calendar.startOfDay(for: start)
         let last = calendar.date(bySettingHour: 23, minute: 59, second: 59, of: max(start, end)) ?? end
         return .dates(DateInterval(start: first, end: max(first, last)))
+    }
+
+    private func refresh() {
+        availableGenres = FestivalFilter.availableGenres(in: festivals)
+        availableRegions = Set(festivals.compactMap(\.region))
+            .sorted { $0.compare($1, locale: calendar.locale) == .orderedAscending }
+        refreshShown()
+    }
+
+    private func refreshShown() {
+        sections = sections(for: filter)
+        upcoming = sections.flatMap(\.festivals)
+        partners = FestivalList.partners(from: upcoming, now: Date())
     }
 
     private func sections(for filter: FestivalFilter) -> [FestivalListSection] {
