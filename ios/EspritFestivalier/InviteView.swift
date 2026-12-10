@@ -20,6 +20,7 @@ extension View {
 private struct InviteSheetModifier: ViewModifier {
     @Binding var target: InviteTarget?
     let environment: AppEnvironment
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confirmation: String?
 
     func body(content: Content) -> some View {
@@ -41,7 +42,7 @@ private struct InviteSheetModifier: ViewModifier {
                         .onAppear { AccessibilityNotification.Announcement(confirmation).post() }
                 }
             }
-            .animation(.default, value: confirmation)
+            .animation(reduceMotion ? nil : .default, value: confirmation)
             .task(id: confirmation) {
                 guard confirmation != nil else { return }
                 try? await Task.sleep(for: .seconds(3))

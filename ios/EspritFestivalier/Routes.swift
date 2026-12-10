@@ -141,6 +141,26 @@ struct ArtistAvatar: View {
     var identifiers: (photo: String, initials: String)?
 
     var body: some View {
+        // The initials only show without a loaded photo: under one they would be text on a picture.
+        Group {
+            if let photo {
+                AsyncImage(url: photo.resized(toWidth: pixelWidth)) { phase in
+                    if let image = phase.image { image.resizable().scaledToFill() } else { initialsText }
+                }
+            } else {
+                initialsText
+            }
+        }
+        .frame(width: size, height: size)
+        .background(EFColorToken.sky.color, in: Circle())
+        .clipShape(Circle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(photo == nil ? "" : "Photo de \(name)")
+        .accessibilityIdentifier(identifiers.map { photo == nil ? $0.initials : $0.photo } ?? "")
+        .accessibilityHidden(identifiers == nil)
+    }
+
+    private var initialsText: some View {
         Text(initials)
             .font(EFTextStyle.title2.font)
             .foregroundStyle(EFTextColor.accentDark.color)
@@ -148,20 +168,6 @@ struct ArtistAvatar: View {
             .lineLimit(1)
             .minimumScaleFactor(0.3)
             .padding(.horizontal, size / 10)
-            .frame(width: size, height: size)
-            .background(EFColorToken.sky.color, in: Circle())
-            .overlay {
-                if let photo {
-                    AsyncImage(url: photo.resized(toWidth: pixelWidth)) { phase in
-                        if let image = phase.image { image.resizable().scaledToFill() }
-                    }
-                    .clipShape(Circle())
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(photo == nil ? "" : "Photo de \(name)")
-            .accessibilityIdentifier(identifiers.map { photo == nil ? $0.initials : $0.photo } ?? "")
-            .accessibilityHidden(identifiers == nil)
     }
 
     /// A width the site serves (any other `w` returns the 3 MB original).

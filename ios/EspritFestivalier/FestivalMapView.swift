@@ -19,7 +19,7 @@ struct FestivalMapView: UIViewRepresentable {
         let map = MKMapView()
         map.delegate = context.coordinator
         map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: "pin")
-        map.register(MKMarkerAnnotationView.self, forAnnotationViewWithReuseIdentifier: "cluster")
+        map.register(MKAnnotationView.self, forAnnotationViewWithReuseIdentifier: "cluster")
         map.tintColor = UIColor(EFColorToken.accentFill.color)
         map.pointOfInterestFilter = .excludingAll
         map.setRegion(
@@ -47,6 +47,24 @@ struct FestivalMapView: UIViewRepresentable {
                     span: MKCoordinateSpan(latitudeDelta: 1, longitudeDelta: 1)
                 ), animated: true)
             }
+        }
+    }
+
+    /// A cluster: the count drawn in a circle. The marker's own text label does not follow Dynamic Type.
+    static func clusterImage(_ count: Int) -> UIImage {
+        let text = NSAttributedString(string: "\(count)", attributes: [
+            .font: UIFont.systemFont(ofSize: 17, weight: .bold), .foregroundColor: UIColor.white
+        ])
+        let size = CGSize(width: 40, height: 40)
+        let textSize = text.size()
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            UIColor(EFColorToken.accentFill.color).setFill()
+            UIBezierPath(ovalIn: CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)).fill()
+            UIColor.white.setStroke()
+            let ring = UIBezierPath(ovalIn: CGRect(origin: .zero, size: size).insetBy(dx: 1.5, dy: 1.5))
+            ring.lineWidth = 2
+            ring.stroke()
+            text.draw(at: CGPoint(x: (size.width - textSize.width) / 2, y: (size.height - textSize.height) / 2))
         }
     }
 
@@ -111,8 +129,9 @@ struct FestivalMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
             if let cluster = annotation as? MKClusterAnnotation {
-                let view = marker(mapView, id: "cluster", annotation: cluster)
-                view.glyphText = "\(cluster.memberAnnotations.count)"
+                let view = mapView.dequeueReusableAnnotationView(withIdentifier: "cluster", for: cluster)
+                view.annotation = cluster
+                view.image = FestivalMapView.clusterImage(cluster.memberAnnotations.count)
                 view.accessibilityLabel = "\(cluster.memberAnnotations.count) festivals, touche pour zoomer"
                 return view
             }

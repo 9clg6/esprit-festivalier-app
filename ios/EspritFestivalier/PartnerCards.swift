@@ -7,6 +7,7 @@ struct PartnerCards: View {
     let festivals: [Festival]
     let isDemo: Bool
     let open: (Festival.ID) -> Void
+    @ScaledMetric(relativeTo: .title2) private var cardHeight = 260
 
     var body: some View {
         if !festivals.isEmpty {
@@ -47,35 +48,41 @@ struct PartnerCards: View {
     }
 
     private func card(_ festival: Festival) -> some View {
-        Color(EFColorToken.thumb.color)
-            .frame(width: 270, height: 300)
-            .overlay {
-                AsyncImage(url: festival.imageURL) { phase in
-                    if let image = phase.image { image.resizable().scaledToFill() }
+        // The text sets the height from `cardHeight` up, so large type grows the card instead of being clipped.
+        VStack(alignment: .leading, spacing: 4) {
+            Text(festival.name).efText(.title2).foregroundStyle(EFTextColor.onFill.color)
+            Text(dates(festival)).font(.subheadline).foregroundStyle(EFTextColor.onFill.color)
+        }
+        .padding(16).padding(.top, 48)
+        .frame(width: 270, alignment: .leading)
+        .frame(minHeight: cardHeight, alignment: .bottomLeading)
+        .background {
+            Color(EFColorToken.thumb.color)
+                .overlay {
+                    Color.clear.overlay {
+                        AsyncImage(url: festival.imageURL) { phase in
+                            if let image = phase.image { image.resizable().scaledToFill() }
+                        }
+                    }
+                    .clipped()
                 }
-            }
-            .overlay {
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0.4),
-                        .init(color: EFColorToken.night.color.opacity(0.9), location: 1)
-                    ],
-                    startPoint: .top, endPoint: .bottom)
-            }
-            .overlay(alignment: .topLeading) {
-                Text("Partenaire").font(.caption.weight(.semibold)).foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(.black.opacity(0.45), in: Capsule())
-                    .padding(12)
-            }
-            .overlay(alignment: .bottomLeading) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(festival.name).efText(.title2).foregroundStyle(EFTextColor.onFill.color)
-                    Text(dates(festival)).font(.subheadline).foregroundStyle(EFTextColor.onFill.color.opacity(0.9))
+                .overlay {
+                    LinearGradient(
+                        stops: [
+                            .init(color: .clear, location: 0.2),
+                            .init(color: EFColorToken.night.color.opacity(0.8), location: 0.6),
+                            .init(color: EFColorToken.night.color.opacity(0.92), location: 1)
+                        ],
+                        startPoint: .top, endPoint: .bottom)
                 }
-                .padding(16)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .overlay(alignment: .topLeading) {
+            Text("Partenaire").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .background(.black.opacity(0.7), in: Capsule())
+                .padding(12)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }

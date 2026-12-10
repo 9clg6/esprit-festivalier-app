@@ -107,10 +107,10 @@ struct FestivalDetailContent: View {
     // MARK: Hero
 
     private var hero: some View {
-        Color(EFColorToken.thumb.color)
-            .frame(height: heroHeight)
-            .overlay { heroImage.accessibilityHidden(true) }
-            .overlay(alignment: .bottomLeading) { heroText }
+        // The text sets the height from `heroHeight` up, so large type grows the hero instead of being clipped.
+        heroText
+            .frame(maxWidth: .infinity, minHeight: heroHeight, alignment: .bottomLeading)
+            .background { Color(EFColorToken.thumb.color).overlay { heroImage.accessibilityHidden(true) } }
             .clipped()
     }
 
@@ -134,8 +134,9 @@ struct FestivalDetailContent: View {
             Color.clear.overlay { image.resizable().scaledToFill() }.clipped()
             LinearGradient(
                 stops: [
-                    .init(color: .clear, location: 0.3),
-                    .init(color: EFColorToken.night.color.opacity(0.9), location: 1)
+                    .init(color: .clear, location: 0.15),
+                    .init(color: EFColorToken.night.color.opacity(0.8), location: 0.55),
+                    .init(color: EFColorToken.night.color.opacity(0.92), location: 1)
                 ],
                 startPoint: .top, endPoint: .bottom)
         }
@@ -146,7 +147,8 @@ struct FestivalDetailContent: View {
             if let partner = sheet.partner { partnerLabel(partner.label) }
             heroTitles
         }
-        .padding(.horizontal, 16).padding(.bottom, 16)
+        // The top padding keeps the text under the round buttons when the hero grows.
+        .padding(.horizontal, 16).padding(.bottom, 16).padding(.top, 120)
     }
 
     private var heroTitles: some View {
@@ -155,7 +157,7 @@ struct FestivalDetailContent: View {
                 Text(festival.genres.joined(separator: " · "))
                     .font(.footnote.weight(.semibold))
                     .textCase(.uppercase)
-                    .foregroundStyle(EFTextColor.onFill.color.opacity(0.9))
+                    .foregroundStyle(EFTextColor.onFill.color)
             }
             Text(festival.name)
                 .efText(.title1)
@@ -163,11 +165,11 @@ struct FestivalDetailContent: View {
                 .accessibilityAddTraits(.isHeader)
             Text("\(FestivalDates.text(from: festival.startDate, to: festival.endDate)) · \(festival.city)")
                 .font(.subheadline)
-                .foregroundStyle(EFTextColor.onFill.color.opacity(0.9))
+                .foregroundStyle(EFTextColor.onFill.color)
             if let credit = festival.imageCredit {
                 Text("Photo : \(credit)")
-                    .font(.caption2)
-                    .foregroundStyle(EFTextColor.onFill.color.opacity(0.7))
+                    .font(.caption)
+                    .foregroundStyle(EFTextColor.onFill.color)
                     .padding(.top, 2)
             }
         }
@@ -179,7 +181,7 @@ struct FestivalDetailContent: View {
     private func lineup(_ count: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             header("Programmation") {
-                NavigationLink(value: Route.festivalLineup(festival.id)) { Text("\(count) ›") }
+                NavigationLink(value: Route.festivalLineup(festival.id)) { linkLabel("\(count) ›") }
                     .accessibilityIdentifier("festival.lineup")
             }
             if isDemo { DemoCaption() }
@@ -212,7 +214,7 @@ struct FestivalDetailContent: View {
     private var timetable: some View {
         VStack(alignment: .leading, spacing: 8) {
             header("Timetable") {
-                NavigationLink(value: Route.timetable(festival.id)) { Text("Tout voir ›") }
+                NavigationLink(value: Route.timetable(festival.id)) { linkLabel("Tout voir ›") }
                     .accessibilityIdentifier("festival.timetable.seeAll")
             }
             ScrollView(.horizontal, showsIndicators: false) {
@@ -282,6 +284,11 @@ struct FestivalDetailContent: View {
             Spacer(minLength: 8)
             trailing().font(.subheadline).foregroundStyle(EFTextColor.accentDark.color).frame(minHeight: 44)
         }
+    }
+
+    /// The whole 44 pt strip is the touch target, not just the words.
+    private func linkLabel(_ text: String) -> some View {
+        Text(text).frame(minHeight: 44).contentShape(Rectangle())
     }
 
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
