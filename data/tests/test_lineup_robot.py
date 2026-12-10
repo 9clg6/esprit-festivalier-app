@@ -521,3 +521,14 @@ def test_main_fails_with_a_message_when_the_result_breaks_the_contract_but_keeps
     assert r.err.startswith("lineup robot: ")
     assert r.cache.exists() and "rock-demo" in json.loads(r.cache.read_text(encoding="utf-8"))
     assert (load(snap, "lineups.json"), load(snap, "artists.json")) == before
+
+
+def test_run_does_not_read_a_festival_that_already_has_a_lineup(snap):
+    """The back-office step runs first and writes lineups: reading those festivals again costs a fetch and a paid API call for nothing."""
+    doc = festival_doc("mocked", "https://mocked.example/")
+    (snap / "v1" / "festivals" / "mocked.json").write_text(json.dumps(doc), encoding="utf-8")
+    fetch, extract = Fetcher(pages={**PAGES, "https://mocked.example/": page("homepage.html")}), Extractor()
+    do_run(snap, fetch=fetch, extract=extract)
+    assert not [u for u in fetch.calls if "mocked.example" in u]
+    assert len(extract.calls) == 1  # rock-demo only
+    assert [e["artistIds"] for e in load(snap, "lineups.json") if e["festivalId"] == "mocked"] == [["daft-punk"]]

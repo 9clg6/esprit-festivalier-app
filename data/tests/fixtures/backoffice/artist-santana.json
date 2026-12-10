@@ -1,0 +1,39 @@
+{
+ "slug": "santana",
+ "name": "Carlos Santana",
+ "summary": "guitariste, compositeur et chanteur mexicano-américain",
+ "genres": [
+  "rock",
+  "musique latino-américaine"
+ ],
+ "origin": "Autlán de Navarro, Mexique",
+ "activeSince": 1965,
+ "links": {
+  "website": "https://www.santana.com/",
+  "spotify": "https://open.spotify.com/artist/7yGQgQiiKpg2k00JXf8hJk",
+  "appleMusic": "https://music.apple.com/fr/artist/217174",
+  "youtube": "https://www.youtube.com/channel/UCty_FzLdVEPlsUMg1O8eEgA",
+  "wikipedia": "https://fr.wikipedia.org/wiki/Carlos_Santana"
+ },
+ "wikidataId": "Q819016",
+ "photo": {
+  "url": "https://esprit-festivalier.fr/media/2026/10/artiste-santana-d3337cc9.jpg",
+  "credit": "Photo : Carlos Santana.jpg : Jaud derivative work: Yarl · CC BY-SA 3.0 · Wikimedia Commons",
+  "source": "commons"
+ },
+ "bio": "Guitariste, compositeur et chanteur mexicano-américain, Carlos Santana naît en 1947 à Autlán de Navarro, dans l'État de Jalisco. Fils d'un musicien de mariachi, il passe du violon à la guitare, puis grandit entre Tijuana et San Francisco, où il s'imprègne du blues et fonde son propre groupe, le Santana Blues Band, à la fin des années 1960.\n\nSa prestation à Woodstock en 1969 lance le premier album Santana, mêlant salsa et rock. Suivent Abraxas en 1970 et Amigos en 1976, qui contient Europa. En 1999, Supernatural lui vaut neuf Grammy Awards. Considéré comme l'un des pères du rock latino, il a collaboré avec de nombreux artistes et publié Power of Peace en 2017.",
+ "upcoming": [
+  {
+   "festivalSlug": "kaivopuisto-blues",
+   "festivalName": "Kaivopuisto Blues",
+   "location": "Helsinki, Finlande",
+   "year": 2027,
+   "startDate": "2027-07-30",
+   "endDate": "2027-07-31",
+   "day": "2027-07-31",
+   "headliner": true
+  }
+ ],
+ "url": "https://esprit-festivalier.fr/artiste/santana/",
+ "updatedAt": "2026-12-06T23:27:41.913Z"
+}

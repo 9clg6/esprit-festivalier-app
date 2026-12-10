@@ -1,0 +1,204 @@
+{
+ "generatedAt": "2026-12-10T20:21:44.769Z",
+ "count": 6,
+ "slugs": [
+  "bobital",
+  "tomorrowland-thailande",
+  "kaivopuisto-blues",
+  "garosnow",
+  "woodstower",
+  "festival-hors-pistes"
+ ],
+ "festivals": [
+  {
+   "slug": "bobital",
+   "name": "Bobital",
+   "location": "Bobital",
+   "region": "bretagne",
+   "countryCode": "fr",
+   "countryName": "France",
+   "latitude": 48.413601,
+   "longitude": -2.102638,
+   "genres": [
+    "eclectique",
+    "pop",
+    "electro"
+   ],
+   "image": {
+    "url": "https://esprit-festivalier.fr/media/2026/10/bobital2025--guenoletrehorel-bc8d1959.jpg",
+    "credit": null
+   },
+   "website": "https://bobital-festival.fr/",
+   "instagram": "bobitalfestival",
+   "ticketingUrl": null,
+   "status": "active",
+   "statusYear": null,
+   "edition": {
+    "id": "84de10e4-15df-4218-8eec-e6c09816609c",
+    "year": 2027,
+    "name": "Bobital 2027",
+    "location": "Trélivan (près de Dinan, Côtes-d’Armor)",
+    "startDate": "2027-06-25",
+    "endDate": "2027-06-27"
+   },
+   "url": "https://esprit-festivalier.fr/festival/bobital/",
+   "updatedAt": "2026-11-06T08:14:01.095Z"
+  },
+  {
+   "slug": "tomorrowland-thailande",
+   "name": "Tomorrowland Thaïlande",
+   "location": "Pattaya, Thaïlande",
+   "region": "etranger",
+   "countryCode": "th",
+   "countryName": "Thaïlande",
+   "latitude": 12.9366924,
+   "longitude": 100.8865002,
+   "genres": [],
+   "image": {
+    "url": "https://esprit-festivalier.fr/media/2026/11/260725-223406-tl26be--fille-roelants-cb6a9322.jpg",
+    "credit": null
+   },
+   "website": null,
+   "instagram": null,
+   "ticketingUrl": null,
+   "status": "active",
+   "statusYear": null,
+   "edition": {
+    "id": "8b7673fc-60c9-4bf7-9983-c46d2980969b",
+    "year": 2026,
+    "name": "Tomorrowland Thaïlande 2026",
+    "location": "Pattaya, Thaïlande",
+    "startDate": "2026-12-11",
+    "endDate": "2026-12-13"
+   },
+   "url": "https://esprit-festivalier.fr/festival/tomorrowland-thailande/",
+   "updatedAt": "2026-11-26T11:15:53.262Z"
+  },
+  {
+   "slug": "kaivopuisto-blues",
+   "name": "Kaivopuisto Blues",
+   "location": "Helsinki, Finlande",
+   "region": "etranger",
+   "countryCode": "fi",
+   "countryName": "Finlande",
+   "latitude": 60.1666204,
+   "longitude": 24.9435408,
+   "genres": [
+    "jazz",
+    "pop",
+    "rock"
+   ],
+   "image": null,
+   "website": "https://www.kaivopuistoblues.fi/",
+   "instagram": null,
+   "ticketingUrl": null,
+   "status": "active",
+   "statusYear": null,
+   "edition": {
+    "id": "e9229959-39d3-43a2-b366-a19ebe73a15c",
+    "year": 2027,
+    "name": "Kaivopuisto Blues 2027",
+    "location": "Helsinki, Finlande",
+    "startDate": "2027-07-30",
+    "endDate": "2027-07-31"
+   },
+   "url": "https://esprit-festivalier.fr/festival/kaivopuisto-blues/",
+   "updatedAt": "2026-12-10T10:12:35.109Z"
+  },
+  {
+   "slug": "garosnow",
+   "name": "Garosnow",
+   "location": "Pyrénées",
+   "region": "etranger",
+   "countryCode": "es",
+   "countryName": "Espagne",
+   "latitude": 42.6687275,
+   "longitude": 0.4202897,
+   "genres": [
+    "electro",
+    "rap"
+   ],
+   "image": {
+    "url": "https://esprit-festivalier.fr/media/2026/10/garosnow_aurelien-39-3d587653.jpg",
+    "credit": "Aurélien"
+   },
+   "website": "https://garosnow.com",
+   "instagram": "festivalgarorock",
+   "ticketingUrl": null,
+   "status": "active",
+   "statusYear": null,
+   "edition": {
+    "id": "24f5937f-6cd3-48d2-94ae-e24b6be225d7",
+    "year": 2027,
+    "name": "Garosnow 2027",
+    "location": "Pyrénées",
+    "startDate": "2027-01-08",
+    "endDate": "2027-01-23"
+   },
+   "url": "https://esprit-festivalier.fr/festival/garosnow/",
+   "updatedAt": "2026-11-17T23:21:29.400Z"
+  },
+  {
+   "slug": "woodstower",
+   "name": "Woodstower",
+   "location": "Lyon Gerland",
+   "region": "auvergne-rhone-alpes",
+   "countryCode": "fr",
+   "countryName": "France",
+   "latitude": 45.7306674,
+   "longitude": 4.8297971,
+   "genres": [
+    "rap",
+    "electro"
+   ],
+   "image": {
+    "url": "https://esprit-festivalier.fr/media/wp/2024/08/image00002-683x1024.jpeg",
+    "credit": "Flavia Coelho @ Woodstower – ©️ Laura Galland"
+   },
+   "website": null,
+   "instagram": null,
+   "ticketingUrl": null,
+   "status": "stopped",
+   "statusYear": 2025,
+   "edition": {
+    "id": "bfae3d94-2f37-439d-8246-c86c55beb9ff",
+    "year": 2025,
+    "name": "Woodstower 2025",
+    "location": "Lyon Gerland",
+    "startDate": "2025-07-17",
+    "endDate": "2025-07-20"
+   },
+   "url": "https://esprit-festivalier.fr/festival/woodstower/",
+   "updatedAt": "2026-11-23T17:11:05.666Z"
+  },
+  {
+   "slug": "festival-hors-pistes",
+   "name": "Festival Hors Pistes",
+   "location": "Annecy, France",
+   "region": "auvergne-rhone-alpes",
+   "countryCode": "fr",
+   "countryName": "France",
+   "latitude": null,
+   "longitude": null,
+   "genres": [
+    "eclectique"
+   ],
+   "image": null,
+   "website": "https://www.festivalhorspistes.com/",
+   "instagram": "festivalhorspistes",
+   "ticketingUrl": null,
+   "status": "active",
+   "statusYear": null,
+   "edition": {
+    "id": "774c7060-1924-442c-afe7-f91552ac790d",
+    "year": 2027,
+    "name": "Festival Hors Pistes 2027",
+    "location": "Annecy, France",
+    "startDate": "2027-02-23",
+    "endDate": "2027-02-28"
+   },
+   "url": "https://esprit-festivalier.fr/festival/festival-hors-pistes/",
+   "updatedAt": "2026-12-07T20:06:12.312Z"
+  }
+ ]
+}
