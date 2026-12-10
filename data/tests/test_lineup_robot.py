@@ -272,10 +272,17 @@ def snap(tmp_path):
     for doc in (festival_doc("rock-demo", "https://rock.example/"), festival_doc("no-site", None),
                 festival_doc("broken", "https://broken.example/"), festival_doc("mocked", "https://rock.example/")):
         (v1 / "festivals" / f"{doc['festival']['id']}.json").write_text(json.dumps(doc), encoding="utf-8")
-    (v1 / "lineups.json").write_text(json.dumps([
-        {"festivalId": "mocked", "announcedOn": "2026-10-01T00:00:00Z", "artistIds": ["daft-punk"]}]), encoding="utf-8")
+    (v1 / "lineups.json").write_text("[]", encoding="utf-8")  # no prior lineup: every festival with a website is read
     (v1 / "artists.json").write_text(json.dumps([{"id": "daft-punk", "name": "Daft Punk"}, {"id": "bjork", "name": "Bjork (mock)"}]), encoding="utf-8")
     return tmp_path
+
+
+@pytest.fixture
+def snap_with_lineup(snap):
+    """Same snapshot, but `mocked` already has a lineup (the back-office step, or the demo data, wrote it)."""
+    (snap / "v1" / "lineups.json").write_text(json.dumps([
+        {"festivalId": "mocked", "announcedOn": "2026-10-01T00:00:00Z", "artistIds": ["daft-punk"]}]), encoding="utf-8")
+    return snap
 
 
 def load(snap, name):
@@ -290,7 +297,8 @@ def test_run_counts_festivals_per_status(snap):
     assert do_run(snap) == {"lineup": 2, "no website": 1, "site error": 1}
 
 
-def test_run_adds_the_robot_lineup_and_keeps_the_existing_one(snap):
+def test_run_adds_the_robot_lineup_and_keeps_the_existing_one(snap_with_lineup):
+    snap = snap_with_lineup
     do_run(snap)
     by_festival = {e["festivalId"]: e for e in load(snap, "lineups.json")}
     assert by_festival["mocked"]["artistIds"] == ["daft-punk"]  # existing entry wins
@@ -331,7 +339,7 @@ def test_run_writes_nothing_and_raises_when_the_result_breaks_the_contract(snap)
 def test_run_does_not_crash_when_the_api_is_down(snap):
     counts = do_run(snap, extract=Extractor(error=RuntimeError("down")))
     assert counts == {"api error": 2, "no website": 1, "site error": 1}
-    assert [e["festivalId"] for e in load(snap, "lineups.json")] == ["mocked"]
+    assert load(snap, "lineups.json") == []  # nothing is written when the API is down
 
 
 # --- extract_with_claude -------------------------------------------------------
@@ -506,8 +514,10 @@ def test_main_with_a_limit_reads_that_many_festivals_only(cli):
     assert r.fetcher.calls == ["https://broken.example/"]
 
 
-def test_main_reuses_the_cache_file_so_an_unchanged_page_is_not_sent_again(cli, tmp_path):
+def test_main_reuses_the_cache_file_so_an_unchanged_page_is_not_sent_again(cli, snap, tmp_path):
+    lineups = (snap / "v1" / "lineups.json").read_bytes()
     first = cli()
+    (snap / "v1" / "lineups.json").write_bytes(lineups)  # the nightly rebuilds the snapshot; only the cache stays
     second = cli(cache=first.cache)
     assert second.code == 0 and second.client.calls == []
     assert second.out == first.out
@@ -523,7 +533,8 @@ def test_main_fails_with_a_message_when_the_result_breaks_the_contract_but_keeps
     assert (load(snap, "lineups.json"), load(snap, "artists.json")) == before
 
 
-def test_run_does_not_read_a_festival_that_already_has_a_lineup(snap):
+def test_run_does_not_read_a_festival_that_already_has_a_lineup(snap_with_lineup):
+    snap = snap_with_lineup
     """The back-office step runs first and writes lineups: reading those festivals again costs a fetch and a paid API call for nothing."""
     doc = festival_doc("mocked", "https://mocked.example/")
     (snap / "v1" / "festivals" / "mocked.json").write_text(json.dumps(doc), encoding="utf-8")
