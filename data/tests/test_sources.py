@@ -738,7 +738,14 @@ def test_an_incoming_festival_that_does_not_look_like_a_festival_is_not_in_the_i
 
 
 def test_a_wikidata_record_enriches_the_built_festival(tmp_path):
-    bs.build(tmp_path, CSV, MOCKS, UPDATED, wikidata=[record("Festival de Septembre", "Tours", "Q42")])
+    mocks = tmp_path / "mocks"  # a lineup keeps this period-only festival published (rule 1)
+    mocks.mkdir()
+    for n in ("festivals.json", "artists.json"):
+        (mocks / n).write_text((MOCKS / n).read_text(encoding="utf-8"), encoding="utf-8")
+    artist = read(MOCKS / "artists.json")[0]["id"]
+    lineup = [{"festivalId": "festival-de-septembre", "announcedOn": "2026-11-01T09:00:00Z", "artistIds": [artist]}]
+    (mocks / "lineups.json").write_text(json.dumps(lineup), encoding="utf-8")
+    bs.build(tmp_path, CSV, mocks, UPDATED, wikidata=[record("Festival de Septembre", "Tours", "Q42")])
     d = read(tmp_path / "v1" / "festivals" / "festival-de-septembre.json")
     assert d["festival"]["ids"] == {"ministry": "FEST_37261_1", "wikidata": "Q42"}
 

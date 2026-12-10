@@ -7,7 +7,7 @@ import re
 import sys
 import urllib.request
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -159,6 +159,32 @@ def _write(path, doc):
     path.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
+MAX_RANGE_DAYS = 31
+
+
+def cap_long_ranges(details):
+    """A date range over 31 days (as written) is only a period, taken from the start month."""
+    out = []
+    for d in details:
+        f = d["festival"]
+        if "startDate" in f and "endDate" in f and (date.fromisoformat(f["endDate"][:10]) - date.fromisoformat(f["startDate"][:10])).days > MAX_RANGE_DAYS:
+            f = {k: v for k, v in f.items() if k not in ("startDate", "endDate")}
+            f["period"] = list(MONTHS.values())[int(d["festival"]["startDate"][5:7]) - 1]  # MONTHS lists the 12 months in order
+            d = {**d, "festival": f}
+        out.append(d)
+    return out
+
+
+def clean_genres(genres):
+    """Strips quotes and spaces, capitalises the first letter only, drops repeats."""
+    cleaned = (g.strip().strip("\"'").strip() for g in genres)
+    return list(dict.fromkeys(g[:1].upper() + g[1:] for g in cleaned if g))
+
+
+def normalize_genres(details):
+    return [{**d, "festival": {**d["festival"], "genres": clean_genres(d["festival"].get("genres", []))}} for d in details]
+
+
 def _enrich(details, records):
     festivals = enrich_wikidata([d["festival"] for d in details], records)
     return [{**d, "festival": f} for d, f in zip(details, festivals)]
@@ -171,8 +197,9 @@ def build(out_dir, csv_text, mocks_dir, updated_at, others=(), wikidata=()):
     mocks_dir = Path(mocks_dir)
     mocks = json.loads((mocks_dir / "festivals.json").read_text(encoding="utf-8"))
     details = _enrich(merge([{"festival": f, "stages": [], "performances": []} for f in base], mocks), wikidata)
-    index = [index_entry(d) for d in details]
     extra = {n: json.loads((mocks_dir / f"{n}.json").read_text(encoding="utf-8")) for n in ("lineups", "artists")}
+    details = normalize_genres(cap_long_ranges(details))
+    index = [index_entry(d) for d in details]
     v = validators()
     ids = [e["id"] for e in index]
     errors = [f"duplicate id {i}" for i, n in Counter(ids).items() if n > 1] + _errors(v, "festivals", index)
