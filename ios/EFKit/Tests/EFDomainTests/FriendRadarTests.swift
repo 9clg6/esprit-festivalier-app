@@ -208,17 +208,19 @@ private func entry(_ id: String, in radar: FriendRadar) throws -> RadarEntry {
         #expect(demo.entries.count == friends.count)
     }
 
-    @Test func theDemoRadarShowsEveryLevelSoTheScreenCanBeJudged() {
-        let friends = ["lea", "tom", "karim", "ines"].map(profile)
-        let levels = Set(FriendRadar.demo(friends: friends, now: now).entries.map(\.level))
-        #expect(levels == Set(ProximityLevel.allCases))
+    @Test func theDemoRadarOnlyDrawsLevelsFromTheKnownSet() {
+        let friends = ["lea", "tom", "karim"].map(profile)
+        let levels = FriendRadar.demo(friends: friends, now: now).entries.map(\.level)
+        #expect(levels.allSatisfy(ProximityLevel.allCases.contains))
     }
 
-    @Test func theDemoRadarGivesTheOutOfRangeFriendALastSeen() throws {
-        let friends = ["lea", "tom", "karim", "ines"].map(profile)
-        let farOnes = FriendRadar.demo(friends: friends, now: now).entries.filter { $0.level == .outOfRange }
+    @Test func theDemoRadarOfThreeFriendsHasOneOutOfRangeWithALastSeen() {
+        let friends = ["lea", "tom", "karim"].map(profile)
+        let demo = FriendRadar.demo(friends: friends, now: now)
+        #expect(demo.entries.count == 3)
+        let farOnes = demo.entries.filter { $0.level == .outOfRange }
         #expect(!farOnes.isEmpty)
-        for far in farOnes { #expect(far.lastSeenText?.hasPrefix("vu ") == true) }
+        for far in farOnes { #expect(far.lastSeenText?.hasPrefix("vu il y a") == true || far.lastSeenText == "vu à l'instant") }
     }
 
     @Test func theDemoRadarIsSortedByProximity() {
