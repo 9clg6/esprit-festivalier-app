@@ -215,7 +215,7 @@ def at(id_, name, city, lat, lon):
     # the back-office only knows "Pyrénées" (about 140 km from Les Angles)
     (LIST_BY_SLUG["garosnow"], at("garosnow-les-angles", "Garosnow", "Les Angles", 42.57, 2.07)),
     # Saint-Maurice-de-Rémens / Saint-Vulbas (about 17 km, just over NEAR_KM)
-    (bo_festival("printemps-de-perouges", "Le Printemps de Pérouges", "Saint-Maurice-de-Rémens, France", 45.99, 5.28),
+    (bo_festival("le-printemps-de-perouges", "Le Printemps de Pérouges", "Saint-Maurice-de-Rémens, France", 45.99, 5.28),
      at("printemps-de-perouges-saint-vulbas", "Le Printemps de Pérouges", "Saint-Vulbas", 45.83, 5.28)),
     # same city name, coordinates far apart
     (bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70),
