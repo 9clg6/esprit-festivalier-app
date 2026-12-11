@@ -5,19 +5,21 @@ import SwiftUI
 /// E1: à la une, programmations, ce week-end (or ce mois-ci), derniers articles. Empty sections are hidden.
 struct HomeView: View {
     @Environment(FavoritesModel.self) private var favorites
+    @Environment(AccountModel.self) private var account
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var path: [Route] = Self.initialPath
-    /// « Jeux concours » (STORY-046): the open contests.
-    @State private var contests: [ContestRowData] = []
+    @State private var contestHero = ContestHeroModel()
     let environment: AppEnvironment
     /// "Tout voir" of the weekend section: the Festivals tab on that period.
     let showFestivals: (FestivalFilter.Period) -> Void
     let showArticles: () -> Void
 
-    /// Debug builds only: `-openLineups YES`, `-openLineup <festival id>`, `-openArtist <id>` (simulator runs).
+    /// Debug builds only: `-openLineups YES`, `-openLineup <festival id>`, `-openArtist <id>`, `-openContest <id>`
+    /// (simulator runs).
     private static var initialPath: [Route] {
         #if DEBUG
         let defaults = UserDefaults.standard
+        if let id = defaults.string(forKey: "openContest") { return [.contest(id)] }
         if let id = defaults.string(forKey: "openArtist") { return [.lineups, .artist(id)] }
         if let id = defaults.string(forKey: "openLineup") { return [.lineups, .festivalLineup(id)] }
         return defaults.bool(forKey: "openLineups") ? [.lineups] : []
@@ -62,10 +64,14 @@ struct HomeView: View {
             .routes(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
-        .task { contests = await ContestRowData.load(environment) }
+        // Again when back from a pushed screen (« Tu participes ») and when the account changes.
+        .task(id: "\(path.isEmpty)\(account.session?.userId ?? "")") {
+            await contestHero.reload(environment, accountId: account.session?.userId)
+        }
     }
 
     @ViewBuilder private func sections(_ feed: HomeFeed) -> some View {
+        ContestHero(model: contestHero)
         if let article = feed.featured {
             NavigationLink(value: Route.article(article)) {
                 HeroCard(
@@ -74,9 +80,9 @@ struct HomeView: View {
                 )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("home.featured")
         }
         lineupsSection(feed.latestLineups)
-        ContestsBlock(rows: contests)
         if !feed.weekend.isEmpty {
             section {
                 SectionHeader(feed.weekendPeriod == .thisWeekend ? "Ce week-end" : "Ce mois-ci") {

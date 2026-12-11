@@ -7,6 +7,12 @@
     "endDate": "2027-06-30T00:00:00+02:00",
     "resultDate": "2027-07-02T12:00:00+02:00",
     "rules": "Jeu gratuit et sans obligation d'achat, ouvert à toute personne majeure disposant d'un compte. Une participation par compte. Un tirage au sort désigne le gagnant parmi les participants, le lendemain de la clôture. Le gagnant est prévenu dans l'application. Concours de démonstration : aucun lot n'est réellement attribué.",
-    "premiumExtraEntries": 2
+    "premiumExtraEntries": 2,
+    "prizeDetails": "Deux pass pour les quatre jours du festival à Carhaix, du 15 au 18 juillet : les concerts des grandes scènes, le camping et l'ambiance bretonne en plus.",
+    "gains": [
+      "2 pass 4 jours (du 15 au 18 juillet)",
+      "Un emplacement de camping pour deux",
+      "Un tote bag du festival"
+    ]
   }
 ]

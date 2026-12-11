@@ -2,11 +2,12 @@ import EFDesign
 import EFDomain
 import SwiftUI
 
-/// The contest screen: prize, end date and rules first, then « Participer » (STORY-046). Free: no price shown.
+/// The contest screen: prize photo, countdown, how to join, what you win, rules on demand (STORY-046). Free.
 struct ContestView: View {
     @Environment(AccountModel.self) private var account
     @State private var model: ContestModel
     @State private var isSigningIn = false
+    @State private var rulesAreOpen = false
 
     init(id: Contest.ID, environment: AppEnvironment) {
         _model = State(initialValue: ContestModel(
@@ -32,8 +33,10 @@ struct ContestView: View {
             }
         }
         .background(EFColorToken.bg.color)
-        .navigationTitle("Jeu concours")
+        // No title: it would sit on the photo.
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .task(id: account.session?.userId) { await model.load(session: account.session) }
         .sheet(isPresented: $isSigningIn) { SignInSheet() }
     }
@@ -43,42 +46,121 @@ struct ContestView: View {
         let action = contest.action(
             session: account.session, participation: model.participation, now: appNow(), calendar: calendar)
         return ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                prize(contest)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(contest.prizeTitle).efText(.title2).foregroundStyle(EFTextColor.ink.color)
-                        .accessibilityIdentifier("contest.prize.title")
-                    if !festivalName.isEmpty {
-                        Text(festivalName).font(.subheadline).foregroundStyle(EFTextColor.ink2.color)
+            VStack(alignment: .leading, spacing: 0) {
+                header(contest, festivalName: festivalName)
+                VStack(alignment: .leading, spacing: 28) {
+                    titleBlock(contest, festivalName: festivalName, calendar: calendar)
+                    if !contest.prizeDetails.isEmpty {
+                        Text(contest.prizeDetails).font(.body).foregroundStyle(EFTextColor.ink.color)
+                            .accessibilityIdentifier("contest.prize.details")
                     }
-                    Text(contest.endText(calendar: calendar)).font(.subheadline.weight(.semibold))
-                        .foregroundStyle(EFTextColor.accentDark.color)
-                        .accessibilityIdentifier("contest.endDate")
+                    actionArea(contest, action: action, festivalName: festivalName, calendar: calendar)
+                    howTo(contest, calendar: calendar)
+                    gains(contest)
+                    Label(contest.drawText(calendar: calendar), systemImage: "calendar")
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.ink.color)
+                        .accessibilityIdentifier("contest.drawDate")
+                    rules(contest)
+                    DemoCaption(text: "Données de démonstration : aucun lot n'est attribué.")
+                        .accessibilityIdentifier("contest.demoCaption")
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Règlement").efText(.title3).foregroundStyle(EFTextColor.ink.color)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(contest.rules).font(.body).foregroundStyle(EFTextColor.ink.color)
-                        .accessibilityIdentifier("contest.rules")
-                }
-                actionArea(contest, action: action, festivalName: festivalName, calendar: calendar)
-                DemoCaption(text: "Données de démonstration : aucun lot n'est attribué.")
-                    .accessibilityIdentifier("contest.demoCaption")
+                .padding(16)
             }
-            .padding(16)
+        }
+        .ignoresSafeArea(edges: .top)
+    }
+
+    /// The prize photo, edge to edge under the status bar; the festival's name sits on it.
+    private func header(_ contest: Contest, festivalName: String) -> some View {
+        Color(EFColorToken.deep.color)
+            .frame(maxWidth: .infinity).frame(height: 300)
+            .overlay { AsyncImage(url: contest.prizeImageURL) { phase in
+                if let image = phase.image { image.resizable().scaledToFill() }
+            } }
+            .overlay { HeroScrim(shadesBottom: true) }
+            .overlay(alignment: .bottomLeading) {
+                Text(festivalName).font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.onFill.color)
+                    .padding(16).accessibilityHidden(true)
+            }
+            .clipped()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(festivalName)
+            .accessibilityIdentifier("contest.header")
+    }
+
+    private func titleBlock(_ contest: Contest, festivalName: String, calendar: Calendar) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Badge("Partenaire").accessibilityElement(children: .ignore).accessibilityLabel("Partenaire")
+                .accessibilityIdentifier("contest.partner")
+            Text(contest.prizeTitle).efText(.title2).foregroundStyle(EFTextColor.ink.color)
+                .accessibilityIdentifier("contest.prize.title")
+            if let countdown = contest.countdownText(now: appNow(), calendar: calendar) {
+                Text(countdown).font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.accentDark.color)
+                    .accessibilityIdentifier("contest.countdown")
+            }
+            Text(contest.endText(calendar: calendar)).font(.subheadline).foregroundStyle(EFTextColor.ink2.color)
+                .accessibilityIdentifier("contest.endDate")
         }
     }
 
-    private func prize(_ contest: Contest) -> some View {
-        Color(EFColorToken.thumb.color)
-            .frame(height: 200)
-            .overlay {
-                AsyncImage(url: contest.prizeImageURL) { phase in
-                    if let image = phase.image { image.resizable().scaledToFill() }
+    private func howTo(_ contest: Contest, calendar: Calendar) -> some View {
+        let steps = [
+            "Connecte-toi avec ton compte, gratuit.",
+            "Appuie sur « Participer » : une participation par compte.",
+            "\(contest.drawText(calendar: calendar)). Le gagnant est prévenu dans l'application."
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("Comment participer").efText(.title3).foregroundStyle(EFTextColor.ink.color)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("\(index + 1)").font(.footnote.weight(.bold)).foregroundStyle(EFTextColor.onFill.color)
+                        .frame(width: 24, height: 24).background(EFColorToken.accentFill.color, in: Circle())
+                    Text(step).font(.body).foregroundStyle(EFTextColor.ink.color)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("contest.howTo.step.\(index + 1)")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("contest.howTo")
+    }
+
+    @ViewBuilder
+    private func gains(_ contest: Contest) -> some View {
+        if !contest.gains.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Ce que tu gagnes").efText(.title3).foregroundStyle(EFTextColor.ink.color)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(Array(contest.gains.enumerated()), id: \.offset) { index, gain in
+                    Label(gain, systemImage: "gift").font(.body).foregroundStyle(EFTextColor.ink.color)
+                        .accessibilityIdentifier("contest.gain.\(index)")
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("contest.gains")
+        }
+    }
+
+    private func rules(_ contest: Contest) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button { withAnimation { rulesAreOpen.toggle() } } label: {
+                HStack {
+                    Text("Lire le règlement").font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Image(systemName: rulesAreOpen ? "chevron.up" : "chevron.down").accessibilityHidden(true)
+                }
+                .foregroundStyle(EFTextColor.accentDark.color)
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(rulesAreOpen ? "Ouvert" : "Fermé")
+            .accessibilityIdentifier("contest.rulesToggle")
+            if rulesAreOpen {
+                Text(contest.rules).font(.footnote).foregroundStyle(EFTextColor.ink2.color)
+                    .accessibilityIdentifier("contest.rules")
+            }
+        }
     }
 
     @ViewBuilder
@@ -124,77 +206,5 @@ struct ContestView: View {
             return
         }
         Task { await model.participate(session: session) }
-    }
-}
-
-/// One plain row that opens a contest: on the festival sheet and on Home.
-struct ContestRow: View {
-    let contest: Contest
-    let title: String
-    let detail: String
-    let identifier: String
-
-    var body: some View {
-        NavigationLink(value: Route.contest(contest.id)) {
-            HStack(spacing: 12) {
-                Image(systemName: "gift").font(.title3).foregroundStyle(EFTextColor.accentDark.color)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.ink.color)
-                    Text(detail).font(.footnote).foregroundStyle(EFTextColor.ink2.color)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").foregroundStyle(EFTextColor.muted.color).accessibilityHidden(true)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .background(EFColorToken.card.color, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(detail)")
-        .accessibilityAddTraits(.isButton)
-        .accessibilityIdentifier(identifier)
-    }
-}
-
-/// One open contest on Home: the contest and its festival's name.
-struct ContestRowData {
-    let contest: Contest
-    let festival: String
-
-    /// The open contests whose festival is known, ending soonest first.
-    static func load(_ environment: AppEnvironment) async -> [ContestRowData] {
-        let open = ContestList.open(
-            (try? await environment.contests.contests()) ?? [], now: appNow(), calendar: AppEnvironment.calendar)
-        let festivals = (try? await environment.festivals.festivals(updatedSince: nil)) ?? []
-        return open.compactMap { contest in
-            festivals.first { $0.id == contest.festivalId }.map { ContestRowData(contest: contest, festival: $0.name) }
-        }
-    }
-}
-
-/// « Jeux concours » on Home: a row per open contest; nothing when none is open.
-struct ContestsBlock: View {
-    let rows: [ContestRowData]
-
-    var body: some View {
-        if !rows.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Jeux concours").efText(.title2).foregroundStyle(EFTextColor.ink.color)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(rows, id: \.contest.id) { row in
-                    ContestRow(
-                        contest: row.contest, title: row.contest.prizeTitle,
-                        detail: "\(row.festival) · \(row.contest.endText(calendar: AppEnvironment.calendar))",
-                        identifier: "contest.row.\(row.contest.id)")
-                }
-                DemoCaption(text: "Données de démonstration : aucun lot n'est attribué.")
-                    .accessibilityIdentifier("home.contests.demoCaption")
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("home.contests")
-        }
     }
 }
