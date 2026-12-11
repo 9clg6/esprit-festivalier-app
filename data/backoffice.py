@@ -16,7 +16,7 @@ from pathlib import Path
 
 from build_snapshot import _errors, _write, clean_genres, index_entry, validators
 from musicbrainz import USER_AGENT
-from sources import NEAR_KM, PARIS, _km, _paris, slug
+from sources import NEAR_KM, PARIS, _km, _paris, _same_name, slug
 
 BASE = "https://backoffice.esprit-festivalier.fr/api/public"
 KEY_FILE = Path.home() / ".config" / "esprit-festivalier" / "backoffice-api.key"
@@ -71,17 +71,28 @@ def _letters(text):
     return slug(text).replace("-", "")
 
 
+def _city_of(bo):
+    """The back-office location is "City, Country" (sometimes only a region)."""
+    return (bo.get("location") or "").split(",")[0].strip()
+
+
+def _distance(f, bo):
+    return 0 if bo.get("latitude") is None else _km(f, bo)
+
+
+def _fuzzy(f, bo):
+    """A similar name, in the same city or close by."""
+    return _same_name(f["name"], bo["name"]) and (_letters(f["city"]) == _letters(_city_of(bo)) or _distance(f, bo) <= NEAR_KM)
+
+
 def find_festival(details, bo):
-    """Index of the snapshot festival that is this one: same name close by, or the site slug written with other hyphens."""
-    names = {_letters(bo["slug"]), _letters(bo["name"])}
-    for i, d in enumerate(details):
-        f = d["festival"]
-        if _letters(f["name"]) not in names:
-            continue
-        near = bo.get("latitude") is None or _km(f, bo) <= NEAR_KM
-        if near or bo["slug"] != slug(f["name"]):  # "a-laube" for "À L'Aube": the slug decides, not the place
-            return i
-    return None
+    """Index of the snapshot festival that is this one. In order: the same name (slug) at any distance, the nearest if
+    several; the site slug written with other hyphens ("a-laube" for "À L'Aube"); a similar name in the same city or close by."""
+    exact = [i for i, d in enumerate(details) if slug(d["festival"]["name"]) == slug(bo["name"])]
+    if exact:
+        return min(exact, key=lambda i: _distance(details[i]["festival"], bo))
+    rules = (lambda f: _letters(f["name"]) == _letters(bo["slug"]), lambda f: _fuzzy(f, bo))
+    return next((i for rule in rules for i, d in enumerate(details) if rule(d["festival"])), None)
 
 
 def _dates(edition):
@@ -120,7 +131,7 @@ def enrich_festival(detail, bo, bo_detail=None):
 
 def new_festival(bo, bo_detail, taken):
     """None when the festival is not active, has no place or no usable dates (the schema needs one or the other)."""
-    place = (bo.get("location") or "").split(",")[0].strip()
+    place = _city_of(bo)
     if bo.get("status") != "active" or None in (bo.get("latitude"), bo.get("longitude")) or not place:
         return None
     base = slug(bo["name"])
