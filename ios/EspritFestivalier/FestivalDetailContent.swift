@@ -33,8 +33,8 @@ struct FestivalDetailContent: View {
     let storedImage: UIImage?
     let isAvailableOffline: Bool
     let articles: ArticleListModel?
-    /// The festival's contest: one plain row opens it (STORY-046).
-    let contest: Contest?
+    /// The festival's contest: a card opens it (STORY-046), and whether this account joined.
+    let contest: Contest?; let contestJoined: Bool
     let isFavorite: Bool
     let toggleFavorite: () -> Void
     let shareText: String

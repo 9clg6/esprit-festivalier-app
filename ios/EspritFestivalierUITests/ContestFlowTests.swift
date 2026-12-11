@@ -7,8 +7,8 @@ import XCTest
 /// `-seedSession apple -seedProfile clem` (signed in), `-fakeNow <ISO date>`,
 /// `-openURL espritfestivalier://festival/vieilles-charrues`.
 /// Entry points (decision): the festival sheet (E5) shows ONE plain row « Jeu concours » (`festival.contest`, a
-/// button) when the festival has a contest; Home shows a « Jeux concours » block (`home.contests`, absent without
-/// open contest) with a row per open contest (`contest.row.<contestId>`, a button).
+/// button) when the festival has a contest; Home shows the open contest as a hero card (`home.contestHero`, absent
+/// without open contest; redesign 2026-12-11, was a « Jeux concours » block of plain rows).
 /// Accessibility identifiers of the contest screen:
 ///   `contest.prize.title`   the prize title; `contest.endDate` the end date (label contains « Jusqu'au »)
 ///   `contest.rules`         the rules text, readable without signing in
@@ -21,7 +21,8 @@ import XCTest
 /// 3. Signed in, « Participer » (opt-in untouched) shows « Tu participes · résultat le … » and removes the button;
 ///    after a relaunch (no reset) it is still there.
 /// 4. After the end day (`-fakeNow`) the screen says « Concours terminé » and offers no participation.
-/// 5. Home lists the open contest; tapping the row opens the contest screen. Hellfest's sheet has no contest row.
+/// 5. Home shows the open contest as a hero card (see ContestRedesignFlowTests);
+///    tapping it opens the contest screen. Hellfest's sheet has no contest row.
 @MainActor
 final class ContestFlowTests: XCTestCase {
     private var app: XCUIApplication!
@@ -58,6 +59,9 @@ final class ContestFlowTests: XCTestCase {
 
         XCTAssertFalse(element("contest.prize.title").label.isEmpty, "the prize title")
         XCTAssertTrue(element("contest.endDate").label.contains("Jusqu'au"), element("contest.endDate").label)
+        // Redesign: the rules are collapsed behind « Lire le règlement » but stay readable signed out.
+        element("contest.rulesToggle").tap()
+        XCTAssertTrue(element("contest.rules").waitForExistence(timeout: uiWait), "the rules, once opened")
         XCTAssertFalse(element("contest.rules").label.isEmpty, "the rules, signed out")
         XCTAssertTrue(app.buttons["Participer"].exists, "Participer")
         let optIn = element("contest.optIn")
@@ -108,10 +112,10 @@ final class ContestFlowTests: XCTestCase {
 
     func testHomeListsTheOpenContestAndTheNonContestFestivalHasNoRow() {
         launchApp()
-        let row = element("contest.row.vieilles-charrues-pass")
-        XCTAssertTrue(element("home.contests").waitForExistence(timeout: uiWait), "« Jeux concours » on Home")
-        XCTAssertTrue(row.exists, "a row for the open demo contest")
-        row.tap()
+        // Redesign: the open contest is a hero card (`home.contestHero`), no longer a plain row.
+        let hero = element("home.contestHero")
+        XCTAssertTrue(hero.waitForExistence(timeout: uiWait), "the contest hero card on Home")
+        hero.tap()
         XCTAssertTrue(element("contest.prize.title").waitForExistence(timeout: uiWait), "the contest screen")
 
         app.terminate()

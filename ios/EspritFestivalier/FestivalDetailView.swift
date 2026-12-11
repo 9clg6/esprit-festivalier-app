@@ -58,6 +58,7 @@ struct FestivalDetailView: View {
     @State private var storedImage: UIImage?
     /// The festival's contest, if it has one (STORY-046).
     @State private var contest: Contest?
+    @State private var contestJoined = false
 
     private let id: Festival.ID
     private let isDemo: Bool
@@ -86,6 +87,11 @@ struct FestivalDetailView: View {
         if case .loaded(let detail, _) = model.state { detail.festival } else { nil }
     }
 
+    private func loadContestJoined() async {
+        guard let contest, let userId = account.session?.userId else { return contestJoined = false }
+        contestJoined = await environment.contestStore.participation(contestId: contest.id, accountId: userId) != nil
+    }
+
     private func shareText(_ festival: Festival) -> String {
         FestivalShare.text(
             for: festival, dates: festival.whenText,
@@ -112,7 +118,7 @@ struct FestivalDetailView: View {
                     invitation: invitations.banner(for: id),
                     isDemo: isDemo, storedImage: storedImage,
                     isAvailableOffline: favorites.offlineIDs.contains(id),
-                    articles: articles, contest: contest,
+                    articles: articles, contest: contest, contestJoined: contestJoined,
                     isFavorite: favorites.contains(id), toggleFavorite: { favorites.toggle(id) },
                     shareText: shareText(detail.festival),
                     toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } },
@@ -165,6 +171,9 @@ struct FestivalDetailView: View {
             await social.load()
             await social.loadParticipants(of: id)
         }
+        // Again when back from the contest screen: « Tu participes ».
+        .task(id: "\(contest?.id ?? "")\(account.session?.userId ?? "")") { await loadContestJoined() }
+        .onAppear { Task { await loadContestJoined() } }
         .inviteSheet($inviting, environment: environment)
         .task(id: favorites.offlineIDs.contains(id)) {
             storedImage = await favorites.offlineImage(id).flatMap(UIImage.init(data:))

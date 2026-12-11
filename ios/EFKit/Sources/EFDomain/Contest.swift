@@ -12,10 +12,14 @@ public struct Contest: Sendable, Codable, Hashable, Identifiable {
     public let rules: String
     /// Entries a premium account gets on top of the free one; set per contest.
     public let premiumExtraEntries: Int
+    /// A paragraph describing the prize.
+    public let prizeDetails: String
+    /// « Ce que tu gagnes »: one short line per item.
+    public let gains: [String]
 
     public init(
         id: String, festivalId: Festival.ID, prizeTitle: String, prizeImageURL: URL?, endDate: Date,
-        resultDate: Date, rules: String, premiumExtraEntries: Int
+        resultDate: Date, rules: String, premiumExtraEntries: Int, prizeDetails: String = "", gains: [String] = []
     ) {
         self.id = id
         self.festivalId = festivalId
@@ -25,6 +29,24 @@ public struct Contest: Sendable, Codable, Hashable, Identifiable {
         self.resultDate = resultDate
         self.rules = rules
         self.premiumExtraEntries = premiumExtraEntries
+        self.prizeDetails = prizeDetails
+        self.gains = gains
+    }
+
+    // Older snapshots have neither `prizeDetails` nor `gains`.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            id: try values.decode(String.self, forKey: .id),
+            festivalId: try values.decode(String.self, forKey: .festivalId),
+            prizeTitle: try values.decode(String.self, forKey: .prizeTitle),
+            prizeImageURL: try values.decodeIfPresent(URL.self, forKey: .prizeImageURL),
+            endDate: try values.decode(Date.self, forKey: .endDate),
+            resultDate: try values.decode(Date.self, forKey: .resultDate),
+            rules: try values.decode(String.self, forKey: .rules),
+            premiumExtraEntries: try values.decode(Int.self, forKey: .premiumExtraEntries),
+            prizeDetails: try values.decodeIfPresent(String.self, forKey: .prizeDetails) ?? "",
+            gains: try values.decodeIfPresent([String].self, forKey: .gains) ?? [])
     }
 
     /// Open until the end of its end day, on `calendar`.
@@ -33,6 +55,15 @@ public struct Contest: Sendable, Codable, Hashable, Identifiable {
             return false
         }
         return now < closing
+    }
+
+    /// « Plus que 12 jours », « Plus que 1 jour », « Dernier jour » (the end day); nil once over.
+    public func countdownText(now: Date, calendar: Calendar) -> String? {
+        guard isOpen(at: now, calendar: calendar) else { return nil }
+        let days = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: endDate)).day ?? 0
+        if days <= 0 { return "Dernier jour" }
+        return "Plus que \(days) \(days == 1 ? "jour" : "jours")"
     }
 
     public func entries(isPremium: Bool) -> Int { isPremium ? 1 + premiumExtraEntries : 1 }
@@ -44,6 +75,9 @@ public struct Contest: Sendable, Codable, Hashable, Identifiable {
 
     /// « Jusqu'au 1 juin ».
     public func endText(calendar: Calendar) -> String { "Jusqu'au \(Self.day(endDate, calendar))" }
+
+    /// « Tirage au sort le 2 juillet ».
+    public func drawText(calendar: Calendar) -> String { "Tirage au sort le \(Self.day(resultDate, calendar))" }
 
     /// « Tu participes · résultat le 2 juin ».
     public func participationText(calendar: Calendar) -> String {
