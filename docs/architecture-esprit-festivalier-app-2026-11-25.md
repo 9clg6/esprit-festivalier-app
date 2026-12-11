@@ -264,7 +264,7 @@ public protocol ArtistSource: Sendable {
 **Responsabilités :**
 - Rappels de timetable en **notifications locales**. Limite iOS : 64 notifications locales en attente. On programme donc les 64 plus proches, et on complète à chaque ouverture de l'app.
 - Push : le Worker envoie à APNs (nouvel article par rubrique, programmation publiée, changement d'horaire d'un favori, J-7 et J-1, messages jour J).
-- APNs : l'émetteur existe (`api/src/apns.ts`, jeton ES256 via WebCrypto) et est testé en unitaire. L'essai sur un vrai iPhone (HTTP/2 depuis un Worker) reste à faire ; repli FCM s'il échoue. Décision à noter après l'essai.
+- APNs direct, sans FCM (ADR-005, essai réussi le 2026-12-11) : l'émetteur `api/src/apns.ts` signe un jeton ES256 via WebCrypto ; l'app envoie son jeton à `POST /v1/devices` ; `POST /v1/admin/test-push` a livré une notification sur un iPhone (build TestFlight, environnement de production APNs).
 - « Festival autour de moi » (FR-017) : calcul **sur l'appareil**. L'app utilise la surveillance des changements importants de position et l'instantané déjà téléchargé, puis envoie une notification locale. La position n'est jamais envoyée au serveur.
 
 **FR couvertes :** FR-009, FR-010, FR-012, FR-017, FR-021.
@@ -647,10 +647,10 @@ Python reste utilisé pour le pipeline de données (option A comprise).
 - ✓ Hors ligne natif, app utile sans compte, conflits simples (le plus récent gagne).
 - ✗ Rare perte d'une modification faite sur deux appareils en même temps ; acceptable ici.
 
-### ADR-005 : notifications APNs envoyées depuis le Worker
+### ADR-005 : notifications APNs envoyées depuis le Worker — **confirmée (2026-12-11)**
 
 - ✓ Pas de service tiers, pas de donnée chez un tiers.
-- ✗ APNs exige HTTP/2 et une signature ES256 : à vérifier depuis un Worker par un essai rapide au premier sprint. Solution de repli : Firebase Cloud Messaging (HTTP v1), qui relaie vers APNs.
+- ✗ APNs exige HTTP/2 et une signature ES256. Vérifié le 2026-12-11 : le Worker de staging a envoyé une notification reçue sur un iPhone (clé APNs « production seulement »). Le repli FCM est abandonné.
 
 ### ADR-006 : la position ne quitte jamais l'appareil (exception pour le Radar : ADR-009)
 
@@ -1216,7 +1216,7 @@ Clément a validé les cinq recommandations ci-dessous le 2026-12-03 : elles son
 
 | Risque | Mesure |
 |---|---|
-| Envoi APNs impossible depuis un Worker | Essai rapide au premier sprint ; repli sur FCM |
+| Envoi APNs impossible depuis un Worker | Levé le 2026-12-11 : essai réussi depuis le Worker, pas de FCM |
 | Données ouvertes sans dates exactes | Mocks pour 3 à 5 festivals de démo ; le back-office complétera |
 | Limites de MusicBrainz (1 req/s) | Appels seulement dans le pipeline nocturne, avec cache |
 | Limite de 64 notifications locales | Programmer les 64 plus proches, compléter à chaque ouverture |
