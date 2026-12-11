@@ -176,8 +176,10 @@ def test_the_same_name_close_by_is_the_same_festival():
     assert bo.find_festival(details, LIST_BY_SLUG["bobital"]) == 1
 
 
-def test_the_same_name_on_the_other_side_of_the_country_is_another_festival():
-    assert bo.find_festival([snapshot_detail(latitude=43.3, longitude=5.4, city="Marseille")], LIST_BY_SLUG["bobital"]) is None
+def test_a_similar_but_not_identical_name_on_the_other_side_of_the_country_is_another_festival():
+    # changed from the exact name "Bobital" (now matched at any distance, see below): only a fuzzy name keeps the NEAR_KM limit
+    far = snapshot_detail("bobital-festival", "Bobital Festival", latitude=43.3, longitude=5.4, city="Marseille")
+    assert bo.find_festival([far], LIST_BY_SLUG["bobital"]) is None
 
 
 def test_a_nearby_festival_with_another_name_is_another_festival():
@@ -194,6 +196,69 @@ def test_the_same_site_slug_is_the_same_festival_wherever_the_snapshot_puts_it()
 def test_a_back_office_festival_without_coordinates_still_matches_by_slug():
     entry = LIST_BY_SLUG["festival-hors-pistes"]
     assert bo.find_festival([snapshot_detail("festival-hors-pistes", "Festival Hors Pistes", city="Annecy")], entry) == 0
+
+
+# real duplicates found by the first real run: the festival moved, or the back-office city is only a region
+
+def bo_festival(slug_, name, location, lat, lon):
+    return {**LIST_BY_SLUG["bobital"], "slug": slug_, "name": name, "location": location, "latitude": lat, "longitude": lon}
+
+
+def at(id_, name, city, lat, lon):
+    return snapshot_detail(id_, name, city=city, latitude=lat, longitude=lon)
+
+
+@pytest.mark.parametrize("entry, snap_festival", [
+    # moved from Céret to Le Barcarès (about 40 km)
+    (bo_festival("les-deferlantes", "Les Déferlantes", "Le Barcarès, France", 42.78, 3.03),
+     at("les-deferlantes-ceret", "Les Déferlantes", "Céret", 42.49, 2.75)),
+    # the back-office only knows "Pyrénées" (about 140 km from Les Angles)
+    (LIST_BY_SLUG["garosnow"], at("garosnow-les-angles", "Garosnow", "Les Angles", 42.57, 2.07)),
+    # Saint-Maurice-de-Rémens / Saint-Vulbas (about 17 km, just over NEAR_KM)
+    (bo_festival("printemps-de-perouges", "Le Printemps de Pérouges", "Saint-Maurice-de-Rémens, France", 45.99, 5.28),
+     at("printemps-de-perouges-saint-vulbas", "Le Printemps de Pérouges", "Saint-Vulbas", 45.83, 5.28)),
+    # same city name, coordinates far apart
+    (bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70),
+     at("terres-du-son-monts", "Terres du Son", "Monts", 46.90, 1.20)),
+])
+def test_the_exact_same_name_is_the_same_festival_whatever_the_distance(entry, snap_festival):
+    assert bo.find_festival([at("autre", "Autre", "Lyon", 45.7, 4.8), snap_festival], entry) == 1
+
+
+def test_the_exact_name_is_compared_after_slug_so_case_accents_and_punctuation_do_not_matter():
+    entry = bo_festival("les-deferlantes", "LES DEFERLANTES !", "Le Barcarès, France", 42.78, 3.03)
+    assert bo.find_festival([at("les-deferlantes-ceret", "Les Déferlantes", "Céret", 42.49, 2.75)], entry) == 0
+
+
+CHATEAU = bo_festival("chateau-perche", "Château Perché", "Vaux en Champagne, France", 49.35, 4.65)
+ORCET = at("chateau-perche-orcet", "Château Perché", "Orcet", 45.75, 3.16)
+VILLENEUVE = at("chateau-perche-villeneuve-sur-allier", "Château Perché", "Villeneuve-sur-Allier", 46.67, 3.25)
+
+
+@pytest.mark.parametrize("details, expected", [([ORCET, VILLENEUVE], 1), ([VILLENEUVE, ORCET], 0)])
+def test_a_nomadic_festival_with_several_exact_name_matches_takes_the_nearest(details, expected):
+    assert bo.find_festival(details, CHATEAU) == expected
+
+
+@pytest.mark.parametrize("snapshot_city", ["Monts", "MONTS", "monts "])
+def test_a_similar_name_in_the_same_city_is_the_same_festival_even_with_far_coordinates(snapshot_city):
+    entry = bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70)
+    assert bo.find_festival([at("terres-du-son-festival", "Terres du Son Festival", snapshot_city, 46.90, 1.20)], entry) == 0
+
+
+def test_the_city_is_compared_without_accents_or_hyphens():
+    entry = bo_festival("foo", "Festival du Port", "Saint-Père, France", 48.0, 0.0)
+    assert bo.find_festival([at("festival-du-port-fest", "Festival du Port Fest", "Saint Pere", 43.0, 5.0)], entry) == 0
+
+
+def test_a_similar_name_in_another_city_far_away_is_another_festival():
+    entry = bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70)
+    assert bo.find_festival([at("terres-du-son-festival", "Terres du Son Festival", "Marseille", 43.3, 5.4)], entry) is None
+
+
+def test_a_similar_name_close_by_is_still_the_same_festival():
+    entry = bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70)
+    assert bo.find_festival([at("terres-du-son-festival", "Terres du Son Festival", "Tours", 47.35, 0.75)], entry) == 0
 
 
 def test_no_snapshot_festival_gives_none():
