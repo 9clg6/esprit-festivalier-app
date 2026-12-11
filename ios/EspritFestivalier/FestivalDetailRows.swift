@@ -130,6 +130,12 @@ extension FestivalDetailContent {
         .accessibilityIdentifier("festival.partner.offer")
     }
 
+    /// The festival's contest (STORY-046): one plain row.
+    func contestRow(_ contest: Contest) -> some View {
+        ContestRow(
+            contest: contest, title: "Jeu concours", detail: contest.prizeTitle, identifier: "festival.contest")
+    }
+
     func extraPhotos(_ photos: [URL]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {

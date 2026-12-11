@@ -56,6 +56,8 @@ struct FestivalDetailView: View {
     @State private var articles: ArticleListModel?
     /// The offline copy of a favorite's image, shown instead of the network one.
     @State private var storedImage: UIImage?
+    /// The festival's contest, if it has one (STORY-046).
+    @State private var contest: Contest?
 
     private let id: Festival.ID
     private let isDemo: Bool
@@ -110,7 +112,7 @@ struct FestivalDetailView: View {
                     invitation: invitations.banner(for: id),
                     isDemo: isDemo, storedImage: storedImage,
                     isAvailableOffline: favorites.offlineIDs.contains(id),
-                    articles: articles,
+                    articles: articles, contest: contest,
                     isFavorite: favorites.contains(id), toggleFavorite: { favorites.toggle(id) },
                     shareText: shareText(detail.festival),
                     toggleGoing: { [social] in Task { await social.setGoing(!social.isGoing(id), festival: id) } },
@@ -155,6 +157,7 @@ struct FestivalDetailView: View {
                 }
             }
             #endif
+            contest = try? await environment.contests.contests().first { $0.festivalId == id }
             await loadArticles()
         }
         // Again once the account is known: the friends who go come with it.

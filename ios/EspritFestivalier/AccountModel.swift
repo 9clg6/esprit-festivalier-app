@@ -21,12 +21,13 @@ final class AccountModel {
     private let reads: ReadCounter
     private let social: SocialModel
     private let socialService: MockSocialService
+    private let contestStore: ContestStore
     private var revocationWatch: Task<Void, Never>?
 
     init(
         auth: any AuthService, sync: any SyncService, favorites: FavoritesModel, picks: PicksModel,
         notifications: NotificationsModel, reactions: LocalReactionService, reads: ReadCounter,
-        social: SocialModel, socialService: MockSocialService
+        social: SocialModel, socialService: MockSocialService, contestStore: ContestStore
     ) {
         self.auth = auth
         self.sync = sync
@@ -37,6 +38,7 @@ final class AccountModel {
         self.reads = reads
         self.social = social
         self.socialService = socialService
+        self.contestStore = contestStore
     }
 
     func load() async {
@@ -128,6 +130,7 @@ final class AccountModel {
         await reactions.reload()
         await reads.reload()
         await socialService.reload()
+        await contestStore.reload()
         await social.load()
     }
 

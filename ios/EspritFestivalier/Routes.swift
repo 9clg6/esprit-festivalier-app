@@ -17,11 +17,14 @@ enum Route: Hashable {
     case map
     /// E17, from the « Qui y va » block of E5.
     case participants(Festival.ID)
+    /// The contest screen (STORY-046), from E5 or Home.
+    case contest(Contest.ID)
 }
 
 extension View {
     func routes(_ environment: AppEnvironment) -> some View { routes(environment) { EmptyView() } }
 
+    // swiftlint:disable:next cyclomatic_complexity
     func routes<Map: View>(_ environment: AppEnvironment, @ViewBuilder map: @escaping () -> Map) -> some View {
         navigationDestination(for: Route.self) { route in
             switch route {
@@ -35,6 +38,7 @@ extension View {
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
             case .map: map()
             case .participants(let id): ParticipantsView(festival: id, environment: environment)
+            case .contest(let id): ContestView(id: id, environment: environment).id(id)
             case .author(let author):
                 AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
                     .id(author.slug)
