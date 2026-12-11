@@ -753,6 +753,87 @@ def test_a_failed_first_list_leaves_no_cache_that_would_hide_the_next_full_list(
     assert api.urls()[0] == f"{BASE}/festivals"
 
 
+# --- cache saved while the run goes (a real run takes hours: the server hangs) ---------------------------------
+
+SAVE_EVERY = 5  # the production constant is bo.CACHE_SAVE_EVERY (50); patched small so the happy-path table crosses it twice
+
+
+def tap(api, monkeypatch, tmp_path, interrupt_at=None):
+    """Wraps the patched fetcher: records what is on disk before each call and raises KeyboardInterrupt at call `interrupt_at`."""
+    cache, inner, state = tmp_path / "cache" / "backoffice.json", bo.fetch, {"n": 0, "disk": [], "done": []}
+
+    def fetch(url, key):
+        state["n"] += 1
+        state["disk"].append(cache.stat().st_size if cache.exists() else 0)  # what a kill right now would keep
+        if state["n"] == interrupt_at:
+            raise KeyboardInterrupt
+        out = inner(url, key)
+        state["done"].append(url)
+        return out
+
+    monkeypatch.setattr(bo, "fetch", fetch)
+    monkeypatch.setattr(bo, "CACHE_SAVE_EVERY", SAVE_EVERY)
+    return cache, state
+
+
+def test_the_cache_is_written_to_disk_every_n_requests_not_only_at_the_end(snap, api, keyfile, tmp_path, capsys, monkeypatch):
+    cache, state = tap(api, monkeypatch, tmp_path)
+    assert run_main(snap, tmp_path, keyfile, capsys)[0] == 0
+    assert state["n"] >= 2 * SAVE_EVERY + 1
+    disk = state["disk"]
+    assert disk[SAVE_EVERY] > 0  # before request n+1, the first n were already on disk
+    assert disk[2 * SAVE_EVERY] > disk[SAVE_EVERY]  # and again after 2n
+
+
+def test_an_interrupted_run_keeps_in_the_cache_what_it_fetched_before(snap, api, keyfile, tmp_path, capsys, monkeypatch):
+    cache, state = tap(api, monkeypatch, tmp_path, interrupt_at=SAVE_EVERY + 4)
+    with pytest.raises(KeyboardInterrupt):
+        bo.main(["--snapshot", str(snap), "--cache", str(cache), "--key-file", str(keyfile), "--today", TODAY.isoformat()])
+    assert cache.exists() and cache.stat().st_size > 0
+    assert len(state["done"]) == SAVE_EVERY + 3
+    assert KEY not in cache.read_text(encoding="utf-8")
+
+
+def test_a_run_after_an_interruption_does_not_fetch_again_what_the_first_one_fetched(snap, api, keyfile, tmp_path, capsys, monkeypatch):
+    original = files(snap)
+    cache, state = tap(api, monkeypatch, tmp_path, interrupt_at=SAVE_EVERY + 4)
+    with pytest.raises(KeyboardInterrupt):
+        bo.main(["--snapshot", str(snap), "--cache", str(cache), "--key-file", str(keyfile), "--today", TODAY.isoformat()])
+    done = [u for u in state["done"] if u != f"{BASE}/festivals"]
+    rebuild(snap, original)
+    api.calls.clear()
+    api.table[f"{BASE}/festivals?updatedSince=2026-12-10T20:21:44.769Z"] = {
+        "generatedAt": "2026-12-11T02:00:00.000Z", "count": 0, "slugs": [], "festivals": []}
+    monkeypatch.undo()  # back to the plain patched fetcher of the `api` fixture
+    monkeypatch.setattr(bo, "fetch", lambda url, key: (api.calls.append((url, key)), copy.deepcopy(api.table[url]))[1])
+    monkeypatch.setattr(bo.time, "sleep", lambda s: None)
+    code, counts, _ = run_main(snap, tmp_path, keyfile, capsys)
+    assert code == 0 and len(done) >= SAVE_EVERY
+    assert not set(done) & set(api.urls())
+    assert counts["added"] == 3 and counts["lineups"] == 1  # the second run still finishes the job
+
+
+def test_a_progress_line_goes_to_stderr_every_n_requests_and_never_shows_the_key(snap, api, keyfile, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(bo, "CACHE_SAVE_EVERY", SAVE_EVERY)
+    code, counts, cap = run_main(snap, tmp_path, keyfile, capsys)
+    progress = [l for l in cap.err.splitlines() if l.startswith("backoffice: ") and l.endswith(" requests")]
+    assert code == 0
+    assert progress == [f"backoffice: {n} requests" for n in range(SAVE_EVERY, len(api.calls) + 1, SAVE_EVERY)]
+    assert KEY not in cap.err and KEY not in cap.out
+    assert json.loads(cap.out.strip().splitlines()[-1]) == counts  # stdout keeps the counts as its last line
+
+
+def test_a_run_served_from_the_cache_prints_no_progress(snap, api, keyfile, tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(bo, "CACHE_SAVE_EVERY", SAVE_EVERY)
+    original = files(snap)
+    run_main(snap, tmp_path, keyfile, capsys)
+    rebuild(snap, original)
+    api.table[f"{BASE}/festivals?updatedSince=2026-12-10T20:21:44.769Z"] = {
+        "generatedAt": "2026-12-11T02:00:00.000Z", "count": 0, "slugs": [], "festivals": []}
+    _, _, cap = run_main(snap, tmp_path, keyfile, capsys)
+    assert "requests" not in cap.err
+
+
 # --- nightly order -----------------------------------------------------------------------------------------
 
 def test_the_nightly_runs_the_back_office_step_after_build_snapshot_and_before_the_lineup_robot():
