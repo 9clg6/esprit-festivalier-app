@@ -45,7 +45,7 @@ extension View {
 }
 
 /// The author and article-list screens (apart to keep `routes` simple).
-@ViewBuilder
+@MainActor @ViewBuilder
 private func pagesDestination(_ route: Route, _ environment: AppEnvironment) -> some View {
     switch route {
     case .author(let author):
