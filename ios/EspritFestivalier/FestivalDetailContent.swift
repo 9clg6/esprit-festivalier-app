@@ -56,6 +56,7 @@ struct FestivalDetailContent: View {
                     if let offer = sheet.partner?.offer { offerRow(offer) }
                     if let text = sheet.invitationText, let card = invitation { invitationRow(text, card) }
                     if let whoGoes = sheet.whoGoes { whoGoesRow(whoGoes) }
+                    if sheet.tiles.contains(.going(isOn: true)) { radarRow() }
                     if let invite {
                         Button(action: invite) { Label("Inviter des amis", systemImage: "person.badge.plus") }
                             .font(.subheadline.weight(.semibold))

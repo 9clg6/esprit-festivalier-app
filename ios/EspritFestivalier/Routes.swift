@@ -17,6 +17,8 @@ enum Route: Hashable {
     case map
     /// E17, from the « Qui y va » block of E5.
     case participants(Festival.ID)
+    /// « Radar » (STORY-089), from E5 when I go.
+    case radar
 }
 
 extension View {
@@ -35,15 +37,26 @@ extension View {
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
             case .map: map()
             case .participants(let id): ParticipantsView(festival: id, environment: environment)
-            case .author(let author):
-                AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
-                    .id(author.slug)
-            case .articleList(let ref, let title):
-                ArticleListView(
-                    ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
-                    .id(ref)
+            case .radar: RadarView(environment: environment)
+            case .author, .articleList: pagesDestination(route, environment)
             }
         }
+    }
+}
+
+/// The author and article-list screens (apart to keep `routes` simple).
+@MainActor @ViewBuilder
+private func pagesDestination(_ route: Route, _ environment: AppEnvironment) -> some View {
+    switch route {
+    case .author(let author):
+        AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
+            .id(author.slug)
+    case .articleList(let ref, let title):
+        ArticleListView(
+            ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
+            .id(ref)
+    default:
+        EmptyView()
     }
 }
 
