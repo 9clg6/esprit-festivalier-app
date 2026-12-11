@@ -73,24 +73,23 @@ public struct FriendRadar: Sendable, Equatable {
         showsDemoData = isDemo && !entries.isEmpty
     }
 
-    /// Simulated readings, the same for the same friends: the levels go round in the order given, so four friends
-    /// show every level; the trend goes round too.
+    /// Simulated readings, the same for the same friends: the last one is out of range (« vu il y a 4 min »), the
+    /// others go round the three levels in range in the order given, and their trend goes round too.
     public static func demo(friends: [SocialProfile], now: Date) -> FriendRadar {
-        let levels = ProximityLevel.allCases
+        let inRange = ProximityLevel.allCases.filter { $0 != .outOfRange }
         let sightings = friends.enumerated().flatMap { index, friend -> [RadarSighting] in
-            let rank = index % levels.count
-            if levels[rank] == .outOfRange {
-                let ago = Double(4 + 3 * (index / levels.count)) * 60
+            if index == friends.count - 1 {
                 return [
-                    RadarSighting(friend: friend, level: .nearby, at: now.addingTimeInterval(-ago)),
+                    RadarSighting(friend: friend, level: .nearby, at: now.addingTimeInterval(-240)),
                     RadarSighting(friend: friend, level: .outOfRange, at: now)
                 ]
             }
+            let rank = index % inRange.count
             let before = [rank + 1, rank, rank - 1][index % 3]
-            let level = levels[min(max(before, 0), levels.count - 2)]
             return [
-                RadarSighting(friend: friend, level: level, at: now.addingTimeInterval(-30)),
-                RadarSighting(friend: friend, level: levels[rank], at: now)
+                RadarSighting(friend: friend, level: inRange[min(max(before, 0), inRange.count - 1)],
+                              at: now.addingTimeInterval(-30)),
+                RadarSighting(friend: friend, level: inRange[rank], at: now)
             ]
         }
         return FriendRadar(sightings: sightings, now: now, isDemo: true)

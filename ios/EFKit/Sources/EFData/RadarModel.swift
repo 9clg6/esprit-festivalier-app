@@ -5,9 +5,6 @@ import Observation
 /// E5 « Radar » (STORY-089), demo mode: my friends with simulated readings. No Bluetooth yet.
 @MainActor @Observable
 public final class RadarModel {
-    /// The demo shows every level, which takes four friends.
-    private static let demoFriendCount = 4
-
     private let service: any SocialService
     private let isDemo: Bool
     private let now: @Sendable () -> Date
@@ -23,11 +20,7 @@ public final class RadarModel {
 
     public func load() async {
         guard isDemo else { return }
-        var friends = ((try? await service.friends()) ?? []).map(\.profile)
-        // ponytail: simulated people complete the list up to four (a new profile has three), blocked ones included.
-        let known = Set(friends.map(\.id))
-        friends += DemoPerson.all.filter { !known.contains($0.id) }.map(\.profile)
-            .prefix(max(0, Self.demoFriendCount - friends.count))
+        let friends = ((try? await service.friends()) ?? []).map(\.profile)
         radar = FriendRadar.demo(friends: friends, now: now())
     }
 }
