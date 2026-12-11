@@ -10,6 +10,8 @@ struct FriendsView: View {
         var id: String { person.profile.id }
     }
 
+    private struct OpenedFestival: Identifiable { let id: Festival.ID }
+
     let environment: AppEnvironment
     @Environment(FriendsModel.self) private var model
     @Environment(AccountModel.self) private var account
@@ -20,6 +22,8 @@ struct FriendsView: View {
     @State private var showsProfileForm = false
     @State private var showsAddFriend = false
     @State private var me: MyProfile?
+    @State private var overview: FriendsOverview?
+    @State private var openedFestival: OpenedFestival?
     @State private var loadedAt: Date?
     #if DEBUG
     @State private var openedDebugSheets = false
@@ -37,6 +41,7 @@ struct FriendsView: View {
                     .onDisappear { Task { await refresh() } }
             }
             .addFriendSheet($showsAddFriend, environment: environment, button: model.canAddFriend) { await refresh() }
+            .sheet(item: $openedFestival) { FestivalDetailSheet(id: $0.id, environment: environment) }
             .sheet(isPresented: $showsSignIn) { SignInSheet() }
             .sheet(isPresented: $showsProfileForm) {
                 ProfileFormView(service: environment.socialService, existing: me) { saved in
@@ -56,6 +61,21 @@ struct FriendsView: View {
         await model.load()
         if !model.isOffline { loadedAt = appNow() }
         me = try? await environment.socialService.me()
+        await loadOverview()
+    }
+
+    /// « On y va ensemble » and the friends' summers: what each friend goes to, against the catalogue.
+    private func loadOverview() async {
+        let service = environment.socialService
+        guard !model.friends.isEmpty, let catalog = try? await environment.festivals.festivals(updatedSince: nil)
+        else { return overview = nil }
+        let mine = (try? await service.going())?.filter { !$0.deleted }.map(\.festivalId) ?? []
+        var theirs: [SocialProfile.ID: [Festival.ID]] = [:]
+        let friends = model.friends.map(\.profile)
+        for friend in friends { theirs[friend.id] = (try? await service.festivals(of: friend.id)) ?? [] }
+        overview = FriendsOverview(
+            friends: friends, festivalIDs: theirs, myGoing: Set(mine), catalog: catalog, now: appNow(),
+            calendar: AppEnvironment.calendar)
     }
 
     #if DEBUG
@@ -154,9 +174,19 @@ struct FriendsView: View {
                     header("DEMANDES", model.requests.count)
                 }
             }
+            if let together = overview?.together, !together.isEmpty {
+                Section {
+                    TogetherCarousel(cards: together) { openedFestival = OpenedFestival(id: $0) }
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                } header: {
+                    SectionHeader("On y va ensemble").textCase(nil)
+                }
+            }
             if !model.friends.isEmpty {
                 Section { ForEach(model.friends, id: \.profile.id) { friendRow($0) } } header: {
-                    header("MES AMIS", model.friends.count)
+                    SectionHeader(overview?.friendsTitle ?? "Mes amis (\(model.friends.count))").textCase(nil)
+                        .accessibilityIdentifier("friends.title")
                 }
             }
             if !model.sent.isEmpty {
@@ -183,6 +213,9 @@ struct FriendsView: View {
         SectionHeader("\(title) (\(count))").textCase(nil)
     }
 
+}
+
+extension FriendsView {
     private func requestRow(_ request: FriendRequest) -> some View {
         let profile = request.from
         return VStack(alignment: .leading, spacing: 8) {
@@ -204,7 +237,12 @@ struct FriendsView: View {
     }
 
     private func friendRow(_ friend: Friend) -> some View {
-        personButton(Person(profile: friend.profile, relation: .friend))
+        let person = Person(profile: friend.profile, relation: .friend)
+        let line = overview?.rows.first { $0.friend.id == friend.profile.id }?.line ?? "@\(friend.profile.pseudo.value)"
+        return Button { opened = OpenedPerson(person: person) } label: {
+            FriendSummaryRow(name: friend.profile.displayName, line: line)
+        }
+        .buttonStyle(.plain)
             .swipeActions {
                 Button("Retirer", role: .destructive) { model.askRemove(friend) }
             }
