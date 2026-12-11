@@ -22,6 +22,7 @@ BASE = "https://backoffice.esprit-festivalier.fr/api/public"
 KEY_FILE = Path.home() / ".config" / "esprit-festivalier" / "backoffice-api.key"
 MAX_TRIES = 5
 PAUSE = 0.5
+CACHE_SAVE_EVERY = 50  # real requests between two cache saves: a run killed mid-way keeps its progress
 ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 URL = re.compile(r"https?://[^\s\"<>]+")
 REGIONS = {
@@ -200,12 +201,18 @@ def _read(path):
 class Source:
     """The API behind a cache (answers by kind and name); a failed request is counted and not cached."""
 
-    def __init__(self, key, cache, counts):
-        self.key, self.cache, self.counts = key, cache, counts
+    def __init__(self, key, cache, counts, save):
+        self.key, self.cache, self.counts, self.save, self.requests = key, cache, counts, save, 0
 
     def get(self, url):
         time.sleep(PAUSE)
-        return fetch(url, self.key)
+        try:
+            return fetch(url, self.key)
+        finally:
+            self.requests += 1
+            if self.requests % CACHE_SAVE_EVERY == 0:
+                self.save()
+                print(f"backoffice: {self.requests} requests", file=sys.stderr)
 
     def cached(self, kind, name, url, wrap=lambda doc: doc):
         """-> the (wrapped) answer, or None after an error."""
@@ -335,7 +342,7 @@ def main(argv):
     if not key:
         return _skip(f"no API key in {args.key_file}")
     cache, counts = _load_cache(args.cache), Counter(enriched=0, added=0, lineups=0, artists=0, error=0)
-    source = Source(key, cache, counts)
+    source = Source(key, cache, counts, lambda: _save_cache(args.cache, cache))
     try:
         _changed_list(source)
     except Exception as e:
