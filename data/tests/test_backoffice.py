@@ -240,6 +240,16 @@ def test_a_nomadic_festival_with_several_exact_name_matches_takes_the_nearest(de
     assert bo.find_festival(details, CHATEAU) == expected
 
 
+@pytest.mark.parametrize("order", [(0, 1), (1, 0)])
+def test_among_exact_name_matches_the_one_in_the_back_office_city_wins_over_the_nearest(order):
+    # real values: the back-office coordinates are wrong (the Oise), "Monts" is right; the nearest by distance is Lille
+    entry = bo_festival("terres-du-son", "Terres du Son", "Monts", 49.2174941, 2.0150032)
+    candidates = [at("terres-du-son-monts", "Terres du Son", "Monts", 47.2780, 0.6455),
+                  at("terres-du-son", "Terres du Son", "Saint-André-Les-Lille", 50.6598, 3.0461)]
+    ordered = [candidates[i] for i in order]
+    assert ordered[bo.find_festival(ordered, entry)]["festival"]["id"] == "terres-du-son-monts"
+
+
 @pytest.mark.parametrize("snapshot_city", ["Monts", "MONTS", "monts "])
 def test_a_similar_name_in_the_same_city_is_the_same_festival_even_with_far_coordinates(snapshot_city):
     entry = bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70)
