@@ -250,6 +250,15 @@ def test_among_exact_name_matches_the_one_in_the_back_office_city_wins_over_the_
     assert ordered[bo.find_festival(ordered, entry)]["festival"]["id"] == "terres-du-son-monts"
 
 
+@pytest.mark.parametrize("order", [(0, 1), (1, 0)])
+def test_the_back_office_city_is_compared_without_case_accents_or_hyphens_among_exact_name_matches(order):
+    entry = bo_festival("festival-du-port", "Festival du Port", "saint pere, Ille-et-Vilaine", 48.0, 0.0)
+    candidates = [at("festival-du-port-saint-pere", "Festival du Port", "Saint-Père", 43.0, 5.0),
+                  at("festival-du-port-tours", "Festival du Port", "Tours", 47.9, 0.1)]  # nearer by coordinates, other city
+    ordered = [candidates[i] for i in order]
+    assert ordered[bo.find_festival(ordered, entry)]["festival"]["id"] == "festival-du-port-saint-pere"
+
+
 @pytest.mark.parametrize("snapshot_city", ["Monts", "MONTS", "monts "])
 def test_a_similar_name_in_the_same_city_is_the_same_festival_even_with_far_coordinates(snapshot_city):
     entry = bo_festival("terres-du-son", "Terres du Son", "Monts, Indre-et-Loire", 47.30, 0.70)
