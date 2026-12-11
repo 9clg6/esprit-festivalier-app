@@ -33,6 +33,8 @@ struct FestivalDetailContent: View {
     let storedImage: UIImage?
     let isAvailableOffline: Bool
     let articles: ArticleListModel?
+    /// The festival's contest: one plain row opens it (STORY-046).
+    let contest: Contest?
     let isFavorite: Bool
     let toggleFavorite: () -> Void
     let shareText: String
@@ -53,7 +55,7 @@ struct FestivalDetailContent: View {
                 hero
                 VStack(alignment: .leading, spacing: 24) {
                     tiles
-                    if let offer = sheet.partner?.offer { offerRow(offer) }
+                    offerAndContestRows
                     if let text = sheet.invitationText, let card = invitation { invitationRow(text, card) }
                     if let whoGoes = sheet.whoGoes { whoGoesRow(whoGoes) }
                     if sheet.tiles.contains(.going(isOn: true)) { radarRow() }

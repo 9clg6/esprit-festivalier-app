@@ -7,6 +7,8 @@ struct HomeView: View {
     @Environment(FavoritesModel.self) private var favorites
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var path: [Route] = Self.initialPath
+    /// « Jeux concours » (STORY-046): the open contests.
+    @State private var contests: [ContestRowData] = []
     let environment: AppEnvironment
     /// "Tout voir" of the weekend section: the Festivals tab on that period.
     let showFestivals: (FestivalFilter.Period) -> Void
@@ -60,6 +62,7 @@ struct HomeView: View {
             .routes(environment)
         }
         .environment(\.pushRoute) { path.append($0) }
+        .task { contests = await ContestRowData.load(environment) }
     }
 
     @ViewBuilder private func sections(_ feed: HomeFeed) -> some View {
@@ -73,6 +76,7 @@ struct HomeView: View {
             .buttonStyle(.plain)
         }
         lineupsSection(feed.latestLineups)
+        ContestsBlock(rows: contests)
         if !feed.weekend.isEmpty {
             section {
                 SectionHeader(feed.weekendPeriod == .thisWeekend ? "Ce week-end" : "Ce mois-ci") {

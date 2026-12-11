@@ -130,6 +130,15 @@ extension FestivalDetailContent {
         .accessibilityIdentifier("festival.partner.offer")
     }
 
+    /// The partner's offer and the festival's contest (STORY-046): one plain row each.
+    @ViewBuilder var offerAndContestRows: some View {
+        if let offer = sheet.partner?.offer { offerRow(offer) }
+        if let contest {
+            ContestRow(
+                contest: contest, title: "Jeu concours", detail: contest.prizeTitle, identifier: "festival.contest")
+        }
+    }
+
     func extraPhotos(_ photos: [URL]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {

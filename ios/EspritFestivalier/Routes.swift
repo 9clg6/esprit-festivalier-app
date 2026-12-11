@@ -19,6 +19,8 @@ enum Route: Hashable {
     case participants(Festival.ID)
     /// « Radar » (STORY-089), from E5 when I go.
     case radar
+    /// The contest screen (STORY-046), from E5 or Home.
+    case contest(Contest.ID)
 }
 
 extension View {
@@ -38,13 +40,13 @@ extension View {
             case .map: map()
             case .participants(let id): ParticipantsView(festival: id, environment: environment)
             case .radar: RadarView(environment: environment)
-            case .author, .articleList: pagesDestination(route, environment)
+            case .author, .articleList, .contest: pagesDestination(route, environment)
             }
         }
     }
 }
 
-/// The author and article-list screens (apart to keep `routes` simple).
+/// The author, article-list and contest screens (apart to keep `routes` simple).
 @MainActor @ViewBuilder
 private func pagesDestination(_ route: Route, _ environment: AppEnvironment) -> some View {
     switch route {
@@ -55,6 +57,8 @@ private func pagesDestination(_ route: Route, _ environment: AppEnvironment) -> 
         ArticleListView(
             ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
             .id(ref)
+    case .contest(let id):
+        ContestView(id: id, environment: environment).id(id)
     default:
         EmptyView()
     }

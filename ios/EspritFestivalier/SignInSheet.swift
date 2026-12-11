@@ -116,6 +116,7 @@ struct SignInSheet: View {
                 .submitLabel(.send)
                 .onSubmit(send)
                 .textFieldStyle(.roundedBorder)
+                .accessibilityLabel("Adresse e-mail")
         }
     }
 

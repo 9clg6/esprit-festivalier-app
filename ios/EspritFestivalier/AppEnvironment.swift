@@ -47,6 +47,9 @@ struct AppEnvironment: Sendable {
     let festivalOpener: FestivalLinkOpener
     /// The invitations I received: the cards of E9 and the banner of E5 (STORY-076).
     let invitations: InvitationsModel
+    /// The contests and my participations, on the device (STORY-046).
+    let contests: any ContestSource
+    let contestStore: ContestStore
     /// The account and the data export (STORY-022, STORY-032).
     let account: AccountModel
     /// Lineups and artists are demo data: the screens say so.
@@ -186,10 +189,17 @@ struct AppEnvironment: Sendable {
         linkOpener = FriendLinkOpener(service: socialService, isDemo: isDemo)
         festivalOpener = FestivalLinkOpener(source: festivals)
         contacts = Self.addressBook()
+        // ponytail: the contests are demo data: real data (`.snapshot`) shows none until the back office has them.
+        (contests, contestStore) = Self.contestSources(kind, directory)
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
-            reactions: reactions, reads: reads, social: social, socialService: socialService
-        )
+            reactions: reactions, reads: reads, social: social, socialService: socialService,
+            contestStore: contestStore)
+    }
+
+    private static func contestSources(_ kind: DataSourceKind, _ directory: URL) -> (any ContestSource, ContestStore) {
+        (kind == .snapshot ? NoContests() : MockContestSource(),
+         ContestStore(directory: directory, now: { appNow() }, calendar: calendar))
     }
 
     /// ponytail: mock account for every kind until the Better Auth client (STORY-021) and the
@@ -286,6 +296,11 @@ func appNow(_ date: Date = Date()) -> Date {
     }
     #endif
     return date
+}
+
+/// No contest: the real data has none yet.
+private struct NoContests: ContestSource {
+    func contests() async throws -> [Contest] { [] }
 }
 
 struct LineupData {
