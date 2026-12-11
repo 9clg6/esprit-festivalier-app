@@ -33,7 +33,7 @@ private let paris: Calendar = {
         let festivals = try await MockFestivalSource().festivals(updatedSince: nil)
         for contest in try await contests() {
             let festival = try #require(festivals.first { $0.id == contest.festivalId })
-            #expect(contest.prizeImageURL == festival.imageURL, contest.id)
+            #expect(contest.prizeImageURL == festival.imageURL, "\(contest.id)")
         }
     }
 
