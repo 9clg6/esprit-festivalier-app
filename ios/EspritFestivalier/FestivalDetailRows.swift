@@ -204,4 +204,21 @@ extension FestivalDetailContent {
             if row.showsDemoData { DemoCaption(text: SocialMessage.demoCaption) }
         }
     }
+
+    /// STORY-089: only when I go.
+    func radarRow() -> some View {
+        NavigationLink(value: Route.radar) {
+            HStack(spacing: 12) {
+                Label("Radar", systemImage: "dot.radiowaves.left.and.right")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.ink.color)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(EFTextColor.muted.color).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("festival.radar")
+    }
 }
