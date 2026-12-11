@@ -62,6 +62,8 @@ struct ContestView: View {
                         .accessibilityIdentifier("contest.rules")
                 }
                 actionArea(contest, action: action, festivalName: festivalName, calendar: calendar)
+                DemoCaption(text: "Données de démonstration : aucun lot n'est attribué.")
+                    .accessibilityIdentifier("contest.demoCaption")
             }
             .padding(16)
         }
@@ -188,6 +190,8 @@ struct ContestsBlock: View {
                         detail: "\(row.festival) · \(row.contest.endText(calendar: AppEnvironment.calendar))",
                         identifier: "contest.row.\(row.contest.id)")
                 }
+                DemoCaption(text: "Données de démonstration : aucun lot n'est attribué.")
+                    .accessibilityIdentifier("home.contests.demoCaption")
             }
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("home.contests")

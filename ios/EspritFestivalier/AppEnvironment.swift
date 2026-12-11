@@ -189,16 +189,16 @@ struct AppEnvironment: Sendable {
         linkOpener = FriendLinkOpener(service: socialService, isDemo: isDemo)
         festivalOpener = FestivalLinkOpener(source: festivals)
         contacts = Self.addressBook()
-        // ponytail: the contests are demo data: real data (`.snapshot`) shows none until the back office has them.
-        (contests, contestStore) = Self.contestSources(kind, directory)
+        // ponytail: demo contests for every kind (TestFlight too, labelled) until the back office/server (STORY-047).
+        (contests, contestStore) = Self.contestSources(directory)
         account = AccountModel(
             auth: auth, sync: sync, favorites: favorites, picks: picks, notifications: notifications,
             reactions: reactions, reads: reads, social: social, socialService: socialService,
             contestStore: contestStore)
     }
 
-    private static func contestSources(_ kind: DataSourceKind, _ directory: URL) -> (any ContestSource, ContestStore) {
-        (kind == .snapshot ? NoContests() : MockContestSource(),
+    private static func contestSources(_ directory: URL) -> (any ContestSource, ContestStore) {
+        (MockContestSource(),
          ContestStore(directory: directory, now: { appNow() }, calendar: calendar))
     }
 
@@ -296,11 +296,6 @@ func appNow(_ date: Date = Date()) -> Date {
     }
     #endif
     return date
-}
-
-/// No contest: the real data has none yet.
-private struct NoContests: ContestSource {
-    func contests() async throws -> [Contest] { [] }
 }
 
 struct LineupData {
