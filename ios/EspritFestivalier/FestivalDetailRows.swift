@@ -130,10 +130,13 @@ extension FestivalDetailContent {
         .accessibilityIdentifier("festival.partner.offer")
     }
 
-    /// The festival's contest (STORY-046): one plain row.
-    func contestRow(_ contest: Contest) -> some View {
-        ContestRow(
-            contest: contest, title: "Jeu concours", detail: contest.prizeTitle, identifier: "festival.contest")
+    /// The partner's offer and the festival's contest (STORY-046): one plain row each.
+    @ViewBuilder var offerAndContestRows: some View {
+        if let offer = sheet.partner?.offer { offerRow(offer) }
+        if let contest {
+            ContestRow(
+                contest: contest, title: "Jeu concours", detail: contest.prizeTitle, identifier: "festival.contest")
+        }
     }
 
     func extraPhotos(_ photos: [URL]) -> some View {
@@ -209,5 +212,22 @@ extension FestivalDetailContent {
             .accessibilityIdentifier("festival.whoGoes")
             if row.showsDemoData { DemoCaption(text: SocialMessage.demoCaption) }
         }
+    }
+
+    /// STORY-089: only when I go.
+    func radarRow() -> some View {
+        NavigationLink(value: Route.radar) {
+            HStack(spacing: 12) {
+                Label("Radar", systemImage: "dot.radiowaves.left.and.right")
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(EFTextColor.ink.color)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right")
+                    .foregroundStyle(EFTextColor.muted.color).accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("festival.radar")
     }
 }

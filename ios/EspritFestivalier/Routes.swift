@@ -17,6 +17,8 @@ enum Route: Hashable {
     case map
     /// E17, from the « Qui y va » block of E5.
     case participants(Festival.ID)
+    /// « Radar » (STORY-089), from E5 when I go.
+    case radar
     /// The contest screen (STORY-046), from E5 or Home.
     case contest(Contest.ID)
 }
@@ -24,7 +26,6 @@ enum Route: Hashable {
 extension View {
     func routes(_ environment: AppEnvironment) -> some View { routes(environment) { EmptyView() } }
 
-    // swiftlint:disable:next cyclomatic_complexity
     func routes<Map: View>(_ environment: AppEnvironment, @ViewBuilder map: @escaping () -> Map) -> some View {
         navigationDestination(for: Route.self) { route in
             switch route {
@@ -38,16 +39,28 @@ extension View {
             case .article(let article): ArticleView(article: article, environment: environment).id(article.id)
             case .map: map()
             case .participants(let id): ParticipantsView(festival: id, environment: environment)
-            case .contest(let id): ContestView(id: id, environment: environment).id(id)
-            case .author(let author):
-                AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
-                    .id(author.slug)
-            case .articleList(let ref, let title):
-                ArticleListView(
-                    ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
-                    .id(ref)
+            case .radar: RadarView(environment: environment)
+            case .author, .articleList, .contest: pagesDestination(route, environment)
             }
         }
+    }
+}
+
+/// The author, article-list and contest screens (apart to keep `routes` simple).
+@MainActor @ViewBuilder
+private func pagesDestination(_ route: Route, _ environment: AppEnvironment) -> some View {
+    switch route {
+    case .author(let author):
+        AuthorView(author: author, source: environment.authorPages, authors: environment.knownAuthors)
+            .id(author.slug)
+    case .articleList(let ref, let title):
+        ArticleListView(
+            ref: ref, title: title, source: environment.articleLists, authors: environment.knownAuthors)
+            .id(ref)
+    case .contest(let id):
+        ContestView(id: id, environment: environment).id(id)
+    default:
+        EmptyView()
     }
 }
 
