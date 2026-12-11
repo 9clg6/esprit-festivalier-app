@@ -39,7 +39,7 @@ private func festival(
 }
 
 private func friend(_ name: String) -> SocialProfile {
-    SocialProfile(id: "id-\(name)", pseudo: Pseudo("pseudo.\(name.lowercased())")!, displayName: name)
+    SocialProfile(id: "id-\(name)", pseudo: Pseudo("pseudo." + name.folding(options: .diacriticInsensitive, locale: nil).lowercased())!, displayName: name)
 }
 
 private let lea = friend("Léa"), tom = friend("Tom"), noah = friend("Noah"), manon = friend("Manon")
