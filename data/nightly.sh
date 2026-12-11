@@ -1,5 +1,5 @@
 #!/bin/bash
-# Nightly snapshot: build, lineup robot, MusicBrainz ids, site media, publish locally, then upload the changes to R2 (ADR-010).
+# Nightly snapshot: build, back-office source, lineup robot, MusicBrainz ids, site media, publish locally, then upload the changes to R2 (ADR-010).
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$PATH"  # launchd has a minimal PATH; npx/node live here
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,6 +11,7 @@ trap 'rm -rf "$OUT"' EXIT
 trap 'osascript -e "display notification \"Nightly snapshot failed, see $LOG\" with title \"Esprit Festivalier\""; exit 1' ERR
 PY="$ROOT/data/.venv/bin/python"
 "$PY" "$ROOT/data/build_snapshot.py" --out "$OUT"
+"$PY" "$ROOT/data/backoffice.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/lineup_robot.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/musicbrainz.py" --snapshot "$OUT"
 "$PY" "$ROOT/data/site_media.py" --snapshot "$OUT"

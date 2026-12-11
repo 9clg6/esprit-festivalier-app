@@ -1,0 +1,119 @@
+{
+ "edition": {
+  "id": "5749ff15-d28d-44b7-b3c5-d3ea43d802bf",
+  "year": 2026,
+  "name": "Bobital 2026",
+  "location": "Bobital",
+  "startDate": "2026-06-26",
+  "endDate": "2026-06-28",
+  "festivalSlug": "bobital",
+  "festivalName": "Bobital"
+ },
+ "sharedFromEditionId": null,
+ "lineupStatus": "final",
+ "text": null,
+ "acts": [
+  {
+   "name": "Boney M.",
+   "artists": [
+    {
+     "slug": "boney-m",
+     "name": "Boney M."
+    }
+   ],
+   "day": "2026-06-26",
+   "stage": null,
+   "startTime": null,
+   "endTime": null,
+   "headliner": true
+  },
+  {
+   "name": "Soprano",
+   "artists": [
+    {
+     "slug": "soprano",
+     "name": "Soprano"
+    }
+   ],
+   "day": "2026-06-27",
+   "stage": "Bowidel",
+   "startTime": null,
+   "endTime": null,
+   "headliner": true
+  },
+  {
+   "name": "Genezio",
+   "artists": [
+    {
+     "slug": "genezio",
+     "name": "GENEZIO"
+    }
+   ],
+   "day": "2026-06-27",
+   "stage": "Sterenn",
+   "startTime": null,
+   "endTime": null,
+   "headliner": false
+  },
+  {
+   "name": "Raggasonic ft. Big Red",
+   "artists": [
+    {
+     "slug": "raggasonic",
+     "name": "Raggasonic"
+    },
+    {
+     "slug": "big-red",
+     "name": "Big Red"
+    }
+   ],
+   "day": "2026-06-26",
+   "stage": null,
+   "startTime": null,
+   "endTime": null,
+   "headliner": false
+  },
+  {
+   "name": "Hanna",
+   "artists": [
+    {
+     "slug": null,
+     "name": "Hanna"
+    }
+   ],
+   "day": "2026-06-26",
+   "stage": null,
+   "startTime": null,
+   "endTime": null,
+   "headliner": false
+  },
+  {
+   "name": "Aminé",
+   "artists": [
+    {
+     "slug": "amine",
+     "name": "Aminé"
+    }
+   ],
+   "day": "2026-06-26",
+   "stage": null,
+   "startTime": null,
+   "endTime": null,
+   "headliner": false
+  },
+  {
+   "name": "Anaïs Delva",
+   "artists": [
+    {
+     "slug": "anais-delva",
+     "name": "Anaïs Delva"
+    }
+   ],
+   "day": "2026-06-26",
+   "stage": null,
+   "startTime": null,
+   "endTime": null,
+   "headliner": false
+  }
+ ]
+}

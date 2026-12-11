@@ -1,0 +1,111 @@
+{
+ "slug": "bobital",
+ "name": "Bobital",
+ "location": "Bobital",
+ "region": "bretagne",
+ "countryCode": "fr",
+ "countryName": "France",
+ "latitude": 48.413601,
+ "longitude": -2.102638,
+ "genres": [
+  "eclectique",
+  "pop",
+  "electro"
+ ],
+ "image": {
+  "url": "https://esprit-festivalier.fr/media/2026/10/bobital2025--guenoletrehorel-bc8d1959.jpg",
+  "credit": null
+ },
+ "website": "https://bobital-festival.fr/",
+ "instagram": "bobitalfestival",
+ "ticketingUrl": null,
+ "status": "active",
+ "statusYear": null,
+ "edition": {
+  "id": "84de10e4-15df-4218-8eec-e6c09816609c",
+  "year": 2027,
+  "name": "Bobital 2027",
+  "location": "Trélivan (près de Dinan, Côtes-d’Armor)",
+  "startDate": "2027-06-25",
+  "endDate": "2027-06-27"
+ },
+ "url": "https://esprit-festivalier.fr/festival/bobital/",
+ "updatedAt": "2026-11-06T08:14:01.095Z",
+ "description": null,
+ "practical": null,
+ "lineupEditionId": null,
+ "editions": [
+  {
+   "id": "84de10e4-15df-4218-8eec-e6c09816609c",
+   "year": 2027,
+   "name": "Bobital 2027",
+   "location": "Trélivan (près de Dinan, Côtes-d’Armor)",
+   "startDate": "2027-06-25",
+   "endDate": "2027-06-27",
+   "hasLineup": false
+  },
+  {
+   "id": "5749ff15-d28d-44b7-b3c5-d3ea43d802bf",
+   "year": 2026,
+   "name": "Bobital 2026",
+   "location": "Bobital",
+   "startDate": "2026-06-26",
+   "endDate": "2026-06-28",
+   "hasLineup": true
+  },
+  {
+   "id": "f4abcec9-fbdc-4eb1-ab2e-12b5ff9def7b",
+   "year": 2025,
+   "name": "Bobital 2025",
+   "location": "Bobital",
+   "startDate": "2025-06-27",
+   "endDate": "2025-06-29",
+   "hasLineup": true
+  },
+  {
+   "id": "396bc5e6-3a19-49c7-be30-6f3a55b02e8e",
+   "year": 2024,
+   "name": "Bobital 2024",
+   "location": "Trélivan",
+   "startDate": "2024-06-28",
+   "endDate": "2024-06-30",
+   "hasLineup": true
+  },
+  {
+   "id": "27017527-089c-46f2-a797-878b904eda70",
+   "year": 2023,
+   "name": "Bobital 2023",
+   "location": "Bobital",
+   "startDate": "2023-07-01",
+   "endDate": "2023-07-02",
+   "hasLineup": true
+  },
+  {
+   "id": "e7f4f38d-d5cd-4748-b91e-04866a4d17f1",
+   "year": 2022,
+   "name": "Bobital 2022",
+   "location": "Bobital",
+   "startDate": "2022-07-01",
+   "endDate": "2022-07-03",
+   "hasLineup": true
+  },
+  {
+   "id": "6120fda9-c37c-46af-883f-6b01885dcc65",
+   "year": 2017,
+   "name": "Bobital 2017",
+   "location": "Bobital",
+   "startDate": "2017-06-30",
+   "endDate": "2017-07-01",
+   "hasLineup": true
+  },
+  {
+   "id": "8094fa40-42e2-402c-aa0e-e825ea700e76",
+   "year": 2016,
+   "name": "Bobital 2016",
+   "location": "Bobital",
+   "startDate": "2016-07-01",
+   "endDate": "2016-07-02",
+   "hasLineup": true
+  }
+ ]
+}

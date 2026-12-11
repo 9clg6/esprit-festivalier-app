@@ -143,12 +143,13 @@ def _merge(existing, new, key):
 def run(snapshot, today, fetch, extract, cache, workers=1, limit=None):
     """Completes snapshot/v1/lineups.json and artists.json; raises ValueError before writing if the result breaks the contract."""
     v1 = Path(snapshot) / "v1"
+    lineups, artists = (json.loads((v1 / n).read_text(encoding="utf-8")) for n in ("lineups.json", "artists.json"))
+    taken = {e["festivalId"] for e in lineups}  # already have one (the back-office step runs first): no site request, no paid call
     docs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((v1 / "festivals").glob("*.json"))[:limit]]
+    docs = [d for d in docs if d["festival"]["id"] not in taken]
     with ThreadPoolExecutor(workers) as pool:
         results = list(pool.map(lambda d: read_festival(d["festival"], fetch, extract, today, cache), docs))
-    lineups, artists = (json.loads((v1 / n).read_text(encoding="utf-8")) for n in ("lineups.json", "artists.json"))
-    taken = {e["festivalId"] for e in lineups}
-    kept = [r for r in results if r[0] and r[0]["festivalId"] not in taken]
+    kept = [r for r in results if r[0]]
     lineups = _merge(lineups, [r[0] for r in kept], "festivalId")
     artists = _merge(artists, [a for r in kept for a in r[1]], "id")
     errors = _errors(validators(), "lineups", lineups) + _errors(validators(), "artists", artists)
