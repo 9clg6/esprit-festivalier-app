@@ -55,8 +55,8 @@ private let now = try! Date("2026-12-11T12:00:00+01:00", strategy: .iso8601)
     @Test func aContestEndsBeforeItsFestivalStarts() async throws {
         let festivals = try await MockFestivalSource().festivals(updatedSince: nil)
         for contest in try await contests() {
-            let start = try #require(festivals.first { $0.id == contest.festivalId }?.startDate, contest.id)
-            #expect(contest.endDate < start, contest.id)
+            let start = try #require(festivals.first { $0.id == contest.festivalId }?.startDate, "\(contest.id)")
+            #expect(contest.endDate < start, "\(contest.id)")
         }
     }
 

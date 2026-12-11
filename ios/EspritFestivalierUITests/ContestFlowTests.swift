@@ -28,7 +28,8 @@ final class ContestFlowTests: XCTestCase {
 
     // No setUp override: see FestivalsMapFlowTests (Swift 6.1 isolation).
     private func launchApp(
-        reset: Bool = true, signedIn: Bool = false, now: String? = nil, tab: String = "home", opening festival: String? = nil
+        reset: Bool = true, signedIn: Bool = false, now: String? = nil,
+        tab: String = "home", opening festival: String? = nil
     ) {
         continueAfterFailure = false
         app = XCUIApplication()
@@ -71,7 +72,10 @@ final class ContestFlowTests: XCTestCase {
 
         app.buttons["Participer"].tap()
 
-        XCTAssertTrue(app.textFields["Adresse e-mail"].waitForExistence(timeout: uiWait), "the sign-in sheet")
+        let withEmail = app.buttons["Continuer avec un e-mail"]
+        XCTAssertTrue(withEmail.waitForExistence(timeout: uiWait), "the sign-in sheet")
+        withEmail.tap()
+        XCTAssertTrue(app.textFields["Adresse e-mail"].waitForExistence(timeout: uiWait), "the e-mail field")
         XCTAssertFalse(element("contest.status").exists, "not participating yet")
     }
 

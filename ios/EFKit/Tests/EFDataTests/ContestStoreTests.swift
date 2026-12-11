@@ -168,6 +168,6 @@ private func store(in directory: URL, now: String = "2026-12-11T12:00:00+01:00")
         try await contests.participate(in: contest(), as: session("u1"), isPremium: false, festivalOptIn: false)
 
         let kept = try Data(contentsOf: directory.appending(path: "contests.corrupt.json"))
-        #expect(String(decoding: kept, as: UTF8.self) == "not json")
+        #expect(try #require(String(data: kept, encoding: .utf8)) == "not json")
     }
 }
