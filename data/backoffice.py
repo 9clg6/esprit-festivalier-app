@@ -86,11 +86,11 @@ def _fuzzy(f, bo):
 
 
 def find_festival(details, bo):
-    """Index of the snapshot festival that is this one. In order: the same name (slug) at any distance, the nearest if
-    several; the site slug written with other hyphens ("a-laube" for "À L'Aube"); a similar name in the same city or close by."""
+    """Index of the snapshot festival that is this one. In order: the same name (slug) at any distance, the one in the same city, else the nearest; the site slug written with other hyphens ("a-laube" for "À L'Aube"); a similar name in the same city or close by."""
     exact = [i for i, d in enumerate(details) if slug(d["festival"]["name"]) == slug(bo["name"])]
     if exact:
-        return min(exact, key=lambda i: _distance(details[i]["festival"], bo))
+        city = [i for i in exact if _letters(details[i]["festival"]["city"]) == _letters(_city_of(bo))]
+        return min(city or exact, key=lambda i: _distance(details[i]["festival"], bo))
     rules = (lambda f: _letters(f["name"]) == _letters(bo["slug"]), lambda f: _fuzzy(f, bo))
     return next((i for rule in rules for i, d in enumerate(details) if rule(d["festival"])), None)
 
