@@ -21,7 +21,8 @@ import XCTest
 /// 3. Signed in, « Participer » (opt-in untouched) shows « Tu participes · résultat le … » and removes the button;
 ///    after a relaunch (no reset) it is still there.
 /// 4. After the end day (`-fakeNow`) the screen says « Concours terminé » and offers no participation.
-/// 5. Home shows the open contest as a hero card (see ContestRedesignFlowTests); tapping it opens the contest screen. Hellfest's sheet has no contest row.
+/// 5. Home shows the open contest as a hero card (see ContestRedesignFlowTests);
+///    tapping it opens the contest screen. Hellfest's sheet has no contest row.
 @MainActor
 final class ContestFlowTests: XCTestCase {
     private var app: XCUIApplication!
